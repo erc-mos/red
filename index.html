@@ -584,6 +584,26 @@ function editReportType(r){
     onSubmit:async v=>{await save("reports",r?r.id:slug((v.short||v.name).toLowerCase()),{name:v.name,short:v.short,order:v.order??99,basis:v.basis,who:v.who,freq:v.freq,nextDue:v.nextDue,entities:v.entities,excludeOffgrid:v.excludeOffgrid==="yes",entityList:v.entityList.split("\n").map(s=>s.trim()).filter(Boolean),periods:v.periods.split("\n").map(s=>s.trim()).filter(Boolean),content:v.content});toast("Report type saved")},
     onDelete:r?async()=>{await del("reports",r.id);toast("Report type deleted")}:null})
 }
+
+/* ---------- OneDrive DU Submissions folder for a filing ---------- */
+const OD_BASE="https://energyregcomm-my.sharepoint.com/personal/kamcaagbay_erc_ph/Documents/Forms/All.aspx?id=";
+const OD_ROOT="/personal/kamcaagbay_erc_ph/Documents/RED/Reportorial Requirements/DU Submissions";
+const OD_FOLDER_EX={NEPC:"CENECO or NEPC"};
+function odDuFolder(code){return OD_FOLDER_EX[normCode(code)]||String(code).trim().replace(/\s+-\s+/g,"_").replace(/\s+/g,"_")}
+function odPeriodTag(p){p=String(p);const y=(p.match(/20\d\d/)||[""])[0];const mo=MON3.findIndex(x=>p.startsWith(x+" "));if(mo>=0)return y+"-"+String(mo+1).padStart(2,"0");if(/Annual/.test(p))return y+"-Annual";const m=p.match(/(S[12]|Q[1-4])/);return m?y+"-"+m[1]:p.replace(/[^A-Za-z0-9]+/g,"-")}
+function odInfo(r,code,period){if(!r||!["nm","der","rps"].includes(r.id))return null;const tag=odPeriodTag(period);const du=odDuFolder(code);
+  let folder,typ;if(r.id==="nm"){folder="Net Metering";typ="NetMetering"}else if(r.id==="rps"){folder="RPS/"+tag;typ="RPS"}else if(/Q[1-4]/.test(period)){folder="Hosting Capacity";typ="HostingCapacity"}else{folder="DER";typ="DER"}
+  const path=OD_ROOT+"/"+du+"/"+folder;return{url:OD_BASE+encodeURIComponent(path),path,label:folder.split("/")[0],name:du.replace(/_/g,"-")+"_"+typ+"_"+tag}}
+
+/* ---------- weekly OneDrive sync helpers (used by the scheduled task) ---------- */
+window.redOdPending=function(){const out=[];S.subs.forEach(sb=>{const r=S.reports.find(x=>x.id===sb.report);(sb.files||[]).forEach((f,i)=>{if(f.od)return;const o=odInfo(r,sb.entity,sb.period);if(!o)return;const ext=(String(f.name).match(/\.[^.]+$/)||[""])[0].toLowerCase();out.push({subId:sb.id,i,fileId:f.fileId,orig:f.name,folder:o.path,name:o.name+((sb.files||[]).length>1?"_"+(i+1):"")+ext})})});return out};
+window.redOdSync=async function(win,origin){origin=origin||"https://energyregcomm-my.sharepoint.com";const items=window.redOdPending();const res={ok:0,fail:[],total:items.length};
+  for(const it of items){try{const resp=await dataFetch("/_blob/"+it.fileId);if(!resp.ok)throw new Error("download "+resp.status);const blob=await resp.blob();
+    const reply=await new Promise((ok,bad)=>{const t=setTimeout(()=>bad(new Error("no reply")),60000);const h=e=>{if(e.origin!==origin||!e.data||e.data.k!=="redod-done"||e.data.fileId!==it.fileId)return;clearTimeout(t);removeEventListener("message",h);ok(e.data)};addEventListener("message",h);win.postMessage({k:"redod",fileId:it.fileId,folder:it.folder,name:it.name,blob},origin)});
+    if(!reply.ok)throw new Error(reply.err||"upload failed");
+    const sb=S.subs.find(x=>x.id===it.subId);const files=(sb.files||[]).map((f,j)=>j===it.i?{...f,od:it.folder+"/"+it.name}:f);const {id,...rest}=sb;await save("submissions",sb.id,{...rest,files});res.ok++}
+   catch(e){res.fail.push(it.orig+": "+(e.message||e))}}
+  return res};
 function openSubmission(r,code,period){
   const ex=subFor(r,code,period);
   const ent=entitiesFor(r).find(e=>normCode(e.code)===normCode(code))||{code};
@@ -595,6 +615,7 @@ function openSubmission(r,code,period){
    ${fieldHTML({key:"remarks",label:"Remarks / findings",type:"textarea",rows:3},ex?ex.remarks:"")}
    <div class="f"><label>Files</label><div class="files" id="sb-files"></div>
     ${assets&&!ro?`<button class="btn sm" id="sb-add" style="align-self:flex-start">+ Attach report (PDF, Excel, CSV, image)</button>`:`<span class="hint">${ro?"View only.":"Uploading needs Contributor access."}</span>`}</div>
+   ${odInfo(r,ent.code,period)?`<div class="f"><label>OneDrive folder</label><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><a class="btn sm pri" href="${esc(odInfo(r,ent.code,period).url)}" target="_blank" rel="noopener">Open ${esc(odInfo(r,ent.code,period).label)} folder in OneDrive</a><span class="small">Name the file</span><code class="mono" id="sb-odname">${esc(odInfo(r,ent.code,period).name)}</code><button class="btn sm" id="sb-odcp" type="button">Copy name</button></div><span class="hint">Drag the file into the folder that opens. Files attached here are also copied to that folder automatically by the weekly sync.</span></div>`:""}
    ${ex&&(ex.localFiles||[]).length?`<div class="f"><label>Copies in the shared OneDrive folder</label><div class="files">${ex.localFiles.map(p=>`<div class="file"><span class="chip c-grey">${esc((p.split(".").pop()||"").toUpperCase())}</span><span class="nm" title="${esc(p)}">${esc(p.split("\\").pop())}</span><button class="btn sm" data-cp="${esc(p)}">Copy path</button></div>`).join("")}</div><span class="hint">Under D:\\ERC\\OneDrive - Energy Regulatory Commission\\</span></div>`:""}
    ${ex&&ex.docs?`<div class="f"><label>RPS supporting documents (whole year)</label><div class="small">${Object.entries(ex.docs).map(([k,v])=>`${v?"✓":"✗"} ${esc(k)}`).join(" · ")}${ex.shortfall!=null?` · Shortfall: <b>${esc(Number(ex.shortfall).toLocaleString())}</b> RECs`:""}</div></div>`:""}
    <div id="sb-pv"></div>
@@ -604,6 +625,7 @@ function openSubmission(r,code,period){
   openDialog({title:ex?"Submission":"Log submission",wide:true,html,
     footer:`<div>${ex&&!ro?`<button class="btn danger" data-del>Delete</button>`:""}</div><div class="btns">${sample?`<button class="btn" data-ai>Read with Claude</button>`:""}<button class="btn" data-cancel>Close</button>${ro?"":`<button class="btn pri" data-ok>Save</button>`}</div>`,
     onMount(ov,close){
+      {const b=ov.querySelector("#sb-odcp");if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(ov.querySelector("#sb-odname").textContent);toast("File name copied")}catch{toast("Couldn't copy")}}}
       const drawFiles=()=>{ov.querySelector("#sb-files").innerHTML=cur.length?cur.map((f,i)=>`<div class="file"><span class="chip c-grey">${esc(f.kind.toUpperCase())}</span><span class="nm">${esc(f.name)}</span>${f.auto?`<span class="small">${f.auto.rows} rows · ${f.auto.capacityKw} kW</span>`:""}<button class="btn sm" data-pv="${i}">Preview</button><a class="btn sm" href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener">Open</a>${ro?"":`<button class="btn sm ghost" data-rm="${i}" title="Remove from this submission">✕</button>`}</div>`).join(""):`<span class="small">No file attached yet.</span>`;
         ov.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>preview(cur[+b.dataset.pv],ov.querySelector("#sb-pv")));
         ov.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{cur.splice(+b.dataset.rm,1);drawFiles()})};
