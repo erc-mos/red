@@ -286,7 +286,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 </section>
 
 <section class="view" id="v-du">
-  <div class="vh"><div><h2>DU desk &amp; follow-ups</h2><p class="lede">Look up one distribution utility, or list every DU that still owes a report and draft the reminder email.</p></div></div>
+  <div class="vh"><div><h2>DU desk &amp; follow-ups</h2><p class="lede">Look up one distribution utility, or list every DU that still owes a report and draft the reminder email.</p></div><div><button class="btn sm" id="od-sync-btn" title="Opens OneDrive in a new tab; the weekly scheduled task copies new attachments into the DU Submissions folders">Copy new attachments to OneDrive</button> <span class="small" id="od-sync-n"></span></div></div>
   <div class="grid g2">
     <div class="card"><h4>Follow-up list</h4>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0" id="fu-ctl"></div>
@@ -1091,7 +1091,8 @@ function renderDU(){
   $("#du-q").onchange=e=>{duSel=e.target.value.trim();drawDU()};
   drawDU();
 }
-function drawDU(){const box=$("#du-prof");if(!duSel){return}
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="od-sync-btn"){window._odw=window.open("https://energyregcomm-my.sharepoint.com/my?id=%2Fpersonal%2Fkamcaagbay_erc_ph%2FDocuments%2FRED%2FReportorial%20Requirements%2FDU%20Submissions","redod");toast("OneDrive opened. The scheduled sync copies the files.")}});
+function drawDU(){{const n=$("#od-sync-n");if(n){const k=window.redOdPending?window.redOdPending().length:0;n.textContent=k?k+" attachment(s) not yet in OneDrive":"All attachments are in OneDrive"}}const box=$("#du-prof");if(!duSel){return}
   const d=S.dus.find(x=>normCode(x.code)===normCode(duSel)),c=ducFor(duSel);
   if(!d&&!c){box.innerHTML=`<span class="small">No DU called ${esc(duSel)}.</span>`;return}
   const rem=remAll().filter(p=>normCode(p.short)===normCode(duSel)||normCode(p.short).startsWith(normCode(duSel))&&normCode(duSel).length>4);
