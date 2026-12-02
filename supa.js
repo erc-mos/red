@@ -20,32 +20,53 @@
     if(document.getElementById("login"))return;
     const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
     const d=document.createElement("div");d.id="login";
-    d.innerHTML=`<form class="box"><h1>Renewable Energy Division</h1><p>Market Operations Service · ERC<br>Sign in with your invited email. We'll email you a sign-in link.</p>
-      <input type="email" required placeholder="you@erc.ph" autocomplete="email"><button>Email me a sign-in link</button><div class="msg">${msg||""}</div></form>`;
+    d.innerHTML=`<form class="box"><h1>Renewable Energy Division</h1><p>Market Operations Service · ERC<br><span class="hint">Enter your invited email. We'll email you a sign-in link (or code).</span></p>
+      <input type="email" name="email" required placeholder="you@erc.ph" autocomplete="email">
+      <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email (if it has one)" style="display:none;letter-spacing:4px;font-size:18px;text-align:center" maxlength="10">
+      <button>Email me a sign-in link</button><div class="msg">${msg||""}</div><div class="msg"><a href="#" class="again" style="display:none">Use a different email or send again</a></div></form>`;
     document.body.appendChild(d);
-    const f=d.querySelector("form"),inp=f.querySelector("input"),btn=f.querySelector("button"),m=f.querySelector(".msg");
+    const f=d.querySelector("form"),em=f.email,cd=f.code,btn=f.querySelector("button"),m=f.querySelector(".msg"),again=f.querySelector(".again"),hint=f.querySelector(".hint");
+    let stage="email";
+    const toEmail=()=>{stage="email";cd.style.display="none";cd.value="";em.disabled=false;btn.textContent="Email me a sign-in link";again.style.display="none";hint.textContent="Enter your invited email. We'll email you a sign-in link (or code)."};
+    again.onclick=e=>{e.preventDefault();toEmail();m.textContent=""};
     f.onsubmit=async e=>{e.preventDefault();if(!sb){m.innerHTML='<span class="err">Site not configured yet (config.js).</span>';return}
-      btn.disabled=true;m.textContent="Sending…";
-      const {error}=await sb.auth.signInWithOtp({email:inp.value.trim(),options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
-      btn.disabled=false;
-      m.innerHTML=error?`<span class="err">${/not allowed|signup/i.test(error.message+" "+(error.code||""))?"Not signed up yet. If you were invited, open the invitation email (subject \"You have been invited\") and click its link first; after that, this button works. Otherwise ask the site admin to invite you.":/rate limit/i.test(error.message)?"Too many sign-in emails were sent just now. Wait a few minutes and try again.":error.message}</span>`:"Check your inbox for the sign-in link (it may take a minute; check spam too).";};
+      btn.disabled=true;
+      if(stage==="email"){m.textContent="Sending…";
+        const {error}=await sb.auth.signInWithOtp({email:em.value.trim(),options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+        btn.disabled=false;
+        if(error){m.innerHTML=`<span class="err">${/not allowed|signup/i.test(error.message+" "+(error.code||""))?"This email isn't invited yet. Ask the site admin to add you.":/rate limit|security purposes/i.test(error.message)?"A code was sent very recently. Wait a minute, then try again (or use the code you already received).":error.message}</span>`;return}
+        stage="code";em.disabled=true;cd.style.display="";cd.focus();btn.textContent="Sign in";again.style.display="";hint.textContent="Open the email and click its Sign in link. If the email shows a code instead, type it below.";
+        m.textContent="Email sent to "+em.value.trim()+". It may take a minute; check spam too. You can close this tab after clicking the link.";
+      }else{m.textContent="Checking…";
+        const {error}=await sb.auth.verifyOtp({email:em.value.trim(),token:cd.value.replace(/\s/g,""),type:"email"});
+        btn.disabled=false;
+        if(error){m.innerHTML=`<span class="err">${/expired|invalid/i.test(error.message)?"That code is wrong or expired. Check the latest email, or send a new code.":error.message}</span>`;return}
+        try{localStorage.setItem("red_signed_in_at",String(Date.now()))}catch{}
+      }};
   }
   function hideLogin(){const d=document.getElementById("login");if(d)d.remove()}
 
   if(!sb){document.addEventListener("DOMContentLoaded",()=>showLogin('<span class="err">Site not configured yet.</span>'))}
   else{
-    sb.auth.onAuthStateChange((ev,s)=>{session=s;if(s){hideLogin();resolveAuth(s)}else if(ev==="SIGNED_OUT"){location.reload()}});
-    sb.auth.getSession().then(({data})=>{session=data.session;if(session){resolveAuth(session)}else{const go=()=>showLogin();document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()}});
+    const ready=async s=>{try{const {data}=await sb.from("profiles").select("role,name,email").eq("id",s.user.id).maybeSingle();window.redIsAdmin=!!(data&&data.role==="admin");window.redProfile=data||null}catch{window.redIsAdmin=false}resolveAuth(s)};
+    sb.auth.onAuthStateChange((ev,s)=>{session=s;if(s){hideLogin();ready(s)}else if(ev==="SIGNED_OUT"){location.reload()}});
+    sb.auth.getSession().then(async({data})=>{session=data.session;
+      if(session){let t=0;try{t=+localStorage.getItem("red_signed_in_at")||0;if(!t){t=Date.now();localStorage.setItem("red_signed_in_at",String(t))}}catch{}if(Date.now()-t>30*864e5){try{localStorage.removeItem("red_signed_in_at")}catch{}await sb.auth.signOut();return}}
+      if(session){ready(session)}else{const go=()=>showLogin();document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()}});
   }
-  window.redSignOut=()=>sb&&sb.auth.signOut();
+  window.redIsAdmin=false;
+  window.redTeam={list:async()=>{const {data,error}=await sb.from("profiles").select("id,email,name,role").order("email");if(error)throw error;return data},setRole:async(id,role)=>{const {error}=await sb.from("profiles").update({role}).eq("id",id);if(error)throw error}};
+  window.redSignOut=()=>{try{localStorage.removeItem("red_signed_in_at")}catch{}return sb&&sb.auth.signOut()};
   window.redUser=()=>session&&session.user;
 
   /* ---------- storage helpers ---------- */
   const pathFor=n=>String(n).startsWith("/_blob/")?"files/"+String(n).slice(7):"data/"+n;
   window.dataFetch=async function(name){
     await window.authReady;
-    const {data,error}=await sb.storage.from(BUCKET).download(pathFor(name));
-    if(error||!data)return new Response(null,{status:404});
+    let {data,error}=await sb.storage.from(BUCKET).download(pathFor(name));
+    if(error||!data){/* large files may be stored in parts: <path>.part1, .part2, … */
+      const parts=[];for(let k=1;k<20;k++){const r=await sb.storage.from(BUCKET).download(pathFor(name)+".part"+k);if(r.error||!r.data)break;parts.push(r.data)}
+      if(!parts.length)return new Response(null,{status:404});data=new Blob(parts,{type:/\.xlsx|^\/_blob\//.test(name)?"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":""})}
     return new Response(data,{status:200,headers:{"content-type":data.type||"application/octet-stream"}});
   };
   const signed={};

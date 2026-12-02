@@ -61,3 +61,44 @@ create policy "team read files" on storage.objects for select to authenticated u
 create policy "team add files" on storage.objects for insert to authenticated with check (bucket_id = 'red');
 create policy "team change files" on storage.objects for update to authenticated using (bucket_id = 'red') with check (bucket_id = 'red');
 create policy "team delete files" on storage.objects for delete to authenticated using (bucket_id = 'red');
+
+-- Invited people can sign in with an emailed code right away (no invitation link needed).
+-- Open sign-up stays off, so only people added by an admin ever get an account.
+create or replace function public.auto_confirm_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.email_confirmed_at is null then new.email_confirmed_at := now(); end if;
+  return new;
+end $$;
+drop trigger if exists before_auth_user_insert on auth.users;
+create trigger before_auth_user_insert before insert on auth.users
+  for each row execute function public.auto_confirm_new_user();
+update auth.users set email_confirmed_at = now() where email_confirmed_at is null;
+-- Roles: admin / member. Admins can delete records and manage the team; members can view, add and edit.
+alter table public.profiles add column if not exists role text not null default 'member';
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('admin','member'));
+insert into public.profiles (id, email, name)
+  select id, email, split_part(email, '@', 1) from auth.users on conflict (id) do nothing;
+update public.profiles set role = 'admin' where lower(email) = 'kamcaagbay@erc.ph';
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
+$$;
+
+-- only admins change roles (members could otherwise promote themselves)
+drop policy if exists "own profile update" on public.profiles;
+drop policy if exists "admin manage profiles" on public.profiles;
+create policy "admin manage profiles" on public.profiles for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+-- only admins delete records and files
+drop policy if exists "team delete docs" on public.docs;
+drop policy if exists "admin delete docs" on public.docs;
+create policy "admin delete docs" on public.docs for delete to authenticated using (public.is_admin());
+drop policy if exists "team delete files" on storage.objects;
+drop policy if exists "admin delete files" on storage.objects;
+create policy "admin delete files" on storage.objects for delete to authenticated using (bucket_id = 'red' and public.is_admin());
+
+select email, role from public.profiles;

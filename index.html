@@ -22,7 +22,7 @@ header.top{background:var(--green);color:#fff;padding:14px 24px;display:flex;ali
 .wrap{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 66px);background:linear-gradient(to right,#fbfcfa 219px,var(--line) 219px,var(--line) 220px,transparent 220px)}
 nav.side{padding:14px 10px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
 nav.side a{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;margin-bottom:2px}
-nav.side a:hover{background:var(--grey)}nav.side a.on{background:var(--leaf);color:var(--green);font-weight:600}
+nav.side a[hidden]{display:none}nav.side a:hover{background:var(--grey)}nav.side a.on{background:var(--leaf);color:var(--green);font-weight:600}
 nav.side a .n{font-size:11.5px;background:var(--grey);color:var(--muted);border-radius:999px;padding:0 7px;font-weight:500}
 nav.side .grp{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 12px 5px}
 main{padding:24px 32px 60px;max-width:1240px;min-width:0}
@@ -111,8 +111,8 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 @media (max-width:900px){.wrap{grid-template-columns:1fr;background:none}nav.side{position:static;display:flex;overflow-x:auto;max-height:none;border-bottom:1px solid var(--line);padding:6px}nav.side .grp{display:none}nav.side a{white-space:nowrap}main{padding:18px 14px 50px}.g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.frow{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr);gap:10px}.step:after{display:none}.top .search{margin-left:0;width:100%}.top input{width:100%;max-width:none}.bar{grid-template-columns:110px 1fr 60px}.kv{grid-template-columns:100px 1fr}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=4"></script>
-<script src="supa.js?v=4"></script>
+<script src="config.js?v=7"></script>
+<script src="supa.js?v=7"></script>
 </head>
 <body>
 <header class="top">
@@ -138,7 +138,8 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   <a href="#rate-cases" data-v="rate-cases">Rate cases <span class="n" id="n-rc"></span></a>
   <a href="#du" data-v="du">DU desk &amp; follow-ups</a>
   <a href="#dashboards" data-v="dashboards">External links <span class="n" id="n-dash"></span></a>
-  <a href="#import" data-v="import" class="small" style="color:var(--muted)">Import data</a>
+  <a href="#team" data-v="team" class="small adm" style="color:var(--muted)" hidden>Team &amp; admins</a>
+  <a href="#import" data-v="import" class="small adm" style="color:var(--muted)" hidden>Import data</a>
 </nav>
 <main>
 <div id="banner"></div>
@@ -298,6 +299,10 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Membership no.</th><th>Participant</th><th>Short name</th><th>Grid</th><th>Category</th><th>Effective</th><th>System</th></tr></thead><tbody id="rem-body"></tbody></table></div>
 </section>
 
+<section class="view" id="v-team">
+  <div class="vh"><div><h2>Team &amp; admins</h2><p class="lede">Admins can delete records and manage who is an admin. Members can view, add and edit. To add a teammate: Supabase dashboard → Authentication → Users → Add user → Send invitation. They can then sign in here with an emailed code.</p></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Email</th><th>Role</th><th></th></tr></thead><tbody id="team-body"><tr><td colspan="3" class="small">Loading…</td></tr></tbody></table></div></div>
+</section>
 <section class="view" id="v-import">
   <div class="vh"><div><h2>Import data</h2><p class="lede">One-time move of everything from the Claude portal. In the Claude portal, open External links → Export all data, then choose that file here. Importing again overwrites records with the same ID; nothing is deleted.</p></div></div>
   <div class="card"><input type="file" id="imp-file" accept=".json,application/json"> <button class="btn pri" id="imp-go">Import</button><div class="small" id="imp-log" style="margin-top:10px"></div></div>
@@ -440,7 +445,7 @@ function fieldHTML(f,v){
   else inp=`<input id="${id}" type="${f.type||"text"}" value="${esc(val)}" ${f.step?`step="${f.step}"`:""} ${f.placeholder?`placeholder="${esc(f.placeholder)}"`:""}>`;
   return`<div class="f" ${f.full===false?"":""}><label for="${id}">${esc(f.label)}${f.req?" *":""}</label>${inp}${hint}</div>`
 }
-function openForm({title,fields,values={},onSubmit,onDelete,intro,wide,submitLabel="Save"}){
+function openForm({title,fields,values={},onSubmit,onDelete,intro,wide,submitLabel="Save"}){if(!window.redIsAdmin)onDelete=null;
   const rows=[];for(let i=0;i<fields.length;i++){const f=fields[i];if(f.half&&fields[i+1]&&fields[i+1].half){rows.push(`<div class="frow">${fieldHTML(f,values[f.key])}${fieldHTML(fields[i+1],values[fields[i+1].key])}</div>`);i++}else rows.push(fieldHTML(f,values[f.key]))}
   return openDialog({title,wide,html:(intro||"")+rows.join("")+`<div class="err" id="f_err"></div>`,
     footer:`<div>${onDelete?`<button class="btn danger" data-del>Delete</button>`:""}</div><div class="btns"><button class="btn" data-cancel>Cancel</button><button class="btn pri" data-ok>${esc(submitLabel)}</button></div>`,
@@ -757,7 +762,7 @@ function runSearch(q){
   $("#s-lede").textContent=`${hits.length} result${hits.length===1?"":"s"} for “${q}”`;
   $("#s-body").innerHTML=hits.length?hits.slice(0,100).map(h=>`<tr><td><a href="#${h[3]}">${esc(h[0])}</a></td><td>${esc(h[1])}</td><td class="small">${esc(h[2])}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">Nothing found.</td></tr>`;
 }
-const VIEWS=["import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
+const VIEWS=["team","import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
 function show(v){if(v==="rpsbook")loadRB();if(v==="nm-der"){const f=$("#nmder-frame");if(f&&!f.dataset.loaded){f.dataset.loaded=1;dataFetch("nm-der.html").then(r=>r.text()).then(t=>{f.srcdoc=t})}}$$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));const nv=curHub&&v!=="search"?"hub-"+curHub:v;$$("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.v===nv));document.body.classList.toggle("hubmode",!!curHub&&v!=="search");$("#hub").style.display=curHub&&v!=="search"?"":"none";if(v!=="search")lastView=curHub?curHub+"/"+curTab:v}
 const HUBS={
  rps:{name:"Renewable Portfolio Standards (RPS)",lede:"Monthly RPS compliance of DUs and RE suppliers, MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,
@@ -1103,8 +1108,14 @@ async function exportAll(){
 if($("#exp-all"))$("#exp-all").onclick=()=>exportAll().catch(e=>{console.error(e);toast("Export failed: "+(e.message||e))});
 
 $("#imp-go").onclick=async()=>{const f=$("#imp-file").files[0];if(!f){toast("Choose the export file first");return}const log=m=>$("#imp-log").textContent=m;try{await redImport(f,log)}catch(e){console.error(e);log("Import failed: "+(e.message||e))}};
+async function renderTeam(){if(!window.redIsAdmin){$("#team-body").innerHTML=`<tr><td colspan="3" class="small">Only admins can see this page.</td></tr>`;return}
+  try{const l=await redTeam.list();const me=(redUser()||{}).id;
+    $("#team-body").innerHTML=l.map(p=>`<tr><td>${esc(p.email||"")}${p.id===me?' <span class="small">(you)</span>':""}</td><td>${chip(p.role==="admin"?"Admin":"Member",p.role==="admin"?"green":"grey")}</td><td>${p.id===me?"":`<button class="btn sm" data-role="${p.role==="admin"?"member":"admin"}" data-id="${esc(p.id)}">${p.role==="admin"?"Make member":"Make admin"}</button>`}</td></tr>`).join("");
+    $$("#team-body [data-role]").forEach(b=>b.onclick=async()=>{try{await redTeam.setRole(b.dataset.id,b.dataset.role);toast("Role updated");renderTeam()}catch(e){toast(e.message)}})
+  }catch(e){$("#team-body").innerHTML=`<tr><td colspan="3" class="small">${esc(e.message)}</td></tr>`}}
+window.addEventListener("hashchange",()=>{if(location.hash==="#team")renderTeam()});
 route();
-renderAll();authReady.then(()=>{boot();const u=redUser();$("#me").textContent=u?u.email:""});
+renderAll();authReady.then(()=>{if(window.redIsAdmin)$$(".adm").forEach(a=>a.hidden=false);if(location.hash==="#team")renderTeam();boot();const u=redUser();$("#me").textContent=u?u.email:""});
 </script>
 </body>
 </html>
