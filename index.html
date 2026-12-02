@@ -137,6 +137,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   <a href="#promulgated" data-v="promulgated">Promulgated rules <span class="n" id="n-prom"></span></a>
   <a href="#rate-cases" data-v="rate-cases">Rate cases <span class="n" id="n-rc"></span></a>
   <a href="#du" data-v="du">DU desk &amp; follow-ups</a>
+  <a href="#du-status" data-v="du-status">DU compliance status (IEGSD)</a>
   <a href="#dashboards" data-v="dashboards">External links <span class="n" id="n-dash"></span></a>
   <a href="#team" data-v="team" class="small adm" style="color:var(--muted)" hidden>Team &amp; admins</a>
   <a href="#import" data-v="import" class="small adm" style="color:var(--muted)" hidden>Import data</a>
@@ -267,6 +268,22 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="rb-tabs"></span><input id="rb-q" type="search" placeholder="Filter DU…" style="border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:200px"><label class="small"><input type="checkbox" id="rb-chg"> Highlight cells filled from OURRS</label></div>
   <div class="small" id="rb-note" style="margin:6px 0"></div>
   <div id="rb-wrap" style="overflow:auto;max-height:calc(100vh - 260px);border:1px solid var(--line);border-radius:10px;background:#fff"><div class="small" style="padding:12px">Loading workbook…</div></div>
+</section>
+
+<section class="view" id="v-du-status">
+  <div class="vh"><div><h2>DU compliance status</h2><p class="lede">Pick one or more DUs and the compliance years, then copy the reply straight into Outlook. Status comes from the submissions logged in the reportorial compliance tabs.</p></div></div>
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <div class="f" style="margin:0;min-width:260px;flex:1"><label>Distribution utilities</label><input id="ds-q" list="ds-dl" placeholder="Type a DU code, e.g. LANECO — add more with commas" style="width:100%"><datalist id="ds-dl"></datalist></div>
+      <div class="f" style="margin:0"><label>Compliance year from</label><select id="ds-y1"></select></div>
+      <div class="f" style="margin:0"><label>to</label><select id="ds-y2"></select></div>
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0" id="ds-reps"></div>
+    <div class="f" style="margin:0"><label>Addressed to</label><input id="ds-to" value="IEGSD" style="width:200px"></div>
+    <div class="btns" style="margin-top:10px"><button class="btn pri" id="ds-copy">Copy email</button><button class="btn" id="ds-copyt">Copy table only</button></div>
+    <p class="small" style="margin-top:6px">NM and DER reports cover the previous calendar year (as of December), due 31 March of the compliance year. RPS is summarised from the monthly filings in each compliance year.</p>
+  </div>
+  <div class="card" style="margin-top:14px;overflow:auto"><div id="ds-out" style="font-family:Calibri,Arial,sans-serif;font-size:11pt"><span class="small">Type a DU above.</span></div></div>
 </section>
 
 <section class="view" id="v-du">
@@ -762,7 +779,7 @@ function runSearch(q){
   $("#s-lede").textContent=`${hits.length} result${hits.length===1?"":"s"} for “${q}”`;
   $("#s-body").innerHTML=hits.length?hits.slice(0,100).map(h=>`<tr><td><a href="#${h[3]}">${esc(h[0])}</a></td><td>${esc(h[1])}</td><td class="small">${esc(h[2])}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">Nothing found.</td></tr>`;
 }
-const VIEWS=["team","import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
+const VIEWS=["du-status","team","import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
 function show(v){if(v==="rpsbook")loadRB();if(v==="nm-der"){const f=$("#nmder-frame");if(f&&!f.dataset.loaded){f.dataset.loaded=1;dataFetch("nm-der.html").then(r=>r.text()).then(t=>{f.srcdoc=t})}}$$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));const nv=curHub&&v!=="search"?"hub-"+curHub:v;$$("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.v===nv));document.body.classList.toggle("hubmode",!!curHub&&v!=="search");$("#hub").style.display=curHub&&v!=="search"?"":"none";if(v!=="search")lastView=curHub?curHub+"/"+curTab:v}
 const HUBS={
  rps:{name:"Renewable Portfolio Standards (RPS)",lede:"Monthly RPS compliance of DUs and RE suppliers, MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,
@@ -1050,6 +1067,56 @@ function drawDU(){const box=$("#du-prof");if(!duSel){return}
      return`<div style="margin-top:10px"><b>${esc(r.short||r.name)}</b><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${l.length?l.map(s=>`<span title="${esc(s.remarks||"")}">${chip(s.period+": "+s.status,ST_CLASS[s.status]||"grey")}</span>`).join(""):`<span class="small">No records</span>`}</div></div>`}).join("")}
    ${d&&d.files?`<div class="small" style="margin-top:10px">${d.files} NM/DER files in the shared folder${d.latest?", latest "+d.latest:""}.</div>`:""}`;
 }
+
+/* ---------- DU compliance status reply (IEGSD) ---------- */
+let dsState={q:"",y1:null,y2:null,reps:{nm:true,der:false,rps:false},to:"IEGSD"};
+const DS_ST={Compliant:["Compliant","#86e08c"],Late:["Late Submission","#ffff00"],Noncompliant:["No Submission","#ff7c7c"],Deficient:["Deficient","#f4b183"],Received:["Submitted – under review","#bdd7ee"],"Under review":["Submitted – under review","#bdd7ee"],Exempt:["Exempt / N.A.","#d9d9d9"]};
+const DS_NONE=["No record","#ffffff"];
+function dsCodes(){return dsState.q.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)}
+function dsDU(code){const d=S.dus.find(x=>normCode(x.code)===normCode(code))||(typeof ducFor==="function"?ducFor(code):null);return d?{code:d.code,name:d.name||d.code}:null}
+function dsCell(st){const [t,bg]=st?(DS_ST[st]||[st,"#ffffff"]):DS_NONE;return`<td style="border:1px solid #000;background:${bg};padding:3px 6px;font-weight:bold;vertical-align:top">${esc(t)}</td>`}
+function dsRpsYear(code,yr){const l=S.subs.filter(s=>s.report==="rps"&&normCode(s.entity)===normCode(code)&&String(s.period).endsWith(" "+yr));
+  if(!l.length)return null;const ex=l.filter(s=>s.status==="Exempt").length;if(ex===l.length)return"Exempt";
+  const c=l.filter(s=>s.status==="Compliant").length,late=l.filter(s=>s.status==="Late").length,n=l.length-ex;
+  if(c===n)return{t:`Compliant (${n} of ${n} months)`,bg:"#86e08c"};if(c+late===n)return{t:`Late Submission (${late} of ${n} months late)`,bg:"#ffff00"};
+  if(c+late===0)return{t:`No Submission (0 of ${n} months)`,bg:"#ff7c7c"};return{t:`Partial – ${c+late} of ${n} months filed${late?` (${late} late)`:""}`,bg:"#ffff00"}}
+function dsTable(){const codes=dsCodes();const dus=codes.map(c=>dsDU(c)||{code:c.toUpperCase(),name:"",unknown:true});
+  const ys=[];for(let y=dsState.y1;y<=dsState.y2;y++)ys.push(y);if(!dus.length||!ys.length)return"";
+  const th=(t,bg,col,extra="")=>`<td ${col?`colspan="${col}"`:""} style="border:1px solid #000;background:${bg};color:${bg==="#722040"?"#fff":"#000"};font-weight:bold;padding:3px 6px;${extra}">${t}</td>`;
+  const T='<table style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;margin:6px 0 12px">';
+  const duCells=d=>`<td style="border:1px solid #000;padding:3px 6px;font-weight:bold">${esc(d.name||d.code)}</td><td style="border:1px solid #000;padding:3px 6px;font-weight:bold">${esc(d.code)}</td>`;
+  let out="";
+  [["nm","NM Implementation Report"],["der","DER Implementation Report &amp; Hosting Capacity"]].forEach(([id,lab])=>{if(!dsState.reps[id])return;
+    out+=T+`<tr>${th(lab+" as of December:","#722040",2)}${ys.map(y=>th(y-1,"#722040")).join("")}</tr><tr>${th("Compliance Year:","#e8913a",2)}${ys.map(y=>th(y,"#e8913a")).join("")}</tr>`+
+      dus.map(d=>`<tr>${duCells(d)}${ys.map(y=>{const s=S.subs.find(x=>x.report===id&&normCode(x.entity)===normCode(d.code)&&x.period===(y-1)+" Annual");return dsCell(s&&s.status)}).join("")}</tr>`).join("")+"</table>"});
+  if(dsState.reps.rps){out+=T+`<tr>${th("RPS Compliance (monthly Appendix A)","#722040",2)}${ys.map(y=>th("","#722040")).join("")}</tr><tr>${th("Compliance Year:","#e8913a",2)}${ys.map(y=>th(y,"#e8913a")).join("")}</tr>`+
+      dus.map(d=>`<tr>${duCells(d)}${ys.map(y=>{const r=dsRpsYear(d.code,y);if(!r)return dsCell(null);if(typeof r==="string")return dsCell(r);return`<td style="border:1px solid #000;background:${r.bg};padding:3px 6px;font-weight:bold">${esc(r.t)}</td>`}).join("")}</tr>`).join("")+"</table>"}
+  return out}
+function dsYearsText(){const ys=[];for(let y=dsState.y1;y<=dsState.y2;y++)ys.push(y);return ys.length>1?ys.slice(0,-1).join(", ")+", and "+ys[ys.length-1]:String(ys[0]||"")}
+function dsEmail(){const tb=dsTable();if(!tb)return"";const many=dsCodes().length>1;
+  return`<p>Dear ${esc(dsState.to||"IEGSD")},</p><p>Good day.</p><p>In response to your request, please find below the status of compliance of the following Distribution Utilit${many?"ies":"y"} (DU${many?"s":""}) with respect to ${many?"their":"its"} reportorial requirements under the Market Operations Service – Renewable Energy Division (MOS-RED) for the year${dsState.y1===dsState.y2?"":"s"} ${dsYearsText()}:</p>${tb}<p>Should you require further clarification, please feel free to reach out.</p>`}
+function renderDuStatus(){if(!$("#ds-out"))return;
+  const now=new Date().getFullYear();const yrs=[];for(let y=now+1;y>=2021;y--)yrs.push(y);
+  if(dsState.y1==null){dsState.y1=now-2;dsState.y2=now}
+  $("#ds-y1").innerHTML=yrs.map(y=>`<option ${y===dsState.y1?"selected":""}>${y}</option>`).join("");
+  $("#ds-y2").innerHTML=yrs.map(y=>`<option ${y===dsState.y2?"selected":""}>${y}</option>`).join("");
+  const codes=[...new Set([...S.dus.map(d=>d.code),...(typeof DUC!=="undefined"?DUC.map(d=>d.code):[])])].sort();
+  $("#ds-dl").innerHTML=codes.map(c=>`<option value="${esc(c)}">`).join("");
+  $("#ds-reps").innerHTML=[["nm","NM Implementation Report"],["der","DER Implementation Report & Hosting Capacity"],["rps","RPS compliance"]].map(([k,l])=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="${k}" ${dsState.reps[k]?"checked":""}>${esc(l)}</label>`).join("");
+  const q=$("#ds-q");if(document.activeElement!==q)q.value=dsState.q;
+  q.oninput=e=>{dsState.q=e.target.value;dsDraw()};
+  $("#ds-to").oninput=e=>{dsState.to=e.target.value;dsDraw()};
+  $("#ds-y1").onchange=e=>{dsState.y1=+e.target.value;if(dsState.y2<dsState.y1)dsState.y2=dsState.y1;renderDuStatus()};
+  $("#ds-y2").onchange=e=>{dsState.y2=+e.target.value;if(dsState.y1>dsState.y2)dsState.y1=dsState.y2;renderDuStatus()};
+  $$("#ds-reps input").forEach(i=>i.onchange=()=>{dsState.reps[i.dataset.k]=i.checked;dsDraw()});
+  const cp=async html=>{if(!html){toast("Pick a DU first");return}const tmp=document.createElement("div");tmp.innerHTML=html;
+    try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([tmp.innerText],{type:"text/plain"})})]);toast("Copied — paste into Outlook")}
+    catch{const r=document.createRange();const o=$("#ds-out");r.selectNodeContents(o);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);document.execCommand("copy");sel.removeAllRanges();toast("Copied")}};
+  $("#ds-copy").onclick=()=>cp(dsEmail());$("#ds-copyt").onclick=()=>cp(dsTable());
+  dsDraw()}
+function dsDraw(){const o=$("#ds-out");if(!o)return;const h=dsEmail();
+  const unk=dsCodes().filter(c=>!dsDU(c));
+  o.innerHTML=h?(unk.length?`<div class="small" style="color:var(--red);margin-bottom:6px">Not in the DU list: ${unk.map(esc).join(", ")}</div>`:"")+h:`<span class="small">Type a DU above.</span>`}
 let remGrp="",remGrid="",remQ="";
 function remGroup(c){c=c.toLowerCase();if(c.includes("off-grid"))return"Off-grid";if(c.startsWith("rem generator"))return"REM Generator";if(c.includes("electric cooperative"))return"Electric cooperative";if(c.includes("distribution"))return"Private DU";if(c.includes("directly connected"))return"Generator w/ directly connected customers";if(c.includes("retail"))return"Retail electricity supplier";return"Other"}
 function remAll(){const add=((REMX&&REMX.added)||[]).map(a=>({no:"",name:a[0],short:a[1],region:a[2],category:a[3],effective:a[4],status:"Registered",system:a[5],group:remGroup(a[3]),isNew:true}));const have=new Set(REMP.map(p=>normCode(p.short)));return REMP.concat(add.filter(a=>!have.has(normCode(a.short))))}
@@ -1074,7 +1141,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function renderAll(){
   const n=(id,x)=>{const e=$(id);if(e)e.textContent=x||""};
   n("#n-pend",S.rules.filter(r=>r.kind==="pending").length);n("#n-prom",S.rules.filter(r=>r.kind==="promulgated").length);n("#n-cons",S.cons.length);n("#n-rc",S.rcs.filter(r=>(r.stage||0)<8).length);n("#n-dash",S.dash.filter(d=>!/^#/.test(d.url||"")).length);
-  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderLWAP();renderDU();
+  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderLWAP();renderDU();renderDuStatus();
   if($("#q").value.trim())runSearch($("#q").value.trim());
   applyWrite();
 }
