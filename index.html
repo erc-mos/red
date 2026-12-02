@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RED · Renewable Energy Division</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f2;--panel:#fff;--ink:#17201b;--muted:#5d6a62;--line:#dfe3dc;--green:#14532d;--green2:#1f7a45;--leaf:#e6f2ea;--sun:#b45309;--sunbg:#fdf3e2;--blue:#1e4f8a;--bluebg:#e8eff8;--red:#a1281e;--redbg:#fbeae8;--grey:#eceeea;--r:10px}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5}
+a{color:var(--green2)}button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.86em}
+[hidden]{display:none!important}
+header.top{background:var(--green);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.top h1{font-size:17px;margin:0;font-weight:600}.top .sub{font-size:12.5px;opacity:.8}
+.top .search{margin-left:auto;position:relative}
+.top input{border:0;border-radius:8px;padding:8px 12px 8px 32px;width:280px;max-width:70vw;font-size:14px;color:#17201b}
+.top .search svg{position:absolute;left:10px;top:10px}
+.conn{font-size:12px;background:rgba(255,255,255,.14);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.wrap{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 66px);background:linear-gradient(to right,#fbfcfa 219px,var(--line) 219px,var(--line) 220px,transparent 220px)}
+nav.side{padding:14px 10px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav.side a{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;margin-bottom:2px}
+nav.side a:hover{background:var(--grey)}nav.side a.on{background:var(--leaf);color:var(--green);font-weight:600}
+nav.side a .n{font-size:11.5px;background:var(--grey);color:var(--muted);border-radius:999px;padding:0 7px;font-weight:500}
+nav.side .grp{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 12px 5px}
+main{padding:24px 32px 60px;max-width:1240px;min-width:0}
+section.view{display:none}section.view.on{display:block}
+.vh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h2{font-size:23px;margin:0 0 3px;font-weight:600}.lede{color:var(--muted);margin:0;max-width:760px}
+h3{font-size:15.5px;margin:24px 0 10px;font-weight:600}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;min-width:0}
+.card h4{margin:0 0 4px;font-size:15px;font-weight:600}.card p{margin:4px 0;color:var(--muted);font-size:13.5px}
+.ch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.stat .n{font-size:28px;font-weight:600;color:var(--green);line-height:1.1}.stat .l{font-size:12.5px;color:var(--muted)}
+.click{cursor:pointer}.click:hover{border-color:var(--green2)}
+.chip{flex:none;display:inline-block;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.c-green{background:var(--leaf);color:var(--green)}.c-sun{background:var(--sunbg);color:var(--sun)}.c-blue{background:var(--bluebg);color:var(--blue)}.c-red{background:var(--redbg);color:var(--red)}.c-grey{background:var(--grey);color:var(--muted)}.c-none{background:transparent;color:#a3aca6;border:1px dashed #cfd5cf}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500;font-size:13.5px;white-space:nowrap}
+.btn:hover{border-color:var(--green2)}.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}.btn.pri:hover{background:var(--green2)}
+.btn.sm{padding:4px 10px;font-size:12.5px}.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--grey)}
+.btn.danger{color:var(--red)}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px}
+.tbl{border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f0f2ee;font-weight:600;font-size:12px;color:#39443d;position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.rowclick{cursor:pointer}tr.rowclick:hover td{background:#f7f9f6}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}
+.toolbar input,.toolbar select{font-size:13.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.pill.on{background:var(--green);color:#fff;border-color:var(--green)}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));counter-reset:s}
+.step{position:relative;padding:32px 6px 0;text-align:center;font-size:12px;color:var(--muted)}
+.step:before{counter-increment:s;content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--green2);color:var(--green);font-weight:600;display:grid;place-items:center;font-size:12px;z-index:1}
+.step:after{content:"";position:absolute;top:12px;left:50%;width:100%;height:2px;background:var(--line)}.step:last-child:after{display:none}
+.step b{display:block;color:var(--ink);font-size:12.5px}
+.prog{display:flex;gap:3px;margin:8px 0 3px}.prog i{flex:1;height:8px;border-radius:3px;background:var(--grey)}
+.prog i.d{background:var(--green2)}.prog i.c{background:var(--sun)}
+.prog.edit i{cursor:pointer;height:12px}.prog.edit i:hover{outline:2px solid var(--green2)}
+.small{font-size:12.5px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:3px 12px;font-size:13.5px;margin-top:8px}.kv dt{color:var(--muted)}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.callout{background:var(--leaf);border:1px solid #cfe5d6;border-radius:var(--r);padding:10px 14px;font-size:13.5px;margin:0 0 16px}
+.callout.warn{background:var(--sunbg);border-color:#f2dbb5}
+.board{display:grid;grid-template-columns:repeat(8,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:#eef1ec;border-radius:var(--r);padding:8px;min-height:140px}
+.col h5{margin:2px 4px 8px;font-size:12.5px;display:flex;justify-content:space-between}
+.mini{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 9px;margin-bottom:7px;font-size:12.5px;cursor:pointer}
+.mini:hover{border-color:var(--green2)}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:170px 1fr 70px;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:15px;background:var(--grey);border-radius:4px;overflow:hidden}.bar .t span{display:block;height:100%;background:var(--green2)}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.feed div{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.feed div:last-child{border:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 13px;border-bottom:2px solid transparent;cursor:pointer;color:var(--muted);font-weight:500;white-space:nowrap}
+.tabs button.on{color:var(--green);border-bottom-color:var(--green)}
+.hubtabs a{padding:9px 14px;border-bottom:2px solid transparent;color:var(--muted);font-weight:500;white-space:nowrap;text-decoration:none}.hubtabs a.on{color:var(--green);border-bottom-color:var(--green);font-weight:600}.hubtabs a:hover{color:var(--ink)}
+body.hubmode #rr-tabs,body.hubmode #rc-filter,body.hubmode section.view>.vh h2{display:none}body.hubmode section.view>.vh .lede{margin-top:0}
+.hubgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.hubgrid a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);background:#fff}.hubgrid a:hover{border-color:var(--green2);background:var(--leaf)}.hubgrid b{display:block;font-size:15px;color:var(--green)}.hubgrid span{font-size:12.5px;color:var(--muted)}
+@media (max-width:900px){.hubgrid{grid-template-columns:1fr 1fr}}
+.mx td.cell{text-align:center;cursor:pointer;padding:6px}.mx td.cell:hover{background:#f3f6f2}
+.meter{height:10px;border-radius:5px;background:var(--grey);overflow:hidden;display:flex;margin-top:8px}.meter span{display:block;height:100%}
+/* overlay */
+.ov{position:fixed;inset:0;background:rgba(15,25,20,.42);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:40px 16px;overflow:auto}
+.dlg{background:#fff;border-radius:12px;width:min(640px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg.wide{width:min(980px,100%)}
+.dlg header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dlg header h3{margin:0;font-size:17px}
+.dlg .body{padding:16px 20px;display:grid;gap:12px}
+.dlg footer{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.f{display:flex;flex-direction:column;gap:4px}.f label{font-size:12px;font-weight:600;color:#39443d}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fbfcfa;width:100%}
+.f textarea{min-height:80px;resize:vertical}.f .hint{font-size:12px;color:var(--muted)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--red);font-size:13px}
+.files{display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+.file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:420px}
+.pv table{font-size:12px}.pv td{white-space:nowrap;padding:4px 8px}
+.pv iframe{width:100%;height:520px;border:0;display:block}
+.ai{background:#f6f8fb;border:1px solid #d9e2ef;border-radius:8px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17201b;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;z-index:60;max-width:min(560px,calc(100vw - 32px))}
+.dash{display:flex;flex-direction:column;gap:8px}
+.dash .ic{width:40px;height:40px;border-radius:10px;background:var(--leaf);display:grid;place-items:center;color:var(--green)}
+footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;background:none}nav.side{position:static;display:flex;overflow-x:auto;max-height:none;border-bottom:1px solid var(--line);padding:6px}nav.side .grp{display:none}nav.side a{white-space:nowrap}main{padding:18px 14px 50px}.g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.frow{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr);gap:10px}.step:after{display:none}.top .search{margin-left:0;width:100%}.top input{width:100%;max-width:none}.bar{grid-template-columns:110px 1fr 60px}.kv{grid-template-columns:100px 1fr}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="supa.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14532d" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
+  <div><h1>Renewable Energy Division</h1><div class="sub">Market Operations Service · Energy Regulatory Commission</div></div>
+  <span class="conn" id="conn">Connecting…</span><span class="small" id="me" style="color:#d9f2df;margin-left:8px"></span><button class="btn sm" style="margin-left:6px" onclick="redSignOut()">Sign out</button>
+  <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5d6a62" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search rules, cases, DUs, submissions…" aria-label="Search"></div>
+</header>
+<div class="wrap">
+<nav class="side" id="nav">
+  <a href="#overview" data-v="overview">Overview</a>
+  <div class="grp">Programs</div>
+  <a href="#rps" data-v="hub-rps">RPS</a>
+  <a href="#nm" data-v="hub-nm">Net-Metering &amp; DER</a>
+  <a href="#fit" data-v="hub-fit">FIT-All</a>
+  <a href="#gea" data-v="hub-gea">GEA-All</a>
+  <a href="#gear" data-v="hub-gear">GEAR</a>
+  <div class="grp">Across programs</div>
+  <a href="#pending" data-v="pending">Rule-making <span class="n" id="n-pend"></span></a>
+  <a href="#consultations" data-v="consultations">Public consultations <span class="n" id="n-cons"></span></a>
+  <a href="#promulgated" data-v="promulgated">Promulgated rules <span class="n" id="n-prom"></span></a>
+  <a href="#rate-cases" data-v="rate-cases">Rate cases <span class="n" id="n-rc"></span></a>
+  <a href="#du" data-v="du">DU desk &amp; follow-ups</a>
+  <a href="#dashboards" data-v="dashboards">External links <span class="n" id="n-dash"></span></a>
+  <a href="#import" data-v="import" class="small" style="color:var(--muted)">Import data</a>
+</nav>
+<main>
+<div id="banner"></div>
+<div id="hub" style="display:none"><div class="vh" style="margin-bottom:4px"><div><h2 id="hub-name"></h2><p class="lede" id="hub-lede"></p></div></div><div class="tabs hubtabs" id="hub-tabs"></div></div>
+<section class="view" id="v-prules">
+  <div class="grid g2"><div class="card"><div class="ch"><h4>Rules in progress</h4><a href="#pending" class="small">All rule-making →</a></div><div id="pr-pend"></div></div>
+  <div class="card"><div class="ch"><h4>Public consultations</h4><a href="#consultations" class="small">All →</a></div><div id="pr-cons"></div></div></div>
+  <div class="card" style="margin-top:14px"><div class="ch"><h4>Rate cases</h4><a href="#rate-cases" class="small">All →</a></div><div id="pr-rc"></div></div>
+  <div class="card" style="margin-top:14px"><div class="ch"><h4>Promulgated rules</h4><a href="#promulgated" class="small">All →</a></div><div id="pr-prom"></div></div>
+</section>
+
+<section class="view" id="v-overview">
+  <div class="vh"><div><h2>RED at a glance</h2><p class="lede">Live view of the division's rules, consultations, rate cases and reportorial compliance. Everyone with access sees the same data; updates appear immediately.</p></div></div>
+  <div class="hubgrid" id="ov-hubs" style="margin-bottom:14px"></div>
+  <div class="grid g4" id="ov-stats"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>Coming up</h4><p class="small" style="margin-top:0">Target dates, consultations, hearings and deadlines in the next 60 days</p><div class="feed" id="ov-up"></div></div>
+    <div class="card"><h4>Recently updated</h4><div class="feed" id="ov-recent"></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="ch"><h4>Rules in progress</h4><a href="#rule-making" class="small">Open board →</a></div><div id="ov-pend"></div></div>
+    <div class="card"><div class="ch"><h4>Reportorial compliance</h4><a href="#reports" class="small">Dashboard →</a></div><div id="ov-rr"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-reports">
+  <div class="vh"><div><h2>Reportorial compliance</h2><p class="lede">Log each filing, attach the report, set its status, and see who has and hasn't complied for each period.</p></div>
+    <div class="btns w"><button class="btn" id="rr-add-type">+ Report type</button><button class="btn pri" id="rr-log">+ Log submission</button></div></div>
+  <div class="tabs" id="rr-tabs"></div>
+  <div id="rr-body"></div>
+</section>
+
+<section class="view" id="v-nm-der">
+  <div class="vh" style="margin-bottom:10px"><div><h2>NM &amp; DER installations</h2><p class="lede">Drop this month's GSMD "List of QE and DER" workbook to refresh totals, search the lists, check DU status and download the monthly Word, PDF and Excel reports. The file is read in your browser only.</p></div></div>
+  <iframe id="nmder-frame" title="NM and DER Dashboard" style="width:100%;height:calc(100vh - 150px);min-height:720px;border:1px solid var(--line);border-radius:10px;background:#fff" loading="lazy"></iframe>
+</section>
+
+<section class="view" id="v-dashboards">
+  <div class="vh"><div><h2>External links</h2><p class="lede">Dashboards and tools that live outside this portal (Power BI, SharePoint, Google Sheets, other Claude artifacts). Each opens in a new tab.</p></div><button class="btn pri w" id="dash-add">+ Add link</button></div>
+  <div class="grid g3" id="dash-list"></div>
+</section>
+
+<section class="view" id="v-pending">
+  <div class="vh"><div><h2>Rule-making</h2><p class="lede">Every rule in progress. Click a stage bar (list) or a card (board) to update it. When a rule is promulgated, upload the signed resolution to move it to Promulgated rules.</p></div><button class="btn pri w" id="pend-add">+ Add pending rule</button></div>
+  <div class="toolbar"><span class="seg" id="pend-mode"><button class="pill on" data-m="list">List</button> <button class="pill" data-m="board">Board</button></span><input id="pend-q" placeholder="Filter…" style="width:220px"><select id="pend-area"><option value="">All areas</option></select></div>
+  <div id="pend-listwrap"><div class="grid g2" id="pend-list"></div></div>
+  <div id="pend-boardwrap" hidden><div class="card" style="margin-bottom:16px"><div class="steps" id="rm-steps"></div></div><div class="board" id="rm-board"></div></div>
+</section>
+
+<section class="view" id="v-promulgated">
+  <div class="vh"><div><h2>Promulgated rules</h2><p class="lede">Each rule links to its signed copy on erc.gov.ph (view or download). Upload the signed resolution (PDF) and fill in its number, title, program and date.</p></div>
+    <div class="btns w"><button class="btn" id="prom-add">+ Add manually</button><button class="btn pri" id="prom-upload">Upload resolution PDF</button></div></div>
+  <div class="toolbar"><input id="prom-q" placeholder="Filter by number or title…" style="width:260px"><select id="prom-cat"><option value="">All programs</option></select><span id="prom-scope"></span></div>
+  <div class="tbl"><table><thead><tr><th>Resolution</th><th>Title</th><th>Program</th><th>Year</th><th>View / download</th></tr></thead><tbody id="prom-body"></tbody></table></div>
+</section>
+
+<section class="view" id="v-consultations">
+  <div class="vh"><div><h2>Public consultations</h2><p class="lede">Draft rules and preliminary prices posted for comment, with schedules and status.</p></div><button class="btn pri w" id="cons-add">+ Add consultation</button></div>
+  <div class="toolbar" id="cons-filter"></div>
+  <div class="grid g2" id="cons-list"></div>
+</section>
+
+
+
+<section class="view" id="v-rate-cases">
+  <div class="vh"><div><h2>Rate cases</h2><p class="lede">FIT-All, GEA-All, REM-MTF and other RE-related applications evaluated by RED.</p></div><button class="btn pri w" id="rc-add">+ Add rate case</button></div>
+  <div class="card" style="margin-bottom:16px"><div class="steps" id="rc-steps"></div></div>
+  <div class="toolbar" id="rc-filter"></div>
+  <div class="tbl"><table><thead><tr><th>Case no.</th><th>Charge</th><th>Subject</th><th>Applicant</th><th>Stage</th><th>Next date / decision</th></tr></thead><tbody id="rc-body"></tbody></table></div>
+</section>
+
+<section class="view" id="v-gear">
+  <div class="vh"><div><h2>Green Energy Auction Reserve (GEAR) prices</h2><p class="lede">Ceiling prices issued per auction round, PhP/kWh.</p></div><button class="btn w" id="gear-edit">Edit prices</button></div>
+  <div class="grid g2"><div class="card"><h4>Latest issued price by technology</h4><div class="bars" id="gear-bars" style="margin-top:10px"></div></div><div class="card"><h4>Issuing resolutions</h4><div class="feed" id="gear-res"></div></div></div>
+  <h3>Price matrix</h3><div class="tbl"><table id="gear-tbl"></table></div>
+</section>
+
+<section class="view" id="v-fund">
+  <div class="vh"><div><h2>FIT-All fund</h2><p class="lede">TransCo's monthly FIT-All fund update: payables to RE developers, effective ACRR and billed generation from the RE subsidiary ledger. History back to March 2024 comes from your Fund Update folder. Each month, upload TransCo's subsidiary ledger and fund monitoring workbooks (.xlsx) and attach the transaction update (PDF).</p></div>
+    <div class="btns w"><button class="btn" id="fund-attach">Attach TransCo report</button><button class="btn pri" id="fund-up">Upload TransCo file (.xlsx)</button></div></div>
+  <div class="toolbar"><label class="small">Fund update of <select id="fund-sel" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px"></select></label></div>
+  <div class="grid g4" id="fund-kpi"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>Outstanding payable to RE developers</h4><div id="fund-trend"></div></div>
+    <div class="card"><h4 id="fund-gen-h">Billed generation</h4><div id="fund-gen"></div></div>
+  </div>
+  <h3>FIT-All fund cash flow <span class="small" id="cf-asof"></span></h3>
+  <div class="grid g2">
+    <div class="card"><div class="tbl" id="fund-cash"></div></div>
+    <div class="card"><h4>Fund balance at year-end and in 2026, ₱M</h4><div id="fund-baltrend"></div><h4 style="margin-top:10px">Where the balance sits</h4><div class="tbl" id="fund-acct"></div></div>
+  </div>
+  <h3>Status of payables to RE developers</h3><div class="tbl" id="fund-pay"></div>
+  <h3>Effective actual cost recovery revenue (ACRR)</h3><div class="tbl" id="fund-acrr"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>Billed generation by year</h4><div class="tbl" id="fund-genyr"></div></div>
+    <div class="card"><h4>FIT plants</h4><input id="fund-pq" placeholder="Filter plants…" style="border:1px solid var(--line);border-radius:8px;padding:5px 10px;margin:6px 0;width:100%"><div class="tbl" style="max-height:420px;overflow:auto"><table><thead><tr><th>Plant</th><th>Tech</th><th>Grid</th><th style="text-align:right">Last 12 mo, GWh</th><th>24-mo trend</th></tr></thead><tbody id="fund-plants"></tbody></table></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card" style="grid-column:1/-1"><h4>TransCo FIT-All reports on file</h4><div class="files" id="fund-files"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-gea">
+  <div class="vh"><div><h2>GEA-All fund</h2><p class="lede">Green Energy Auction Allowance: TransCo's GEA-All fund cash flow per payment date, and the GET payables to GEA plants with REPAs from the GEA RE plants subsidiary ledger. Upload each month's GEA-All fund workbook and GEA subsidiary ledger (.xlsx).</p></div>
+    <div class="btns w"><button class="btn" id="gea-attach">Attach TransCo report</button><button class="btn pri" id="gea-up">Upload TransCo GEA file (.xlsx)</button></div></div>
+  <div class="grid g4" id="gea-kpi"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>GEA-All fund balance per payment date</h4><div id="gea-chart"></div></div>
+    <div class="card"><h4>Payments to GEA plants (cumulative)</h4><div id="gea-paychart"></div></div>
+  </div>
+  <h3>GEA-All fund cash flow <span class="small" id="gea-cf-src"></span></h3><div class="tbl" style="overflow-x:auto" id="gea-cf"></div>
+  <h3>GET payables to GEA plants <span class="small" id="gea-pl-src"></span></h3><div class="tbl" style="overflow-x:auto" id="gea-plants"></div>
+  <div class="card" style="margin-top:14px"><div class="ch"><h4>Notes and attached reports</h4><button class="btn sm w" id="gea-add">+ Add note</button></div><div class="tbl"><table><thead><tr><th>Month</th><th>Report</th><th>Remarks</th></tr></thead><tbody id="gea-body"></tbody></table></div></div>
+</section>
+
+<section class="view" id="v-lwap">
+  <div class="vh"><div><h2>WESM load-weighted average prices (LWAP)</h2><p class="lede">Monthly LWAP per grid, ₱/MWh. Used for FIT-All ACRR checks and rate evaluation.</p></div><button class="btn pri w" id="lw-add">+ Add month</button></div>
+  <div class="card"><div id="lw-chart"></div><div class="small" id="lw-note" style="margin-top:6px"></div></div>
+  <div class="tbl" style="margin-top:12px"><table><thead><tr><th>Month</th><th style="text-align:right">Luzon</th><th style="text-align:right">Visayas</th><th style="text-align:right">Mindanao</th><th style="text-align:right">System</th><th>Source</th></tr></thead><tbody id="lw-body"></tbody></table></div>
+</section>
+
+<section class="view" id="v-rpsbook">
+  <div class="vh"><div><h2>RPS compliance workbook</h2><p class="lede">MOS-PDD's "2020-2024 RPS Compliance" workbook (2026 collection), updated with RPS files found in OURRS → Monthly Report Submission → Attachments → I - Other Documents. The download is the workbook in its original format.</p></div>
+    <div class="btns"><button class="btn pri" id="rb-dl">Download workbook (.xlsx)</button></div></div>
+  <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="rb-tabs"></span><input id="rb-q" type="search" placeholder="Filter DU…" style="border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:200px"><label class="small"><input type="checkbox" id="rb-chg"> Highlight cells filled from OURRS</label></div>
+  <div class="small" id="rb-note" style="margin:6px 0"></div>
+  <div id="rb-wrap" style="overflow:auto;max-height:calc(100vh - 260px);border:1px solid var(--line);border-radius:10px;background:#fff"><div class="small" style="padding:12px">Loading workbook…</div></div>
+</section>
+
+<section class="view" id="v-du">
+  <div class="vh"><div><h2>DU desk &amp; follow-ups</h2><p class="lede">Look up one distribution utility, or list every DU that still owes a report and draft the reminder email.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h4>Follow-up list</h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0" id="fu-ctl"></div>
+      <div id="fu-sum" class="small"></div>
+      <div class="btns" style="margin:8px 0"><button class="btn sm" id="fu-copy">Copy all emails</button><button class="btn sm pri" id="fu-draft">Draft reminder email</button></div>
+      <div class="tbl" style="max-height:460px;overflow:auto"><table><thead><tr><th>DU</th><th>Status</th><th>Emails</th></tr></thead><tbody id="fu-body"></tbody></table></div>
+    </div>
+    <div class="card"><h4>DU profile</h4>
+      <div style="margin:10px 0"><input id="du-q" list="du-dl" placeholder="Type a DU code, e.g. AKELCO" style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:100%"><datalist id="du-dl"></datalist></div>
+      <div id="du-prof" class="small">Pick a DU to see its contacts, compliance history and REM membership.</div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-cf">
+  <div class="vh"><div><h2>RE plant capacity factors</h2><p class="lede">Annual generation and capacity factor per RE plant. Two sources: ERC generator data (2015–2025, kWh, with 2025 filled in from the GCMRs in RED's GCMR and GCIS folder) and TransCo's FIT plant data (2012–2024, MWh). Click a plant for its year-by-year figures.</p></div></div>
+  <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="cf-filter"></div>
+  <div class="card" style="margin-top:12px"><h4 id="cf-avg-h">Average capacity factor by resource</h4><div class="bars" id="cf-avg" style="margin-top:10px"></div></div>
+  <div class="tbl" style="margin-top:12px"><table><thead><tr><th>Plant</th><th>Resource / technology</th><th>Grid</th><th style="text-align:right">Capacity, MW</th><th>FIT</th><th style="text-align:right" id="cf-yh">CF</th><th>Trend</th><th style="text-align:right">Average CF</th></tr></thead><tbody id="cf-body"></tbody></table></div>
+</section>
+
+<section class="view" id="v-rem">
+  <div class="vh"><div><h2>Renewable Energy Market (REM) participants</h2><p class="lede">Registered REM members, from RED's membership list. Filter by category or grid, or search by name or membership number.</p></div></div>
+  <p class="small" id="rem-src"></p><div class="grid g4" id="rem-stats"></div>
+  <div class="toolbar" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="rem-filter"></div>
+  <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Membership no.</th><th>Participant</th><th>Short name</th><th>Grid</th><th>Category</th><th>Effective</th><th>System</th></tr></thead><tbody id="rem-body"></tbody></table></div>
+</section>
+
+<section class="view" id="v-import">
+  <div class="vh"><div><h2>Import data</h2><p class="lede">One-time move of everything from the Claude portal. In the Claude portal, open External links → Export all data, then choose that file here. Importing again overwrites records with the same ID; nothing is deleted.</p></div></div>
+  <div class="card"><input type="file" id="imp-file" accept=".json,application/json"> <button class="btn pri" id="imp-go">Import</button><div class="small" id="imp-log" style="margin-top:10px"></div></div>
+</section>
+<section class="view" id="v-search">
+  <div class="vh"><div><h2>Search results</h2><p class="lede" id="s-lede"></p></div></div>
+  <div class="tbl"><table><thead><tr><th>Item</th><th>Section</th><th>Detail</th></tr></thead><tbody id="s-body"></tbody></table></div>
+</section>
+
+<footer class="pg">Renewable Energy Division, Market Operations Service — Energy Regulatory Commission · <span class="mono">mos.red@erc.ph</span> · Filings: <span class="mono">records@erc.ph</span>, <span class="mono">docket@erc.ph</span></footer>
+</main>
+</div>
+<input type="file" id="fpick" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+/* ================= constants ================= */
+const STAGES=[["Mandate","Law, DOE policy or Commission directive"],["Drafting","RED drafts rules and CSW / memo"],["Approval to post","Commission approves posting; RM docket"],["Comments","Notice posted; template for comments"],["Consultation","Physical / virtual public consultation"],["Consolidation","Comments matrix with ERC remarks"],["Deliberation","Final draft for Commission action"],["Promulgation","Resolution issued and published"]];
+const RC_STAGES=[["Pre-filing","Application and annexes reviewed"],["Filing","Docketed as RC case"],["Order & notice","Order and Notice of Virtual Hearing"],["Compliance","Jurisdictional requirements"],["Hearing","Expository presentation & hearing"],["Evaluation","RED computation and analysis"],["Draft decision","Recommendation to the Commission"],["Decision","Commission decision issued"]];
+const PROGRAMS=["FIT","FIT-All","GEA","GEA-All","Net-Metering","DER","GEOP","RPS","RE supply","REM","ESS","EVCS","Natural gas","RCOA / retail","Distribution rates","Transmission","Generation / WESM","Metering","Consumer","Procedure / admin","Other"];
+const STATUSES=["Received","Under review","Compliant","Deficient","Noncompliant","Late","Exempt"];
+const ST_CLASS={"Received":"blue","Under review":"sun","Compliant":"green","Deficient":"red","Noncompliant":"red","Late":"sun","Exempt":"grey"};
+const LIB={xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",pdf:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",pdfWorker:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"};
+const CHARGES=["FIT-All","GEA-All","REM-MTF","FIT","Other"];
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chip=(t,c)=>`<span class="chip c-${c}">${esc(t)}</span>`;
+const prog=(n,cur,edit,id)=>`<div class="prog${edit?" edit":""}" ${id?`data-prog="${esc(id)}"`:""}>${Array.from({length:n},(_,i)=>`<i data-s="${i+1}" title="${esc((STAGES[i]||[])[0]||"")}" class="${i+1<cur?"d":i+1===cur?"c":""}"></i>`).join("")}</div>`;
+const safeUrl=u=>/^https:\/\//i.test(String(u||""))?u:"";
+const ercLink=r=>safeUrl(r.link)||(/^\d+$/.test(String(r.ercId||""))?"https://www.erc.gov.ph/Files/Render/issuance/"+r.ercId:"");
+const slug=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]+/g,"-").replace(/^[.]+|[.]+$/g,"").slice(0,180)||"x";
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=d=>{if(!d)return"";const x=new Date(d+(String(d).length===10?"T00:00:00":""));return isNaN(x)?String(d):x.toLocaleDateString("en-PH",{day:"numeric",month:"short",year:"numeric"})};
+const ago=t=>{if(!t)return"";const s=(Date.now()-new Date(t))/1000;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";return fmtDate(String(t).slice(0,10))};
+const normCode=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+let toastT;function toast(m,ms=3500){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);if(ms)toastT=setTimeout(()=>t.hidden=true,ms)}
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector(`script[data-src="${src}"]`))return ok();const s=document.createElement("script");s.src=src;s.dataset.src=src;s.onload=ok;s.onerror=()=>no(new Error("Could not load "+src));document.head.appendChild(s)})}
+
+/* ================= state & platform ================= */
+const S={_rawRules:[],_rawSubs:[],get subs(){return mergeSeed(this._rawSubs)},set subs(v){this._rawSubs=v},get rules(){return mergeArch(this._rawRules)},set rules(v){this._rawRules=v},cons:[],rcs:[],reports:[],dash:[],dus:[],gear:null,loaded:{}};
+let db=null,user=null,assets=null,sample=null,me=null,canWrite=true,names={};
+let gearVer=null;
+
+var ERC_ARCH=[],SEED_SUBS=[],REMP=[],CFP=[],DUC=[];
+dataFetch("du-contacts.json").then(r=>r.ok?r.json():[]).then(a=>{DUC=a;renderAll()}).catch(()=>{});
+dataFetch("capacity-factors.json").then(r=>r.ok?r.json():[]).then(a=>{CFP=a;renderAll()}).catch(()=>{});
+dataFetch("seed-subs.json").then(r=>r.ok?r.json():[]).then(a=>{SEED_SUBS=a;renderAll()}).catch(()=>{});
+dataFetch("rem-participants.json").then(r=>r.ok?r.json():[]).then(a=>{REMP=a;renderAll()}).catch(()=>{});
+function mergeSeed(list){const ids=new Set(list.map(r=>r.id));return list.concat(SEED_SUBS.filter(r=>!ids.has(r.id)))}
+dataFetch("erc-rules.json").then(r=>r.ok?r.json():[]).then(a=>{ERC_ARCH=a;renderAll()}).catch(()=>{});
+function mergeArch(list){const ids=new Set(list.map(r=>r.id));return list.concat(ERC_ARCH.filter(r=>!ids.has(r.id)))}
+async function boot(){
+  renderAll();
+  try{db=await claude.use("db")}catch{db=null}
+  try{user=await claude.use("user")}catch{user=null}
+  try{assets=await claude.use("assets")}catch{assets=null}
+  try{sample=await claude.use("sample")}catch{sample=null}
+  if(!db){$("#conn").textContent="Read-only (sign in to load data)";$("#banner").innerHTML=`<div class="callout warn">The shared database isn't available in this view. Sign in to see and edit the division's data.</div>`;return}
+  if(user){try{me=await user.id()}catch{}try{const c=await user.can("data.write");if(c===false)canWrite=false}catch{}}
+  applyWrite();
+  const timer=setTimeout(()=>{if(!Object.keys(S.loaded).length)$("#conn").textContent="Still connecting…"},10000);
+  const sub=(coll,key,map=d=>({id:d.id,...d.data()}))=>db.collection(coll).onSnapshot(snap=>{S[key]=snap.docs.map(map);if(!snap.metadata.fromCache){S.loaded[key]=1;clearTimeout(timer);$("#conn").textContent=canWrite?"Live · you can edit":"Live · view only"}resolveNames();renderAll()},e=>{$("#conn").textContent="Connection problem";console.error(coll,e)});
+  sub("rules","rules");sub("consultations","cons");sub("ratecases","rcs");sub("reports","reports");sub("submissions","subs");sub("dashboards","dash");
+  db.doc("config/dus").onSnapshot(d=>{S.dus=(d.exists&&d.data().list)||[];renderAll()},e=>console.error(e));
+  db.collection("fund").onSnapshot(sn=>{FUNDSNAP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geasnap").onSnapshot(sn=>{GEAUP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geafund").onSnapshot(sn=>{GEAF=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.doc("config/lwap").onSnapshot(d=>{LWAP=d.exists?d.data():null;renderAll()},e=>console.error(e));db.doc("config/rem").onSnapshot(d=>{REMX=d.exists?d.data():null;renderAll()},e=>console.error(e));
+  db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
+}
+function applyWrite(){$$(".w").forEach(e=>e.hidden=!canWrite)}
+async function resolveNames(){
+  if(!user)return;const ids=[...new Set([...S.rules,...S.cons,...S.rcs,...S.subs,...S.dash].map(x=>x.updatedBy).filter(Boolean))].filter(i=>!(i in names));
+  if(!ids.length)return;try{const ps=await user.profiles(ids);ids.forEach(i=>names[i]=(ps[i]&&ps[i].name)||"Someone");renderOverview()}catch{}
+}
+const who=id=>id?(id===me?"you":(names[id]||"someone")):"";
+async function save(coll,id,data){
+  if(!db)throw new Error("Not connected");
+  const body={...data,updatedAt:new Date().toISOString(),updatedBy:me||null};
+  try{if(id){await db.collection(coll).doc(id).set(body);return id}const ref=await db.collection(coll).add(body);return ref.id}
+  catch(e){if(e&&e.code==="invalid_argument"&&!/size|deep/i.test(e.message||"")){canWrite=false;applyWrite()}throw new Error(e&&e.code==="quota_exceeded"?"Storage is full; delete old items first.":(e&&e.message)||"Save failed")}
+}
+async function del(coll,id){await db.collection(coll).doc(id).delete()}
+
+/* ================= files ================= */
+async function storeFile(file){
+  if(!assets)throw new Error("Uploading needs Contributor access or higher.");
+  const n=file.name.toLowerCase();
+  if(/\.pdf$/.test(n)){const r=await assets.upload(file,{type:"application/pdf"});return{fileId:r.id,name:file.name,kind:"pdf",size:r.sizeBytes}}
+  if(/\.(png|jpe?g|webp|gif)$/.test(n)){const r=await assets.upload(file);return{fileId:r.id,name:file.name,kind:"image",size:r.sizeBytes}}
+  if(/\.(xlsx|xlsm|xls|csv)$/.test(n)){
+    await loadScript(LIB.xlsx);
+    const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
+    const sheets=wb.SheetNames.map(sn=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:"",blankrows:false}).slice(0,3000).map(r=>r.slice(0,60).map(v=>String(v).slice(0,300)));return{name:sn,rows}});
+    const blob=new Blob([JSON.stringify({source:file.name,sheets})],{type:"application/json"});
+    const r=await assets.upload(blob,{type:"application/json"});
+    return{fileId:r.id,name:file.name,kind:"sheet",size:r.sizeBytes,auto:autoSummary(sheets)}
+  }
+  if(/\.docx?$/.test(n))throw new Error("Word files can't be stored here. Save it as PDF and upload that.");
+  throw new Error("Unsupported file type. Use PDF, Excel, CSV or an image.");
+}
+function autoSummary(sheets){
+  let best=null;
+  for(const sh of sheets){const R=sh.rows;let h=-1,cap=-1,nm=-1;
+    for(let i=0;i<Math.min(R.length,30)&&h<0;i++){R[i].forEach((c,j)=>{const s=String(c).toLowerCase();if(/rated capacity|aggregate capacity|capacity \(k/.test(s)&&cap<0){cap=j;h=i}})}
+    if(h<0)continue;
+    for(let i=h;i<Math.min(R.length,h+4);i++)R[i].forEach((c,j)=>{if(nm<0&&/^(name|customer name)$/i.test(String(c).trim()))nm=j});
+    let n=0,k=0;for(let i=h+1;i<R.length;i++){const r=R[i];const v=parseFloat(String(r[cap]).replace(/[,\s]/g,""));const name=nm>=0?String(r[nm]).trim():"x";if(!isNaN(v)&&name&&!/total/i.test(r.join(" "))){n++;k+=v}}
+    if(n&&(!best||n>best.rows))best={sheet:sh.name,rows:n,capacityKw:Math.round(k*100)/100}
+  }return best
+}
+async function fileText(f,max=60000){
+  if(f.kind==="pdf"){await loadScript(LIB.pdf);await loadScript(LIB.pdfWorker);
+    const data=f.blob?new Uint8Array(await f.blob.arrayBuffer()):new Uint8Array(await (await dataFetch("/_blob/"+f.fileId)).arrayBuffer());
+    const doc=await pdfjsLib.getDocument({data}).promise;let out="";for(let p=1;p<=Math.min(doc.numPages,f.pages||12);p++){const tc=await(await doc.getPage(p)).getTextContent();out+=tc.items.map(i=>i.str).join(" ")+"\n\n";if(out.length>max)break}return out.slice(0,max)}
+  if(f.kind==="sheet"){const j=await (await dataFetch("/_blob/"+f.fileId)).json();return j.sheets.map(s=>"## Sheet: "+s.name+"\n"+s.rows.map(r=>r.join(" | ")).join("\n")).join("\n\n").slice(0,max)}
+  return ""
+}
+async function askJSON(prompt){
+  if(!sample)throw new Error("Claude isn't available in this view.");
+  if(typeof sample.json==="function"){try{return await sample.json(prompt,{modelTier:"default"})}catch(e){if(e&&e.code)throw e}}
+  const r=await sample(prompt,{modelTier:"default"});const m=String(r.text).match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:r.text)
+}
+
+/* ================= dialogs ================= */
+function openDialog({title,html,wide,onMount,footer}){
+  const ov=document.createElement("div");ov.className="ov";
+  ov.innerHTML=`<div class="dlg${wide?" wide":""}" role="dialog" aria-modal="true"><header><h3>${esc(title)}</h3><button class="btn ghost sm" data-x aria-label="Close">✕</button></header><div class="body">${html}</div>${footer?`<footer>${footer}</footer>`:""}</div>`;
+  const close=()=>{ov.remove();document.removeEventListener("keydown",k)};const k=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",k);
+  ov.addEventListener("mousedown",e=>{if(e.target===ov)close()});ov.querySelector("[data-x]").onclick=close;
+  document.body.appendChild(ov);onMount&&onMount(ov,close);return{ov,close}
+}
+function fieldHTML(f,v){
+  const id="f_"+f.key,val=v??f.default??"";const hint=f.hint?`<span class="hint">${esc(f.hint)}</span>`:"";
+  let inp;
+  if(f.type==="textarea")inp=`<textarea id="${id}" ${f.rows?`rows="${f.rows}"`:""}>${esc(Array.isArray(val)?val.join("\n"):val)}</textarea>`;
+  else if(f.type==="select")inp=`<select id="${id}">${(f.options||[]).map(o=>{const[ov,ol]=Array.isArray(o)?o:[o,o];return`<option value="${esc(ov)}" ${String(ov)===String(val)?"selected":""}>${esc(ol)}</option>`}).join("")}</select>`;
+  else if(f.type==="file")inp=`<input id="${id}" type="file" ${f.accept?`accept="${esc(f.accept)}"`:""} ${f.multiple?"multiple":""}>`;
+  else if(f.type==="list"){inp=`<input id="${id}" list="${id}_l" value="${esc(val)}"><datalist id="${id}_l">${(f.options||[]).map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`}
+  else inp=`<input id="${id}" type="${f.type||"text"}" value="${esc(val)}" ${f.step?`step="${f.step}"`:""} ${f.placeholder?`placeholder="${esc(f.placeholder)}"`:""}>`;
+  return`<div class="f" ${f.full===false?"":""}><label for="${id}">${esc(f.label)}${f.req?" *":""}</label>${inp}${hint}</div>`
+}
+function openForm({title,fields,values={},onSubmit,onDelete,intro,wide,submitLabel="Save"}){
+  const rows=[];for(let i=0;i<fields.length;i++){const f=fields[i];if(f.half&&fields[i+1]&&fields[i+1].half){rows.push(`<div class="frow">${fieldHTML(f,values[f.key])}${fieldHTML(fields[i+1],values[fields[i+1].key])}</div>`);i++}else rows.push(fieldHTML(f,values[f.key]))}
+  return openDialog({title,wide,html:(intro||"")+rows.join("")+`<div class="err" id="f_err"></div>`,
+    footer:`<div>${onDelete?`<button class="btn danger" data-del>Delete</button>`:""}</div><div class="btns"><button class="btn" data-cancel>Cancel</button><button class="btn pri" data-ok>${esc(submitLabel)}</button></div>`,
+    onMount(ov,close){
+      ov.querySelector("[data-cancel]").onclick=close;
+      const ok=ov.querySelector("[data-ok]");
+      ok.onclick=async()=>{const out={};for(const f of fields){const el=ov.querySelector("#f_"+f.key);if(f.type==="file")out[f.key]=el.files;else if(f.type==="number")out[f.key]=el.value===""?null:Number(el.value);else if(f.split)out[f.key]=el.value.split(/\n|,/).map(s=>s.trim()).filter(Boolean);else out[f.key]=el.value.trim();if(f.req&&!out[f.key]){ov.querySelector("#f_err").textContent=f.label+" is required.";return}}
+        ok.disabled=true;ok.textContent="Saving…";try{await onSubmit(out);close()}catch(e){ov.querySelector("#f_err").textContent=e.message||String(e);ok.disabled=false;ok.textContent=submitLabel}};
+      if(onDelete)ov.querySelector("[data-del]").onclick=async()=>{const b=ov.querySelector("[data-del]");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Click again to delete";return}try{await onDelete();close()}catch(e){ov.querySelector("#f_err").textContent=e.message}};
+    }})
+}
+function pickFile(accept){return new Promise(ok=>{const p=$("#fpick");p.accept=accept||"";p.value="";p.onchange=()=>ok(p.files[0]||null);p.click()})}
+
+/* ================= render: overview ================= */
+function renderOverview(){
+  const hubInfo={rps:"Monthly compliance · workbook · REM",nm:"Annual NM & DER reports · installations",fit:"Fund update · compliance · rate cases · LWAP",gea:"Fund update · compliance · rate cases",gear:"Reserve prices · rules"};
+  $("#ov-hubs").innerHTML=Object.entries(HUBS).map(([k,H])=>`<a href="#${k}"><b>${esc({rps:"RPS",nm:"Net-Metering & DER",fit:"FIT-All",gea:"GEA-All",gear:"GEAR"}[k])}</b><span>${hubInfo[k]}</span></a>`).join("");
+  const pend=S.rules.filter(r=>r.kind==="pending"),prom=S.rules.filter(r=>r.kind==="promulgated");
+  const openRc=S.rcs.filter(r=>(r.stage||0)<8);
+  const rr=rrStatsAll();
+  const redN=prom.filter(r=>(r.scope||"RED")==="RED").length;
+  $("#ov-stats").innerHTML=[[pend.length,"rules in progress","pending"],[redN,`RED resolutions in force · ${prom.length-redN} other ERC`,"promulgated"],[openRc.length,"open rate cases","rate-cases"],[S.subs.length,"report filings logged","reports"]]
+    .map(([n,l,v])=>`<a class="card stat click" href="#${v}" style="text-decoration:none;color:inherit"><div class="n">${esc(n)}</div><div class="l">${esc(l)}</div></a>`).join("");
+  const now=new Date(today()),lim=new Date(now);lim.setDate(lim.getDate()+60);
+  const up=[];pend.forEach(r=>r.target&&up.push([r.target,"Target: "+r.title,"pending"]));
+  S.cons.forEach(c=>{c.deadline&&up.push([c.deadline,"Comments due: "+c.title,"consultations"]);c.sessionDate&&up.push([c.sessionDate,"Consultation: "+c.title,"consultations"])});
+  S.rcs.forEach(r=>r.nextDate&&up.push([r.nextDate,(r.nextEvent||"Next step")+": "+r.case+" "+(r.charge||""),"rate-cases"]));
+  S.reports.forEach(r=>r.nextDue&&up.push([r.nextDue,"Report due: "+r.name,"reports"]));
+  const ups=up.filter(([d])=>{const x=new Date(d);return!isNaN(x)&&x>=now&&x<=lim}).sort((a,b)=>a[0].localeCompare(b[0])).slice(0,8);
+  $("#ov-up").innerHTML=ups.length?ups.map(([d,t,v])=>`<div><a href="#${v}">${esc(t)}</a><span class="small" style="white-space:nowrap">${esc(fmtDate(d))}</span></div>`).join(""):`<p class="small">Nothing scheduled. Add target dates to rules, consultations and rate cases to see them here.</p>`;
+  const rec=[...S.rules.map(r=>[r,r.kind==="pending"?"pending":"promulgated",r.title]),...S.cons.map(r=>[r,"consultations",r.title]),...S.rcs.map(r=>[r,"rate-cases",(r.case||"")+" "+(r.subject||"")]),...S.subs.map(r=>[r,"reports",`${r.entity} · ${r.reportName||r.report} ${r.period}: ${r.status}`])]
+    .filter(x=>x[0].updatedAt).sort((a,b)=>String(b[0].updatedAt).localeCompare(a[0].updatedAt)).slice(0,8);
+  $("#ov-recent").innerHTML=rec.length?rec.map(([r,v,t])=>`<div><a href="#${v}">${esc(t)}</a><span class="small" style="white-space:nowrap">${esc(ago(r.updatedAt))}${r.updatedBy?" · "+esc(who(r.updatedBy)):""}</span></div>`).join(""):`<p class="small">No updates yet.</p>`;
+  $("#ov-pend").innerHTML=pend.length?pend.sort((a,b)=>(b.stage||0)-(a.stage||0)).slice(0,6).map(p=>`<div style="margin:9px 0"><div class="ch"><span>${esc(p.title)}</span>${chip((STAGES[(p.stage||1)-1]||[""])[0],"sun")}</div>${prog(8,p.stage||1)}</div>`).join(""):`<p class="small">No pending rules.</p>`;
+  $("#ov-rr").innerHTML=rr.rows.length?rr.rows.map(x=>`<div style="margin:10px 0"><div class="ch"><span>${esc(x.name)} <span class="small">· ${esc(x.period)}</span></span><span class="small">${x.received}/${x.expected} filed</span></div><div class="meter"><span style="width:${x.pc}%;background:var(--green2)"></span><span style="width:${x.pi}%;background:var(--red)"></span><span style="width:${x.po}%;background:#9fc3ae"></span></div></div>`).join("")+`<p class="small">Green compliant · red deficient / noncompliant · light green received, not yet reviewed</p>`:`<p class="small">No report types yet.</p>`;
+}
+
+/* ================= reportorial ================= */
+let rrSel=null,rrPeriod={},rrFilter={q:"",st:"",grid:""};
+const sortedReports=()=>[...S.reports].sort((a,b)=>(a.order??99)-(b.order??99)||String(a.name).localeCompare(b.name));
+function entitiesFor(r){
+  if(r.entities==="DU"){let l=S.dus.slice();if(r.excludeOffgrid)l=l.filter(d=>!/off-grid|served by lgu/i.test(d.status||""));return l.map(d=>({code:d.code,name:d.name,grid:d.grid,region:d.region,status:d.status,files:d.files,latest:d.latest}))}
+  return(r.entityList||[]).map(c=>({code:c,name:c}))
+}
+const subFor=(r,code,period)=>S.subs.find(s=>s.report===r.id&&normCode(s.entity)===normCode(code)&&s.period===period);
+function periodStats(r,period){
+  const ents=entitiesFor(r);let received=0,comp=0,iss=0,exempt=0;
+  ents.forEach(e=>{const s=subFor(r,e.code,period);if(!s)return;if(s.status==="Exempt"){exempt++;return}if(s.status!=="Noncompliant")received++;if(s.status==="Compliant")comp++;if(/Deficient|Noncompliant|Late/.test(s.status))iss++});
+  const expected=ents.length-exempt;return{expected,received,comp,iss,missing:Math.max(0,expected-received),rate:expected?Math.round(comp/expected*100):null}
+}
+function rrStatsAll(){
+  const rows=sortedReports().map(r=>{const p=(r.periods||[]).find(x=>S.subs.some(s=>s.report===r.id&&s.period===x))||(r.periods||[])[0];if(!p)return null;const s=periodStats(r,p);const e=s.expected||1;return{name:r.short||r.name,period:p,received:s.received,expected:s.expected,pc:s.comp/e*100,pi:s.iss/e*100,po:Math.max(0,(s.received-s.comp-s.iss)/e*100),comp:s.comp}}).filter(Boolean);
+  const ex=rows.reduce((a,b)=>a+b.expected,0),c=rows.reduce((a,b)=>a+b.comp,0);return{rows,rate:ex?Math.round(c/ex*100):null}
+}
+function renderReports(){
+  const reps=sortedReports();
+  if(!reps.length){$("#rr-tabs").innerHTML="";$("#rr-body").innerHTML=`<div class="empty card">No report types yet.</div>`;return}
+  if(!rrSel||!reps.find(r=>r.id===rrSel))rrSel=reps[0].id;
+  $("#rr-tabs").innerHTML=reps.map(r=>`<button data-r="${esc(r.id)}" class="${r.id===rrSel?"on":""}">${esc(r.short||r.name)}</button>`).join("");
+  $$("#rr-tabs button").forEach(b=>b.onclick=()=>{rrSel=b.dataset.r;renderReports()});
+  const r=reps.find(x=>x.id===rrSel);const periods=r.periods||[];const per=rrPeriod[r.id]&&periods.includes(rrPeriod[r.id])?rrPeriod[r.id]:periods[0];
+  const s=per?periodStats(r,per):null;const ents=entitiesFor(r);const isDU=r.entities==="DU";
+  const subsP=S.subs.filter(x=>x.report===r.id&&x.period===per);
+  const totRows=subsP.reduce((a,x)=>a+((x.auto&&x.auto.rows)||0),0),totKw=subsP.reduce((a,x)=>a+((x.auto&&x.auto.capacityKw)||0),0);
+  const shownP=periods.slice(0,5);const isNMR=["nm","der"].includes(r.id);
+  const q=rrFilter.q.toLowerCase();
+  let list=ents.filter(e=>!q||(e.code+" "+(e.name||"")).toLowerCase().includes(q)).filter(e=>!rrFilter.grid||e.grid===rrFilter.grid);
+  if(rrFilter.st){list=list.filter(e=>{const x=per&&subFor(r,e.code,per);return rrFilter.st==="Missing"?!x:x&&x.status===rrFilter.st})}
+  const cell=(e,p)=>{const x=subFor(r,e.code,p);return`<td class="cell" data-e="${esc(e.code)}" data-p="${esc(p)}">${x?chip(x.status,ST_CLASS[x.status]||"grey")+((x.files||[]).length?` <span class="small" title="${(x.files||[]).length} file(s)">📎</span>`:""):chip("—","none")}</td>`};
+  $("#rr-body").innerHTML=`
+  <div class="grid g2"><div class="card"><div class="ch"><h4>${esc(r.name)}</h4><button class="btn sm w" id="rr-edit">Edit</button></div>
+    <dl class="kv"><dt>Legal basis</dt><dd>${esc(r.basis)}</dd><dt>Who files</dt><dd>${esc(r.who)}</dd><dt>Frequency</dt><dd>${esc(r.freq)}</dd>${r.nextDue?`<dt>Next due</dt><dd>${esc(fmtDate(r.nextDue))}</dd>`:""}<dt>Contents</dt><dd>${esc(r.content)}</dd></dl></div>
+    <div class="card"><div class="ch"><h4>Period</h4><select id="rr-per" style="border:1px solid var(--line);border-radius:8px;padding:4px 8px">${periods.map(p=>`<option ${p===per?"selected":""}>${esc(p)}</option>`).join("")}</select></div>
+    ${s?`<div class="grid g3" style="margin-top:10px">
+      <div class="stat"><div class="n">${s.received}<span class="small">/${s.expected}</span></div><div class="l">filed</div></div>
+      <div class="stat"><div class="n">${s.comp}</div><div class="l">compliant</div></div>
+      <div class="stat"><div class="n" style="color:${s.iss?"var(--red)":"var(--green)"}">${s.iss}</div><div class="l">deficient / noncompliant</div></div>
+      <div class="stat"><div class="n" style="color:var(--sun)">${s.missing}</div><div class="l">not yet filed</div></div>
+      <div class="stat"><div class="n">${s.rate==null?"—":s.rate+"%"}</div><div class="l">compliance rate</div></div>
+      ${totRows?`<div class="stat"><div class="n">${totRows.toLocaleString()}</div><div class="l">end-users read · ${totKw.toLocaleString(undefined,{maximumFractionDigits:2})} kW</div></div>`:""}
+    </div>`:`<p class="small">Add a reporting period with Edit.</p>`}</div></div>
+  <h3>Compliance matrix</h3>
+  <div class="toolbar"><input id="rr-q" placeholder="Filter ${isDU?"DU":"entity"}…" value="${esc(rrFilter.q)}" style="width:190px">
+    ${isDU?`<select id="rr-grid"><option value="">All grids</option>${["Luzon","Visayas","Mindanao"].map(g=>`<option ${rrFilter.grid===g?"selected":""}>${g}</option>`).join("")}</select>`:""}
+    <select id="rr-st"><option value="">Any status (${esc(per||"")})</option>${["Missing",...STATUSES].map(x=>`<option ${rrFilter.st===x?"selected":""}>${x}</option>`).join("")}</select>
+    <span class="small">${list.length} shown · click a cell to log or update a filing</span></div>
+  <div class="tbl mx" style="max-height:560px"><table><thead><tr><th>${isDU?"Distribution utility":"Entity"}</th>${isDU?`<th>Grid</th>${isNMR?"<th>NM status</th>":""}`:""}${shownP.map(p=>`<th style="text-align:center">${esc(p)}</th>`).join("")}${isDU&&isNMR?`<th class="num" title="Files found in RED's Net-Metering/DER submission folders">Archive</th>`:""}</tr></thead>
+  <tbody>${list.length?list.map(e=>`<tr><td><b>${esc(e.code)}</b>${e.name&&e.name!==e.code?`<div class="small">${esc(e.name)}</div>`:""}</td>${isDU?`<td>${esc(e.grid||"")}</td>${isNMR?`<td class="small">${esc(e.status||"")}</td>`:""}`:""}${shownP.map(p=>cell(e,p)).join("")}${isDU&&isNMR?`<td class="num small">${e.files?`${e.files} · ${e.latest||"—"}`:"—"}</td>`:""}</tr>`).join(""):`<tr><td colspan="9" class="empty">Nothing matches.</td></tr>`}</tbody></table></div>`;
+  $("#rr-per").onchange=e=>{rrPeriod[r.id]=e.target.value;renderReports()};
+  $("#rr-q").oninput=e=>{rrFilter.q=e.target.value;const pos=e.target.selectionStart;renderReports();const n=$("#rr-q");n.focus();n.setSelectionRange(pos,pos)};
+  $("#rr-st").onchange=e=>{rrFilter.st=e.target.value;renderReports()};
+  if($("#rr-grid"))$("#rr-grid").onchange=e=>{rrFilter.grid=e.target.value;renderReports()};
+  $("#rr-edit").onclick=()=>editReportType(r);
+  $$("#rr-body td.cell").forEach(td=>td.onclick=()=>openSubmission(r,td.dataset.e,td.dataset.p));
+  applyWrite();
+}
+function editReportType(r){
+  openForm({title:r?"Edit report type":"New report type",values:r?{...r,periods:(r.periods||[]).join("\n"),entityList:(r.entityList||[]).join("\n"),excludeOffgrid:r.excludeOffgrid?"yes":"no"}:{entities:"DU",excludeOffgrid:"yes"},
+    fields:[{key:"name",label:"Report name",req:true},{key:"short",label:"Short tab label",half:true},{key:"order",label:"Tab order",type:"number",half:true},
+      {key:"basis",label:"Legal basis"},{key:"who",label:"Who files"},{key:"freq",label:"Frequency"},{key:"nextDue",label:"Next due date",type:"date",half:true},
+      {key:"entities",label:"Filers",type:"select",options:[["DU","All distribution utilities"],["list","Specific list"]],half:true},
+      {key:"excludeOffgrid",label:"Exclude off-grid / LGU-served DUs",type:"select",options:[["yes","Yes"],["no","No"]]},
+      {key:"entityList",label:"Specific filers (if not all DUs)",type:"textarea",hint:"One per line, e.g. TransCo"},
+      {key:"periods",label:"Reporting periods",type:"textarea",hint:"One per line, newest first, e.g. 2025 Annual. The matrix shows the first five.",req:true},
+      {key:"content",label:"Required contents",type:"textarea"}],
+    onSubmit:async v=>{await save("reports",r?r.id:slug((v.short||v.name).toLowerCase()),{name:v.name,short:v.short,order:v.order??99,basis:v.basis,who:v.who,freq:v.freq,nextDue:v.nextDue,entities:v.entities,excludeOffgrid:v.excludeOffgrid==="yes",entityList:v.entityList.split("\n").map(s=>s.trim()).filter(Boolean),periods:v.periods.split("\n").map(s=>s.trim()).filter(Boolean),content:v.content});toast("Report type saved")},
+    onDelete:r?async()=>{await del("reports",r.id);toast("Report type deleted")}:null})
+}
+function openSubmission(r,code,period){
+  const ex=subFor(r,code,period);
+  const ent=entitiesFor(r).find(e=>normCode(e.code)===normCode(code))||{code};
+  const files=(ex&&ex.files)||[];
+  const ro=!canWrite;
+  const html=`
+   <div class="small">${esc(r.name)} · <b>${esc(ent.code)}</b>${ent.name&&ent.name!==ent.code?" — "+esc(ent.name):""} · Period <b>${esc(period)}</b>${ex?` · last updated ${esc(ago(ex.updatedAt))}${ex.updatedBy?" by "+esc(who(ex.updatedBy)):""}`:""}</div>
+   <div class="frow">${fieldHTML({key:"status",label:"Status",type:"select",options:STATUSES},ex?ex.status:"Received")}${fieldHTML({key:"received",label:"Date received",type:"date"},ex?ex.received:today())}</div>
+   ${fieldHTML({key:"remarks",label:"Remarks / findings",type:"textarea",rows:3},ex?ex.remarks:"")}
+   <div class="f"><label>Files</label><div class="files" id="sb-files"></div>
+    ${assets&&!ro?`<button class="btn sm" id="sb-add" style="align-self:flex-start">+ Attach report (PDF, Excel, CSV, image)</button>`:`<span class="hint">${ro?"View only.":"Uploading needs Contributor access."}</span>`}</div>
+   ${ex&&(ex.localFiles||[]).length?`<div class="f"><label>Copies in the shared OneDrive folder</label><div class="files">${ex.localFiles.map(p=>`<div class="file"><span class="chip c-grey">${esc((p.split(".").pop()||"").toUpperCase())}</span><span class="nm" title="${esc(p)}">${esc(p.split("\\").pop())}</span><button class="btn sm" data-cp="${esc(p)}">Copy path</button></div>`).join("")}</div><span class="hint">Under D:\\ERC\\OneDrive - Energy Regulatory Commission\\</span></div>`:""}
+   ${ex&&ex.docs?`<div class="f"><label>RPS supporting documents (whole year)</label><div class="small">${Object.entries(ex.docs).map(([k,v])=>`${v?"✓":"✗"} ${esc(k)}`).join(" · ")}${ex.shortfall!=null?` · Shortfall: <b>${esc(Number(ex.shortfall).toLocaleString())}</b> RECs`:""}</div></div>`:""}
+   <div id="sb-pv"></div>
+   <div id="sb-ai">${ex&&ex.review?`<div class="f"><label>Claude's reading (${esc(ago(ex.review.at))})</label><div class="ai">${esc(ex.review.text)}</div></div>`:""}</div>
+   <div class="err" id="f_err"></div>`;
+  let cur=files.slice(),auto=ex&&ex.auto,review=ex&&ex.review;
+  openDialog({title:ex?"Submission":"Log submission",wide:true,html,
+    footer:`<div>${ex&&!ro?`<button class="btn danger" data-del>Delete</button>`:""}</div><div class="btns">${sample?`<button class="btn" data-ai>Read with Claude</button>`:""}<button class="btn" data-cancel>Close</button>${ro?"":`<button class="btn pri" data-ok>Save</button>`}</div>`,
+    onMount(ov,close){
+      const drawFiles=()=>{ov.querySelector("#sb-files").innerHTML=cur.length?cur.map((f,i)=>`<div class="file"><span class="chip c-grey">${esc(f.kind.toUpperCase())}</span><span class="nm">${esc(f.name)}</span>${f.auto?`<span class="small">${f.auto.rows} rows · ${f.auto.capacityKw} kW</span>`:""}<button class="btn sm" data-pv="${i}">Preview</button><a class="btn sm" href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener">Open</a>${ro?"":`<button class="btn sm ghost" data-rm="${i}" title="Remove from this submission">✕</button>`}</div>`).join(""):`<span class="small">No file attached yet.</span>`;
+        ov.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>preview(cur[+b.dataset.pv],ov.querySelector("#sb-pv")));
+        ov.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{cur.splice(+b.dataset.rm,1);drawFiles()})};
+      drawFiles();ov.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText("D:\\ERC\\OneDrive - Energy Regulatory Commission\\"+b.dataset.cp);toast("Path copied")}catch{toast(b.dataset.cp)}});
+      const add=ov.querySelector("#sb-add");if(add)add.onclick=async()=>{const f=await pickFile(".pdf,.xlsx,.xlsm,.xls,.csv,.png,.jpg,.jpeg");if(!f)return;add.disabled=true;add.textContent="Uploading…";
+        try{const st=await storeFile(f);cur.push(st);if(st.auto)auto=st.auto;drawFiles();toast("Attached "+f.name)}catch(e){ov.querySelector("#f_err").textContent=e.message||String(e)}add.disabled=false;add.textContent="+ Attach report (PDF, Excel, CSV, image)"};
+      ov.querySelector("[data-cancel]").onclick=close;
+      const aiB=ov.querySelector("[data-ai]");if(aiB)aiB.onclick=async()=>{if(!cur.length){ov.querySelector("#f_err").textContent="Attach a file first.";return}
+        aiB.disabled=true;aiB.textContent="Reading…";const box=ov.querySelector("#sb-ai");box.innerHTML=`<div class="ai">Reading the file…</div>`;
+        try{let txt="";for(const f of cur){if(f.kind==="image")continue;txt+=`\n\n===== FILE: ${f.name} =====\n`+await fileText(f,50000)}
+          const prompt=`You are helping the Renewable Energy Division of the Philippine Energy Regulatory Commission review a reportorial submission.\nReport: ${r.name}\nLegal basis: ${r.basis}\nRequired contents: ${r.content}\nFiler: ${ent.code} ${ent.name||""}\nPeriod: ${period}\n\nRead the submission text below and write a short review for the evaluator in plain text (no markdown headings), under 180 words:\n1. What it covers (period, number of end-users / entries, total capacity or amounts if present).\n2. Whether it appears to follow the required template and is complete; list missing or blank required fields.\n3. Any inconsistencies or items to clarify with the filer.\n4. Last line exactly: "Suggested status: <Compliant|Deficient|Under review>".\nIf the text is empty or unreadable (e.g. a scanned PDF), say so.\n\nSUBMISSION TEXT:\n${txt.slice(0,90000)}`;
+          const out=await sample(prompt,{modelTier:"default",onText:({text})=>{box.innerHTML=`<div class="ai">${esc(text)}</div>`}});
+          review={text:out.text,at:new Date().toISOString()};box.innerHTML=`<div class="f"><label>Claude's reading (unsaved until you click Save)</label><div class="ai">${esc(out.text)}</div></div>`;
+          const m=out.text.match(/Suggested status:\s*(Compliant|Deficient|Under review)/i);if(m&&!ro){ov.querySelector("#f_status").value=STATUSES.find(s=>s.toLowerCase()===m[1].toLowerCase())}
+        }catch(e){box.innerHTML=`<div class="err">Couldn't read it: ${esc(e.message||e.code||e)}</div>`}aiB.disabled=false;aiB.textContent="Read with Claude"};
+      const ok=ov.querySelector("[data-ok]");if(ok)ok.onclick=async()=>{ok.disabled=true;
+        try{await save("submissions",ex?ex.id:slug(`${r.id}__${ent.code}__${period}`),{report:r.id,reportName:r.short||r.name,entity:ent.code,period,status:ov.querySelector("#f_status").value,received:ov.querySelector("#f_received").value,remarks:ov.querySelector("#f_remarks").value.trim(),files:cur,auto:auto||null,review:review||null,localFiles:(ex&&ex.localFiles)||[],docs:(ex&&ex.docs)||null,shortfall:(ex&&ex.shortfall!=null)?ex.shortfall:null});toast("Saved");close()}
+        catch(e){ov.querySelector("#f_err").textContent=e.message;ok.disabled=false}};
+      const d=ov.querySelector("[data-del]");if(d)d.onclick=async()=>{if(d.dataset.c!=="1"){d.dataset.c="1";d.textContent="Click again to delete";return}await del("submissions",ex.id);toast("Deleted");close()};
+    }})
+}
+async function preview(f,box){
+  box.innerHTML=`<div class="small">Loading preview…</div>`;
+  try{
+    if(f.kind==="pdf")box.innerHTML=`<div class="pv"><iframe src="/_blob/${esc(f.fileId)}" title="${esc(f.name)}"></iframe></div><div class="small">If the preview stays blank, use Open.</div>`;
+    else if(f.kind==="image")box.innerHTML=`<div class="pv"><img src="/_blob/${esc(f.fileId)}" alt="${esc(f.name)}" style="max-width:100%"></div>`;
+    else{const j=await (await dataFetch("/_blob/"+f.fileId)).json();let i=0;
+      const draw=()=>{const sh=j.sheets[i];box.innerHTML=`<div class="tabs" style="margin-bottom:6px">${j.sheets.map((s,k)=>`<button data-k="${k}" class="${k===i?"on":""}">${esc(s.name)}</button>`).join("")}</div><div class="pv"><table>${sh.rows.slice(0,300).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div><div class="small">${sh.rows.length} rows${sh.rows.length>300?" (first 300 shown)":""}</div>`;box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{i=+b.dataset.k;draw()})};draw()}
+  }catch(e){box.innerHTML=`<div class="err">Preview failed: ${esc(e.message)}</div>`}
+}
+
+/* ================= pending / promulgated ================= */
+let pendQ="",pendArea="",promQ="",promCat="",promScope="RED";
+function renderPending(){
+  const all=S.rules.filter(r=>r.kind==="pending");
+  const areas=[...new Set(all.map(r=>r.area).filter(Boolean))].sort();
+  $("#pend-area").innerHTML=`<option value="">All areas</option>`+areas.map(a=>`<option ${a===pendArea?"selected":""}>${esc(a)}</option>`).join("");
+  const l=all.filter(r=>(!pendArea||r.area===pendArea)&&(!pendQ||JSON.stringify([r.title,r.caseNo,r.note]).toLowerCase().includes(pendQ))).sort((a,b)=>(b.stage||0)-(a.stage||0));
+  $("#pend-list").innerHTML=l.length?l.map(p=>`<div class="card"><div class="ch"><h4>${esc(p.title)}</h4>${p.area?chip(p.area,"blue"):""}</div>
+    <div class="small mono">${p.caseNo?"ERC Case No. "+esc(p.caseNo):"Not yet docketed"}</div>
+    ${prog(8,p.stage||1,canWrite,p.id)}<div class="small">Stage ${p.stage||1} of 8 · <b style="color:var(--sun)">${esc((STAGES[(p.stage||1)-1]||[""])[0])}</b>${p.target?` · target ${esc(fmtDate(p.target))}`:""}${p.lead?` · lead: ${esc(p.lead)}`:""}</div>
+    ${p.note?`<p style="margin-top:8px">${esc(p.note)}</p>`:""}${p.next?`<p><b style="color:var(--ink)">Next:</b> ${esc(p.next)}</p>`:""}
+    <div class="ch" style="margin-top:8px"><span class="small">${p.updatedAt?"Updated "+esc(ago(p.updatedAt))+(p.updatedBy?" by "+esc(who(p.updatedBy)):""):""}</span>
+    <span class="btns w"><button class="btn sm" data-ed="${esc(p.id)}">Edit</button><button class="btn sm" data-pr="${esc(p.id)}">Mark promulgated</button></span></div></div>`).join(""):`<div class="empty card">No pending rules${pendQ||pendArea?" match":""}.</div>`;
+  $$("#pend-list [data-ed]").forEach(b=>b.onclick=()=>editPending(S.rules.find(r=>r.id===b.dataset.ed)));
+  $$("#pend-list [data-pr]").forEach(b=>b.onclick=()=>promulgateFlow(S.rules.find(r=>r.id===b.dataset.pr)));
+  bindProg("#pend-list");applyWrite();
+}
+function bindProg(scope){if(!canWrite)return;$$(scope+" .prog.edit").forEach(p=>p.querySelectorAll("i").forEach(i=>i.onclick=async()=>{const r=S.rules.find(x=>x.id===p.dataset.prog);if(!r)return;const st=+i.dataset.s;if(st===8){promulgateFlow(r);return}try{const{id,...rest}=r;await save("rules",id,{...rest,stage:st});toast(`Moved to ${STAGES[st-1][0]}`)}catch(e){toast(e.message)}}))}
+function editPending(r){
+  openForm({title:r?"Edit pending rule":"New pending rule",values:r||{stage:2},
+    fields:[{key:"title",label:"Title",req:true},{key:"caseNo",label:"ERC Case No.",placeholder:"2026-021 RM",half:true},{key:"area",label:"Area",type:"list",options:PROGRAMS.concat(["NM / DER","BTM","Emerging tech"]),half:true},
+      {key:"stage",label:"Stage",type:"select",options:STAGES.slice(0,7).map((s,i)=>[i+1,`${i+1}. ${s[0]}`]),half:true},{key:"target",label:"Target date",type:"date",half:true},
+      {key:"lead",label:"Lead / focal person"},{key:"note",label:"Status note",type:"textarea",rows:3},{key:"next",label:"Next step"}],
+    onSubmit:async v=>{const{id,...rest}=r||{};await save("rules",r?r.id:null,{...rest,...v,stage:Number(v.stage),kind:"pending"});toast("Saved")},
+    onDelete:r?async()=>{await del("rules",r.id);toast("Deleted")}:null})
+}
+async function promulgateFlow(pendingRule){
+  let extracted={},stored=null;
+  if(assets&&canWrite){
+    const f=await pickFile(".pdf");
+    if(f){toast("Uploading and reading "+f.name+"…",0);
+      try{stored=await storeFile(f)}catch(e){toast(e.message);return}
+      if(sample){try{const txt=await fileText({kind:"pdf",blob:f,pages:4},20000);
+        extracted=await askJSON(`Extract metadata from this resolution of the Philippine Energy Regulatory Commission (ERC). Reply with JSON only, no prose:\n{"number":"Res. No. N, s. YYYY","title":"short descriptive title of what the resolution adopts","program":"one of ${PROGRAMS.join(", ")}","year":YYYY,"caseNo":"ERC case number like 2025-002 RM, or empty","date":"promulgation date YYYY-MM-DD or empty","summary":"2 sentence plain summary"}\n\nTEXT:\n${txt}`)||{}}catch(e){console.warn(e);toast("Couldn't read it automatically; fill in the details.")}}
+      $("#toast").hidden=true}
+  }
+  const match=pendingRule||(extracted.caseNo&&S.rules.find(r=>r.kind==="pending"&&r.caseNo&&normCode(r.caseNo)===normCode(extracted.caseNo)));
+  const v={number:extracted.number||"",title:extracted.title||(match&&match.title)||"",program:PROGRAMS.includes(extracted.program)?extracted.program:(match&&PROGRAMS.includes(match.area)?match.area:"Other"),year:extracted.year||(extracted.date||"").slice(0,4)||new Date().getFullYear(),caseNo:extracted.caseNo||(match&&match.caseNo)||"",date:extracted.date||"",summary:extracted.summary||""};
+  const intro=`${stored?`<div class="callout">Attached <b>${esc(stored.name)}</b>.${extracted.number?" Claude filled in the details below; check them before saving.":""}</div>`:""}${match?`<div class="callout warn">This will close the pending rule <b>${esc(match.title)}</b> and move it to Promulgated rules.</div>`:""}`;
+  openForm({title:"Add promulgated rule",intro,values:v,
+    fields:[{key:"number",label:"Resolution number",req:true,placeholder:"Res. No. 15, s. 2025",half:true},{key:"year",label:"Year",type:"number",half:true},{key:"title",label:"Title",req:true},
+      {key:"program",label:"Program",type:"select",options:PROGRAMS,half:true},{key:"caseNo",label:"ERC Case No.",half:true},{key:"date",label:"Date promulgated",type:"date"},{key:"summary",label:"Summary",type:"textarea",rows:3}],
+    onSubmit:async x=>{const data={kind:"promulgated",scope:"RED",number:x.number,title:x.title,program:x.program,year:x.year,caseNo:x.caseNo,date:x.date,summary:x.summary,file:stored?{fileId:stored.fileId,name:stored.name,kind:"pdf"}:(match&&match.file)||null,history:match?{fromPending:true,area:match.area||""}:null};
+      await save("rules",match?match.id:null,data);toast(match?"Moved to Promulgated rules":"Rule added")}})
+}
+function editPromulgated(r){
+  openForm({title:"Edit promulgated rule",values:r,
+    intro:r.file?`<div class="file"><span class="chip c-grey">PDF</span><span class="nm">${esc(r.file.name)}</span><a class="btn sm" href="/_blob/${esc(r.file.fileId)}" target="_blank" rel="noopener">Open</a></div>`:"",
+    fields:[{key:"number",label:"Resolution number",req:true,half:true},{key:"year",label:"Year",type:"number",half:true},{key:"title",label:"Title",req:true},{key:"program",label:"Program",type:"select",options:PROGRAMS,half:true},{key:"caseNo",label:"ERC Case No.",half:true},{key:"date",label:"Date promulgated",type:"date"},{key:"summary",label:"Summary",type:"textarea",rows:3},{key:"localPath",label:"Location in RED files",hint:"Folder path on the shared drive, for reference"},{key:"link",label:"Link on ERC website (https)",half:true},{key:"scope",label:"Issued through",type:"select",options:[["RED","RED"],["ERC","Other division"]],half:true},
+      ...(assets?[{key:"newfile",label:r.file?"Replace PDF":"Attach PDF",type:"file",accept:".pdf"}]:[])],
+    onSubmit:async v=>{if(v.link&&!safeUrl(v.link))throw new Error("Link must start with https://");const{id,...rest}=r;let file=r.file||null;if(v.newfile&&v.newfile[0]){const s=await storeFile(v.newfile[0]);file={fileId:s.fileId,name:s.name,kind:"pdf"}}delete v.newfile;await save("rules",id,{...rest,...v,file});toast("Saved")},
+    onDelete:canWrite?async()=>{await del("rules",r.id);toast("Deleted")}:null})
+}
+function renderPromulgated(){
+  const sc=r=>r.scope||"RED";
+  $("#prom-scope").innerHTML=[["RED","RED rules"],["ERC","Other divisions"],["all","All ERC"]].map(([k,l])=>`<button class="pill ${promScope===k?"on":""}" data-s="${k}">${l} (${k==="all"?S.rules.filter(r=>r.kind==="promulgated").length:S.rules.filter(r=>r.kind==="promulgated"&&sc(r)===k).length})</button>`).join(" ");
+  $$("#prom-scope .pill").forEach(b=>b.onclick=()=>{promScope=b.dataset.s;promCat="";renderPromulgated()});
+  const all=S.rules.filter(r=>r.kind==="promulgated"&&(promScope==="all"||sc(r)===promScope));
+  const cats=[...new Set(all.map(r=>r.program).filter(Boolean))].sort();
+  $("#prom-cat").innerHTML=`<option value="">All programs</option>`+cats.map(c=>`<option ${c===promCat?"selected":""}>${esc(c)}</option>`).join("");
+  const l=all.filter(r=>(!promCat||r.program===promCat)&&(!promQ||(r.number+" "+r.title+" "+(r.caseNo||"")).toLowerCase().includes(promQ))).sort((a,b)=>(b.year||0)-(a.year||0)||String(b.number).localeCompare(a.number,undefined,{numeric:true}));
+  $("#prom-body").innerHTML=l.length?l.map(r=>`<tr class="rowclick" data-id="${esc(r.id)}"><td class="mono" style="white-space:nowrap">${esc(r.number)}</td><td>${esc(r.title)}${r.caseNo?` <span class="small mono">· ${esc(r.caseNo)}</span>`:""}${r.summary?`<div class="small">${esc(r.summary)}</div>`:""}</td><td>${chip(r.program||"—","green")}</td><td>${esc(r.year||"")}</td><td style="white-space:nowrap">${ercLink(r)?`<a class="btn sm" href="${esc(ercLink(r))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Opens the signed copy on erc.gov.ph; use the PDF viewer's download button to save it">ERC copy ↗</a> `:""}${r.file?`<a class="btn sm" href="/_blob/${esc(r.file.fileId)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Uploaded PDF</a>`:""}${!ercLink(r)&&!r.file?(r.localPath?`<span class="small" title="${esc(r.localPath)}">On RED drive</span>`:`<span class="small">—</span>`):""}</td></tr>`).join(""):`<tr><td colspan="5" class="empty">No rules match.</td></tr>`;
+  $$("#prom-body tr.rowclick").forEach(t=>t.onclick=()=>{const r=S.rules.find(x=>x.id===t.dataset.id);canWrite?editPromulgated(r):null});
+}
+
+/* ================= consultations ================= */
+let consY="all";
+function renderCons(){
+  const years=[...new Set(S.cons.map(c=>String(c.year||"")).filter(Boolean))].sort().reverse();
+  $("#cons-filter").innerHTML=["all",...years].map(y=>`<button class="pill ${y===consY?"on":""}" data-y="${y}">${y==="all"?"All":y}</button>`).join("");
+  $$("#cons-filter .pill").forEach(b=>b.onclick=()=>{consY=b.dataset.y;renderCons()});
+  const l=S.cons.filter(c=>consY==="all"||String(c.year)===consY).sort((a,b)=>String(b.sortDate||b.sessionDate||b.year||"").localeCompare(String(a.sortDate||a.sessionDate||a.year||"")));
+  $("#cons-list").innerHTML=l.length?l.map(c=>`<div class="card click" data-id="${esc(c.id)}"><div class="ch"><h4>${esc(c.title)}</h4>${chip(c.status||"—",/concluded/i.test(c.status)?"green":/upcoming|open/i.test(c.status)?"blue":"sun")}</div>
+    <div class="small mono">${c.caseNo?"ERC Case No. "+esc(c.caseNo):""}</div>
+    <dl class="kv">${c.posted?`<dt>Notice posted</dt><dd>${esc(c.posted)}</dd>`:""}${c.deadline?`<dt>Comments due</dt><dd>${esc(fmtDate(c.deadline))}</dd>`:""}${(c.sessions||[]).length?`<dt>Consultation</dt><dd>${(c.sessions||[]).map(esc).join("<br>")}</dd>`:""}${c.comments?`<dt>Comments received</dt><dd>${esc(c.comments)} submissions</dd>`:""}${c.outcome?`<dt>Outcome</dt><dd>${esc(c.outcome)}</dd>`:""}${safeUrl(c.link)?`<dt>Link</dt><dd><a href="${esc(c.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open</a></dd>`:""}</dl></div>`).join(""):`<div class="empty card">No consultations.</div>`;
+  $$("#cons-list .card").forEach(cd=>cd.onclick=()=>canWrite&&editCons(S.cons.find(x=>x.id===cd.dataset.id)));
+}
+function editCons(c){
+  openForm({title:c?"Edit consultation":"New consultation",values:c?{...c,sessions:(c.sessions||[]).join("\n")}:{year:new Date().getFullYear(),status:"Upcoming"},
+    fields:[{key:"title",label:"Title",req:true},{key:"caseNo",label:"ERC Case No.",half:true},{key:"year",label:"Year",type:"number",half:true},
+      {key:"posted",label:"Notice posted",placeholder:"23 Oct 2026",half:true},{key:"deadline",label:"Comments due",type:"date",half:true},
+      {key:"sessionDate",label:"Consultation date (first session)",type:"date",half:true},{key:"status",label:"Status",type:"list",options:["Upcoming","Open for comments","Held — consolidating comments","Concluded"],half:true},
+      {key:"sessions",label:"Sessions",type:"textarea",rows:3,hint:"One per line, e.g. 23 Nov 2026 — Luzon, physical",split:true},
+      {key:"comments",label:"Comment submissions received",type:"number",half:true},{key:"link",label:"Link (https)",half:true},{key:"outcome",label:"Outcome / resulting resolution"}],
+    onSubmit:async v=>{const{id,...rest}=c||{};await save("consultations",c?c.id:null,{...rest,...v,sortDate:v.sessionDate||v.deadline||String(v.year||"")});toast("Saved")},
+    onDelete:c?async()=>{await del("consultations",c.id);toast("Deleted")}:null})
+}
+
+/* ================= rate cases ================= */
+let rcCharge="all";
+function renderRC(){
+  $("#rc-steps").innerHTML=RC_STAGES.map(([t,d])=>`<div class="step"><b>${t}</b>${d}</div>`).join("");
+  $("#rc-filter").innerHTML=["all",...CHARGES].map(c=>`<button class="pill ${c===rcCharge?"on":""}" data-c="${c}">${c==="all"?"All":c}</button>`).join("");
+  $$("#rc-filter .pill").forEach(b=>b.onclick=()=>{rcCharge=b.dataset.c;renderRC()});
+  const l=S.rcs.filter(r=>rcCharge==="all"||r.charge===rcCharge).sort((a,b)=>((a.stage||0)>=8)-((b.stage||0)>=8)||String(b.case).localeCompare(String(a.case)));
+  $("#rc-body").innerHTML=l.length?l.map(r=>`<tr class="rowclick" data-id="${esc(r.id)}"><td class="mono" style="white-space:nowrap">${esc(r.case)}</td><td>${chip(r.charge||"—","blue")}</td><td>${esc(r.subject)}${r.note?`<div class="small">${esc(r.note)}</div>`:""}</td><td>${esc(r.applicant||"")}</td><td style="min-width:150px">${chip((RC_STAGES[(r.stage||1)-1]||[""])[0],(r.stage||0)>=8?"green":"sun")}${(r.stage||0)<8?prog(8,r.stage||1):""}</td><td class="small">${(r.stage||0)>=8&&r.decisionDate?"Decided "+esc(fmtDate(r.decisionDate)):r.nextDate?esc(fmtDate(r.nextDate))+(r.nextEvent?"<br>"+esc(r.nextEvent):""):"—"}</td></tr>`).join(""):`<tr><td colspan="6" class="empty">No rate cases.</td></tr>`;
+  $$("#rc-body tr.rowclick").forEach(t=>t.onclick=()=>canWrite&&editRC(S.rcs.find(x=>x.id===t.dataset.id)));
+}
+function editRC(r){
+  openForm({title:r?"Edit rate case":"New rate case",values:r||{stage:1,charge:"FIT-All",applicant:"TransCo"},
+    fields:[{key:"case",label:"ERC Case No.",req:true,placeholder:"2026-109 RC",half:true},{key:"charge",label:"Charge",type:"select",options:CHARGES,half:true},{key:"subject",label:"Subject",req:true},{key:"applicant",label:"Applicant",half:true},
+      {key:"stage",label:"Stage",type:"select",options:RC_STAGES.map((s,i)=>[i+1,`${i+1}. ${s[0]}`]),half:true},{key:"nextDate",label:"Next date",type:"date",half:true},{key:"nextEvent",label:"Next event",placeholder:"Hearing, filing of comment…",half:true},{key:"decisionDate",label:"Decision promulgated",type:"date",half:true},{key:"period",label:"Rate period covered",placeholder:"CY 2026",half:true},{key:"note",label:"Notes",type:"textarea",rows:3},{key:"localPath",label:"Location in RED files"}],
+    onSubmit:async v=>{const{id,...rest}=r||{};await save("ratecases",r?r.id:slug(v.case),{...rest,...v,stage:Number(v.stage)});toast("Saved")},
+    onDelete:r?async()=>{await del("ratecases",r.id);toast("Deleted")}:null})
+}
+
+/* ================= board ================= */
+function renderBoard(){
+  $("#rm-steps").innerHTML=STAGES.map(([t,d])=>`<div class="step"><b>${t}</b>${d}</div>`).join("");
+  const pend=S.rules.filter(r=>r.kind==="pending");
+  $("#rm-board").innerHTML=STAGES.map(([t],i)=>{const l=pend.filter(r=>(r.stage||1)===i+1);const recent=i===7?S.rules.filter(r=>r.kind==="promulgated"&&r.scope!=="ERC").sort((a,b)=>String(b.date||b.year||"").localeCompare(String(a.date||a.year||""))).slice(0,4):[];
+    return`<div class="col"><h5><span>${i+1}. ${t}</span><span class="small">${i===7?recent.length?"recent":"":l.length}</span></h5>${l.map(r=>`<div class="mini" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><div class="small">${esc(r.caseNo||r.area||"")}</div></div>`).join("")}${recent.map(r=>`<div class="mini" style="opacity:.8" onclick="location.hash='promulgated'"><b>${esc(r.number)}</b><div class="small">${esc(r.title)}</div></div>`).join("")}</div>`}).join("");
+  $$("#rm-board .mini[data-id]").forEach(m=>m.onclick=()=>canWrite&&editPending(S.rules.find(r=>r.id===m.dataset.id)));
+}
+
+/* ================= GEAR ================= */
+function renderGear(){
+  const g=S.gear;if(!g||!g.rows){$("#gear-bars").innerHTML=`<p class="small">No GEAR data yet.</p>`;$("#gear-tbl").innerHTML="";$("#gear-res").innerHTML="";return}
+  const latest=g.rows.map(r=>[r[0],[...r.slice(1)].reverse().find(v=>v!=null&&v!=="")]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);const mx=Math.max(...latest.map(l=>l[1]));
+  $("#gear-bars").innerHTML=latest.map(([t,v])=>`<div class="bar"><span>${esc(t)}</span><div class="t"><span style="width:${v/mx*100}%"></span></div><span class="mono" style="text-align:right">${Number(v).toFixed(4)}</span></div>`).join("");
+  $("#gear-res").innerHTML=(g.resolutions||[]).map(r=>`<div><span>${esc(r)}</span></div>`).join("");
+  $("#gear-tbl").innerHTML=`<thead><tr><th>Technology</th>${g.rounds.map(r=>`<th class="num">${esc(r)}</th>`).join("")}</tr></thead><tbody>${g.rows.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(v=>`<td class="num mono">${v==null||v===""?'<span style="color:#b6bdb7">—</span>':Number(v).toFixed(4)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+}
+$("#gear-edit").onclick=()=>{const g=S.gear||{rounds:[],rows:[],resolutions:[]};
+  const csv=[["Technology",...g.rounds].join(","),...g.rows.map(r=>r.map(v=>v==null?"":v).join(","))].join("\n");
+  openForm({title:"Edit GEAR prices",values:{csv,res:(g.resolutions||[]).join("\n")},
+    fields:[{key:"csv",label:"Price matrix (CSV)",type:"textarea",rows:12,hint:"First row: Technology, then one column per round. Leave a cell empty if no price."},{key:"res",label:"Issuing resolutions",type:"textarea",rows:6,hint:"One per line"}],
+    onSubmit:async v=>{const lines=v.csv.split("\n").map(l=>l.split(",").map(s=>s.trim()));const rounds=lines[0].slice(1);const rows=lines.slice(1).filter(l=>l[0]).map(l=>[l[0],...rounds.map((_,i)=>l[i+1]===""||l[i+1]==null?null:Number(l[i+1]))]);
+      if(rows.some(r=>r.slice(1).some(x=>x!=null&&isNaN(x))))throw new Error("Prices must be numbers.");
+      await db.doc("config/gear").set({rounds,rows,resolutions:v.res.split("\n").map(s=>s.trim()).filter(Boolean),updatedAt:new Date().toISOString(),updatedBy:me});toast("GEAR prices saved")}})};
+
+/* ================= dashboards ================= */
+function renderDash(){
+  const l=S.dash.filter(d=>!/^#/.test(d.url||"")).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.title).localeCompare(b.title));
+  $("#dash-list").innerHTML=l.length?l.map(d=>`<div class="card dash"><div class="ch"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>${d.category?chip(d.category,"blue"):""}</div>
+    <h4>${esc(d.title)}</h4><p>${esc(d.desc||"")}</p>${d.owner?`<p class="small">Maintained by ${esc(d.owner)}</p>`:""}
+    <div class="btns" style="margin-top:auto">${/^#[a-z0-9-]+$/i.test(d.url||"")?`<a class="btn pri sm" href="${esc(d.url)}">Open in portal</a>`:safeUrl(d.url)?`<a class="btn pri sm" href="${esc(d.url)}" target="_blank" rel="noopener">Open dashboard ↗</a>`:`<span class="small">No valid link</span>`}<button class="btn sm w" data-id="${esc(d.id)}">Edit</button></div></div>`).join(""):`<div class="empty card">No external links yet. Everything else is in the menu on the left. Use <b>+ Add link</b> for a Power BI report, SharePoint list or another artifact.</div>`;
+  $$("#dash-list [data-id]").forEach(b=>b.onclick=()=>editDash(S.dash.find(x=>x.id===b.dataset.id)));applyWrite();
+}
+function editDash(d){
+  openForm({title:d?"Edit dashboard":"Add dashboard",values:d||{},
+    fields:[{key:"title",label:"Title",req:true},{key:"url",label:"Link",req:true,placeholder:"https://claude.ai/artifact/…",hint:"Any https link: a Claude artifact, Power BI, SharePoint, Google Sheets…"},{key:"category",label:"Category",type:"list",options:["Net-Metering / DER","RPS","FIT-All","GEA-All","GEA","REM","Natural gas","Other"],half:true},{key:"order",label:"Order",type:"number",half:true},{key:"owner",label:"Maintained by"},{key:"desc",label:"What it shows",type:"textarea",rows:3}],
+    onSubmit:async v=>{if(!safeUrl(v.url)&&!/^#[a-z0-9-]+$/i.test(v.url))throw new Error("Link must start with https://");const{id,...rest}=d||{};await save("dashboards",d?d.id:null,{...rest,...v});toast("Saved")},
+    onDelete:d?async()=>{await del("dashboards",d.id);toast("Removed")}:null})
+}
+
+/* ================= search & routing ================= */
+function runSearch(q){
+  const t=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const idx=[...S.rules.map(r=>[r.kind==="pending"?r.title:(r.number+" — "+r.title),r.kind==="pending"?"Pending rules":"Promulgated rules",(r.caseNo||"")+" "+(r.program||r.area||"")+" "+(r.note||r.summary||""),r.kind==="pending"?"pending":"promulgated"]),
+    ...S.cons.map(c=>[c.title,"Consultations",(c.caseNo||"")+" · "+(c.status||""),"consultations"]),...S.rcs.map(r=>[r.case+" "+r.charge,"Rate cases",r.subject+" · "+((RC_STAGES[(r.stage||1)-1]||[""])[0]),"rate-cases"]),
+    ...S.dus.map(d=>[d.code+" — "+d.name,"Distribution utilities",(d.grid||"")+" · "+(d.status||""),"reports"]),...S.subs.map(s=>[s.entity+" · "+(s.reportName||s.report)+" "+s.period,"Submissions",s.status+" "+(s.remarks||""),"reports"]),
+    ...S.dash.map(d=>[d.title,"Dashboards",d.desc||"","dashboards"])];
+  const hits=idx.filter(r=>t.every(w=>(r[0]+" "+r[1]+" "+r[2]).toLowerCase().includes(w)));
+  $("#s-lede").textContent=`${hits.length} result${hits.length===1?"":"s"} for “${q}”`;
+  $("#s-body").innerHTML=hits.length?hits.slice(0,100).map(h=>`<tr><td><a href="#${h[3]}">${esc(h[0])}</a></td><td>${esc(h[1])}</td><td class="small">${esc(h[2])}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">Nothing found.</td></tr>`;
+}
+const VIEWS=["import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
+function show(v){if(v==="rpsbook")loadRB();if(v==="nm-der"){const f=$("#nmder-frame");if(f&&!f.dataset.loaded){f.dataset.loaded=1;dataFetch("nm-der.html").then(r=>r.text()).then(t=>{f.srcdoc=t})}}$$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));const nv=curHub&&v!=="search"?"hub-"+curHub:v;$$("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.v===nv));document.body.classList.toggle("hubmode",!!curHub&&v!=="search");$("#hub").style.display=curHub&&v!=="search"?"":"none";if(v!=="search")lastView=curHub?curHub+"/"+curTab:v}
+const HUBS={
+ rps:{name:"Renewable Portfolio Standards (RPS)",lede:"Monthly RPS compliance of DUs and RE suppliers, MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,
+  tabs:[["compliance","Monthly compliance","reports",()=>{rrSel="rps"}],["workbook","Compliance workbook","rpsbook"],["rem","RE Market participants","rem"],["rules","Rules & cases","prules"]]},
+ nm:{name:"Net-Metering & DER",lede:"Annual Net-Metering and DER implementation reports (due 31 March), the installations dashboard, and related rules.",re:/net.?meter|\bDER\b|distributed energy|embedded gen|\bNMIR\b/i,
+  tabs:[["nm","Net-Metering report","reports",()=>{rrSel="nm"}],["der","DER report","reports",()=>{rrSel="der"}],["installations","Installations dashboard","nm-der"],["rules","Rules & cases","prules"]]},
+ fit:{name:"FIT-All",lede:"TransCo's FIT-All fund update, FIT-All reportorial compliance, rate cases, WESM prices used for actual cost recovery, and FIT plant capacity factors.",re:/FIT-?All|feed-in|(?<!Non-)\bFIT\b/i,
+  tabs:[["fund","Fund update","fund"],["compliance","Reportorial compliance","reports",()=>{rrSel="fitall"}],["rates","Rate cases","rate-cases",()=>{rcCharge="FIT-All"}],["lwap","WESM prices (LWAP)","lwap"],["cf","Plant capacity factors","cf"],["rules","Rules & cases","prules"]]},
+ gea:{name:"GEA-All",lede:"TransCo's GEA-All fund update, GEA-All reportorial compliance, rate cases and related rules.",re:/GEA-?All|green energy auction|\bGEA\b|\bGET\b/i,
+  tabs:[["fund","Fund update","gea"],["compliance","Reportorial compliance","reports",()=>{rrSel="geaall"}],["rates","Rate cases","rate-cases",()=>{rcCharge="GEA-All"}],["rules","Rules & cases","prules"]]},
+ gear:{name:"Green Energy Auction Reserve (GEAR) prices",lede:"GEAR prices per technology and auction round, and the rules behind them.",re:/\bGEAR\b|reserve price|green energy auction/i,
+  tabs:[["prices","GEAR prices","gear"],["rules","Rules & cases","prules"]]}};
+const LEGACY={rpsbook:"rps/workbook",rem:"rps/rem","nm-der":"nm/installations",fund:"fit/fund",lwap:"fit/lwap",cf:"fit/cf",gear:"gear/prices"};
+let curHub=null,curTab=null;
+function renderHubHeader(){const H=HUBS[curHub];if(!H)return;$("#hub-name").textContent=H.name;$("#hub-lede").textContent=H.lede;$("#hub-tabs").innerHTML=H.tabs.map(t=>`<a href="#${curHub}/${t[0]}" class="${t[0]===curTab?"on":""}">${esc(t[1])}</a>`).join("")}
+function renderPRules(){if(!curHub)return;const re=HUBS[curHub].re;const m=(...a)=>re.test(a.filter(Boolean).join(" "));
+  const pend=S.rules.filter(r=>r.kind==="pending"&&m(r.title,r.area,r.program,r.note));
+  $("#pr-pend").innerHTML=pend.length?pend.map(p=>`<div style="margin:9px 0"><div class="ch"><span>${esc(p.title)}</span>${chip((STAGES[(p.stage||1)-1]||[""])[0],"sun")}</div>${prog(8,p.stage||1)}<div class="small">${p.caseNo?"ERC Case No. "+esc(p.caseNo):"Not yet docketed"}${p.next?" · Next: "+esc(p.next):""}</div></div>`).join(""):`<div class="small">None in progress.</div>`;
+  const cons=S.cons.filter(c=>m(c.title,c.outcome,c.caseNo)).sort((a,b)=>String(b.sortDate||b.year||"").localeCompare(String(a.sortDate||a.year||"")));
+  $("#pr-cons").innerHTML=cons.length?cons.slice(0,8).map(c=>`<div style="margin:8px 0"><div class="ch"><span>${esc(c.title)}</span>${chip(c.status||"—",/concluded/i.test(c.status)?"green":"blue")}</div><div class="small">${c.deadline?"Comments due "+esc(fmtDate(c.deadline)):esc(c.year||"")}</div></div>`).join(""):`<div class="small">None on record.</div>`;
+  const rcs=S.rcs.filter(r=>m(r.charge,r.subject,r.note)).sort((a,b)=>String(b.case).localeCompare(String(a.case)));
+  $("#pr-rc").innerHTML=rcs.length?`<div class="tw"><table><thead><tr><th>Case</th><th>Subject</th><th>Stage</th></tr></thead><tbody>${rcs.map(r=>`<tr><td class="mono" style="white-space:nowrap">${esc(r.case)}</td><td>${esc(r.subject)}</td><td>${chip((RC_STAGES[(r.stage||1)-1]||[""])[0],(r.stage||0)>=8?"green":"sun")}</td></tr>`).join("")}</tbody></table></div>`:`<div class="small">None on record.</div>`;
+  const prom=S.rules.filter(r=>r.kind==="promulgated"&&m(r.title,r.program,r.summary)).sort((a,b)=>(b.year||0)-(a.year||0));
+  $("#pr-prom").innerHTML=prom.length?`<div class="tw"><table><thead><tr><th>Number</th><th>Title</th><th>Year</th><th></th></tr></thead><tbody>${prom.map(r=>`<tr><td class="mono" style="white-space:nowrap">${esc(r.number)}</td><td>${esc(r.title)}</td><td>${esc(r.year||"")}</td><td>${ercLink(r)?`<a class="btn sm" href="${esc(ercLink(r))}" target="_blank" rel="noopener">Open</a>`:""}</td></tr>`).join("")}</tbody></table></div>`:`<div class="small">None on record.</div>`}
+function route(){let h=location.hash.slice(1);if(LEGACY[h])h=LEGACY[h];if(h==="rule-making"){h="pending";setPendMode("board")}
+  const [hk,tk]=h.split("/");
+  if(HUBS[hk]){const H=HUBS[hk];const t=H.tabs.find(x=>x[0]===tk)||H.tabs[0];curHub=hk;curTab=t[0];if(t[3])t[3]();else if(t[2]==="reports"||t[2]==="rate-cases"){}
+    if(t[2]!=="rate-cases")rcCharge="all";renderHubHeader();if(t[2]==="reports")renderReports();if(t[2]==="rate-cases")renderRC();if(t[2]==="prules")renderPRules();
+    if($("#q").value)$("#q").value="";show(t[2]);window.scrollTo(0,0);return}
+  curHub=null;curTab=null;if(rcCharge!=="all"&&h==="rate-cases"){rcCharge="all";renderRC()}
+  const v=VIEWS.includes(h)&&h!=="prules"?h:"overview";if(v!=="search"&&$("#q").value)$("#q").value="";show(v);window.scrollTo(0,0)}
+$("#q").addEventListener("input",e=>{const q=e.target.value.trim();if(!q){location.hash=lastView;show(lastView);return}runSearch(q);show("search")});
+window.addEventListener("hashchange",route);
+$("#pend-q").oninput=e=>{pendQ=e.target.value.toLowerCase();renderPending()};$("#pend-area").onchange=e=>{pendArea=e.target.value;renderPending()};
+$("#prom-q").oninput=e=>{promQ=e.target.value.toLowerCase();renderPromulgated()};$("#prom-cat").onchange=e=>{promCat=e.target.value;renderPromulgated()};
+$("#pend-add").onclick=()=>editPending(null);$("#prom-add").onclick=()=>promulgateFlowManual();$("#prom-upload").onclick=()=>promulgateFlow(null);
+function promulgateFlowManual(){const a=assets;assets=null;promulgateFlow(null).finally(()=>assets=a)}
+$("#cons-add").onclick=()=>editCons(null);$("#rc-add").onclick=()=>editRC(null);$("#dash-add").onclick=()=>editDash(null);
+$("#rr-add-type").onclick=()=>editReportType(null);
+$("#rr-log").onclick=()=>{const r=sortedReports().find(x=>x.id===rrSel);if(!r)return;const ents=entitiesFor(r);
+  openForm({title:"Log submission",values:{period:(r.periods||[])[0]},fields:[{key:"entity",label:r.entities==="DU"?"Distribution utility":"Filer",type:"list",options:ents.map(e=>e.code),req:true},{key:"period",label:"Period",type:"select",options:r.periods||[]}],submitLabel:"Continue",
+    onSubmit:async v=>{const e=ents.find(x=>normCode(x.code)===normCode(v.entity));if(!e)throw new Error("Pick a filer from the list.");setTimeout(()=>openSubmission(r,e.code,v.period),0)}})};
+
+let cfSrc="Generators (ERC data)",cfRes="",cfGrid="",cfQ="",cfYear="";
+const cfYears=()=>{const ys=new Set();CFP.filter(p=>p.src===cfSrc).forEach(p=>Object.keys(p.cf).forEach(y=>ys.add(y)));return[...ys].sort()};
+const avgCF=p=>{const v=Object.values(p.cf);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+function spark(p,ys){const pts=ys.map((y,i)=>[i,p.cf[y]]).filter(x=>x[1]!=null);if(pts.length<2)return"";const w=90,h=22,mx=Math.max(100,...pts.map(x=>x[1]));const X=i=>i/(ys.length-1)*w,Y=v=>h-v/mx*h;return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="var(--green)" stroke-width="1.5" points="${pts.map(([i,v])=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/></svg>`}
+function renderCF(){
+  if(!$("#cf-body")||!CFP.length)return;
+  const ys=cfYears();if(!ys.includes(cfYear))cfYear=ys[ys.length-1]||"";
+  const base=CFP.filter(p=>p.src===cfSrc);const res=[...new Set(base.map(p=>p.resource))].sort();
+  $("#cf-filter").innerHTML=["Generators (ERC data)","FIT plants (TransCo)"].map(k=>`<button class="pill ${cfSrc===k?"on":""}" data-s="${k}">${k} (${CFP.filter(p=>p.src===k).length})</button>`).join("")+
+   `<select id="cf-res" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px"><option value="">All resources</option>${res.map(x=>`<option ${cfRes===x?"selected":""}>${esc(x)}</option>`).join("")}</select>`+
+   `<select id="cf-grid" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px"><option value="">All grids</option>${["Luzon","Visayas","Mindanao"].map(x=>`<option ${cfGrid===x?"selected":""}>${x}</option>`).join("")}</select>`+
+   `<label class="small">Year <select id="cf-year" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px">${ys.map(y=>`<option ${y===cfYear?"selected":""}>${y}</option>`).join("")}</select></label>`+
+   `<input id="cf-q" type="search" placeholder="Search plant or company…" value="${esc(cfQ)}" style="border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:220px">`;
+  $$("#cf-filter .pill").forEach(b=>b.onclick=()=>{cfSrc=b.dataset.s;cfRes="";cfYear="";renderCF()});
+  $("#cf-res").onchange=e=>{cfRes=e.target.value;renderCF()};$("#cf-grid").onchange=e=>{cfGrid=e.target.value;renderCF()};$("#cf-year").onchange=e=>{cfYear=e.target.value;renderCF()};
+  $("#cf-q").oninput=e=>{cfQ=e.target.value;drawCFRows()};
+  const g=base.filter(p=>!cfGrid||p.grid===cfGrid);
+  const avgs=res.map(r=>{const v=g.filter(p=>p.resource===r&&p.cf[cfYear]!=null).map(p=>p.cf[cfYear]);return[r,v.length?v.reduce((a,b)=>a+b,0)/v.length:null,v.length]}).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+  $("#cf-avg-h").textContent=`Average capacity factor by resource, ${cfYear}${cfGrid?" · "+cfGrid:""}`;
+  $("#cf-avg").innerHTML=avgs.length?avgs.map(([r,v,n])=>`<div class="bar"><span>${esc(r)} <span class="small">(${n})</span></span><div class="t"><span style="width:${Math.min(100,v)}%"></span></div><span class="mono" style="text-align:right">${v.toFixed(1)}%</span></div>`).join(""):`<span class="small">No figures for ${esc(cfYear)}.</span>`;
+  $("#cf-yh").textContent="CF "+cfYear;drawCFRows();
+}
+function drawCFRows(){const q=cfQ.toLowerCase();const ys=cfYears();
+  const l=CFP.filter(p=>p.src===cfSrc&&(!cfRes||p.resource===cfRes)&&(!cfGrid||p.grid===cfGrid)&&(!q||(p.facility+" "+p.company+" "+p.abbr).toLowerCase().includes(q))).sort((a,b)=>(b.cf[cfYear]??-1)-(a.cf[cfYear]??-1));
+  $("#cf-body").innerHTML=l.length?l.map(p=>{const i=CFP.indexOf(p),a=avgCF(p);return`<tr class="rowclick" data-cf="${i}"><td><b>${esc(p.facility)}</b><div class="small">${esc(p.company)}</div></td><td>${esc(p.resource)}<div class="small">${esc(p.tech)}</div></td><td>${esc(p.grid)}</td><td style="text-align:right">${p.kw!=null?(p.kw/1000).toLocaleString(undefined,{maximumFractionDigits:2}):"—"}</td><td class="small">${esc(p.fit||"")}</td><td style="text-align:right"><b>${p.cf[cfYear]!=null?p.cf[cfYear].toFixed(2)+"%":"—"}</b></td><td>${spark(p,ys)}</td><td style="text-align:right">${a!=null?a.toFixed(1)+"%":"—"}</td></tr>`}).join(""):`<tr><td colspan="8" class="small">No plant matches.</td></tr>`;
+  $$("#cf-body tr[data-cf]").forEach(t=>t.onclick=()=>{const p=CFP[+t.dataset.cf];const yy=Object.keys({...p.gen,...p.cf}).sort();
+    openDialog({title:p.facility,wide:true,html:`<div class="small">${esc(p.company)} · ${esc(p.resource)} — ${esc(p.tech)} · ${esc(p.grid)} · ${p.kw!=null?(p.kw/1000).toLocaleString()+" MW":""}${p.fit?" · "+esc(p.fit):""} · Source: ${esc(p.src)}${(p.fromGcmr||[]).length?` · ${p.fromGcmr.join(", ")} computed from GCMR (gross kWh ÷ rated kW × 8,760 h)`:""}</div>${p.gcmr?`<div class="small" style="margin-top:6px">GCMR files: ${Object.entries(p.gcmr).map(([y,f])=>`<div>${y}: <span class="mono">${esc(f)}</span></div>`).join("")}</div>`:""}${p.gcmrCheck?`<div class="small">GCMR check: ${Object.entries(p.gcmrCheck).map(([y,v])=>y+" "+v+"%").join(", ")}</div>`:""}<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Year</th><th style="text-align:right">Generation, ${esc(p.unit)}</th><th style="text-align:right">Capacity factor</th></tr></thead><tbody>${yy.map(y=>`<tr><td>${y}</td><td style="text-align:right">${p.gen[y]!=null?p.gen[y].toLocaleString(undefined,{maximumFractionDigits:2}):"—"}</td><td style="text-align:right">${p.cf[y]!=null?p.cf[y].toFixed(2)+"%":"—"}</td></tr>`).join("")}</tbody></table></div>`,
+      footer:`<div></div><div class="btns"><button class="btn" data-cancel>Close</button></div>`,onMount(ov,close){ov.querySelector("[data-cancel]").onclick=close}})})}
+// ===== FIT-All / GEA-All fund + LWAP =====
+var GEAD=null,GEAUP=[],FUND=null,FUNDSNAP=[],GEAF=[],LWAP=null,REMX=null;
+dataFetch("gea-fund.json").then(r=>r.ok?r.json():null).then(a=>{GEAD=a;renderAll()}).catch(()=>{});
+dataFetch("fit-fund.json").then(r=>r.ok?r.json():null).then(a=>{FUND=a;renderAll()}).catch(()=>{});
+const peso=(v,d=2)=>v==null||isNaN(v)?"—":"₱"+(v/1e6).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})+"M";
+const pesoB=v=>v==null?"—":"₱"+(v/1e9).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+"B";
+const gwh=v=>v==null?"—":(v/1e6).toLocaleString(undefined,{maximumFractionDigits:1});
+const TECHC={Wind:"#2f7d9b",Solar:"#d8a31a",Biomass:"#6b8e23",Hydro:"#1f5f8b"};
+function fundSnaps(){const m=new Map();(FUND?FUND.hist:[]).forEach(h=>m.set(h.date,{...h,src:"folder"}));FUNDSNAP.forEach(s=>m.set(s.date,{...m.get(s.date),...s,src:"upload"}));return[...m.values()].filter(s=>(s.payables||[]).length).sort((a,b)=>a.date.localeCompare(b.date))}
+function fundPlants(){const up=[...FUNDSNAP].filter(s=>s.plants&&s.plants.length).sort((a,b)=>b.date.localeCompare(a.date))[0];if(up&&(!FUND||up.date>=FUND.latest.date))return{date:up.date,plants:up.plants};return FUND?{date:FUND.latest.date,plants:FUND.latest.plants}:{date:"",plants:[]}}
+const sumK=(l,k)=>l.reduce((a,x)=>a+(+x[k]||0),0);
+function lineSVG(series,{w=640,h=200,fmt=v=>v,labels=[]}={}){const all=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v!=null);if(!all.length)return"";const mx=Math.max(...all)*1.08,mn=Math.min(0,...all);const n=Math.max(...series.map(s=>s.pts.length));const X=i=>40+i/(Math.max(1,n-1))*(w-60),Y=v=>h-24-(v-mn)/(mx-mn||1)*(h-40);
+  const grid=[0,.25,.5,.75,1].map(f=>{const v=mn+(mx-mn)*f;return`<line x1="40" x2="${w-20}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e9e6"/><text x="36" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#6b7770">${fmt(v)}</text>`}).join("");
+  const xl=labels.map((l,i)=>i%Math.ceil(labels.length/8)===0||i===labels.length-1?`<text x="${X(i)}" y="${h-6}" font-size="10" text-anchor="middle" fill="#6b7770">${esc(l)}</text>`:"").join("");
+  const lines=series.map(s=>{const pts=s.pts.map((p,i)=>p[1]==null?null:`${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`);let d="",pen=false;pts.forEach(p=>{if(!p){pen=false;return}d+=(pen?"L":"M")+p;pen=true});return`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2"/>`}).join("");
+  const leg=series.map((s,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><i style="width:12px;height:3px;background:${s.color};display:inline-block"></i>${esc(s.name)}</span>`).join("");
+  return`<div class="small" style="margin:4px 0">${leg}</div><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" role="img">${grid}${lines}${xl}</svg>`}
+function barsSVG(months,stacks,{w=640,h=200}={}){const tot=months.map((m,i)=>stacks.reduce((a,s)=>a+(s.vals[i]||0),0));const mx=Math.max(...tot,1)*1.08;const bw=(w-60)/months.length;
+  const bars=months.map((m,i)=>{let y=h-24;return stacks.map(s=>{const v=s.vals[i]||0;const bh=v/mx*(h-40);y-=bh;return`<rect x="${40+i*bw+1}" y="${y}" width="${Math.max(1,bw-2)}" height="${bh}" fill="${s.color}"><title>${esc(m)} · ${esc(s.name)}: ${gwh(v)} GWh</title></rect>`}).join("")}).join("");
+  const grid=[0,.5,1].map(f=>`<line x1="40" x2="${w-20}" y1="${h-24-f*(h-40)}" y2="${h-24-f*(h-40)}" stroke="#e5e9e6"/><text x="36" y="${h-20-f*(h-40)}" font-size="10" text-anchor="end" fill="#6b7770">${gwh(mx/1.08*f/ (1/1.08))}</text>`).join("");
+  const xl=months.map((m,i)=>i%Math.ceil(months.length/8)===0?`<text x="${40+i*bw+bw/2}" y="${h-6}" font-size="10" text-anchor="middle" fill="#6b7770">${esc(m)}</text>`:"").join("");
+  const leg=stacks.map(s=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><i style="width:10px;height:10px;background:${s.color};display:inline-block;border-radius:2px"></i>${esc(s.name)}</span>`).join("");
+  return`<div class="small" style="margin:4px 0">${leg} · GWh billed per month</div><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">${grid}${bars}${xl}</svg>`}
+const ymLabel=ym=>{const[y,m]=ym.split("-");return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m-1]+" "+y.slice(2)};
+let fundSel="",plantQ="";
+function renderFund(){
+  if(!$("#fund-kpi"))return;const snaps=fundSnaps();if(!snaps.length){$("#fund-kpi").innerHTML=`<div class="card small">Loading fund data…</div>`;return}
+  if(!snaps.find(s=>s.date===fundSel))fundSel=snaps[snaps.length-1].date;
+  const i=snaps.findIndex(s=>s.date===fundSel),s=snaps[i],prev=snaps[i-1];
+  const C=sumK(s.payables,"claim"),P=sumK(s.payables,"paid"),B=sumK(s.payables,"balance");const pB=prev?sumK(prev.payables,"balance"):null;
+  $("#fund-sel").innerHTML=snaps.map(x=>`<option value="${x.date}" ${x.date===fundSel?"selected":""}>${fmtDate(x.date)}${x.src==="upload"?" (uploaded)":""}</option>`).join("");$("#fund-sel").onchange=e=>{fundSel=e.target.value;renderFund()};
+  const cash=renderCash(fundSel);const fbal=cash?(cash.lines["FIT-All Fund Balance"]||{}).ytd:null;
+  const kp=(n,l,sub)=>`<div class="card"><div class="stat"><div class="n" style="font-size:24px">${n}</div><div class="l">${l}</div></div>${sub?`<div class="small" style="margin-top:4px">${sub}</div>`:""}</div>`;
+  $("#fund-kpi").innerHTML=kp(peso(fbal),"FIT-All fund balance",cash?"as of "+fmtDate(cash.asof||cash.date):"")+kp(pesoB(C),"total FIT claims to date")+kp(pesoB(P),"paid to RE developers",`${(P/C*100).toFixed(2)}% of claims`)+kp(peso(B),"outstanding payable",pB!=null?`${B>=pB?"▲":"▼"} ${peso(Math.abs(B-pB))} vs ${fmtDate(prev.date)}`:"")+kp(String((s.acrr||[]).length?((sumK(s.acrr,"acrr")/sumK(s.acrr,"kwh")).toFixed(4)):"—"),"effective ACRR to date, ₱/kWh");$("#fund-kpi").style.gridTemplateColumns="repeat(auto-fit,minmax(180px,1fr))";
+  $("#fund-trend").innerHTML=lineSVG([{name:"Outstanding payable",color:"#b5402a",pts:snaps.map(x=>[x.date,sumK(x.payables,"balance")])}],{fmt:v=>"₱"+(v/1e9).toFixed(1)+"B",labels:snaps.map(x=>x.date.slice(2,7))});
+  const techs=["Wind","Solar","Biomass","Hydro"];
+  $("#fund-pay").innerHTML=`<table><thead><tr><th>Technology</th><th>Grid</th><th style="text-align:right">Total claim</th><th style="text-align:right">Paid</th><th style="text-align:right">Balance</th><th style="text-align:right">% paid</th></tr></thead><tbody>${techs.flatMap(t=>s.payables.filter(x=>x.tech===t).map(x=>`<tr><td>${esc(t)}</td><td>${esc(x.grid)}</td><td style="text-align:right">${peso(x.claim)}</td><td style="text-align:right">${peso(x.paid)}</td><td style="text-align:right"><b>${peso(x.balance)}</b></td><td style="text-align:right">${(x.paid/x.claim*100).toFixed(1)}%</td></tr>`)).join("")}<tr style="font-weight:600"><td colspan="2">Total</td><td style="text-align:right">${peso(C)}</td><td style="text-align:right">${peso(P)}</td><td style="text-align:right">${peso(B)}</td><td style="text-align:right">${(P/C*100).toFixed(1)}%</td></tr></tbody></table>`;
+  $("#fund-acrr").innerHTML=(s.acrr||[]).length?`<table><thead><tr><th>Technology</th><th>Grid</th><th style="text-align:right">Generation, GWh</th><th style="text-align:right">ACRR revenue</th><th style="text-align:right">Effective ACRR, ₱/kWh</th><th style="text-align:right">ACRR as applied</th></tr></thead><tbody>${techs.flatMap(t=>s.acrr.filter(x=>x.tech===t).map(x=>`<tr><td>${esc(t)}</td><td>${esc(x.grid)}</td><td style="text-align:right">${gwh(x.kwh)}</td><td style="text-align:right">${peso(x.acrr)}</td><td style="text-align:right"><b>${(x.acrr/x.kwh).toFixed(4)}</b></td><td style="text-align:right">${x.applied!=null?(+x.applied).toFixed(2):"—"}</td></tr>`)).join("")}</tbody></table>`:`<div class="small">No ACRR breakdown in this snapshot.</div>`;
+  // generation
+  const FP=fundPlants();const months=[...new Set(FP.plants.flatMap(p=>Object.keys(p.kwh)))].sort();const last=months.slice(-24);
+  $("#fund-gen-h").textContent=`Billed generation (subsidiary ledger of ${fmtDate(FP.date)})`;
+  $("#fund-gen").innerHTML=last.length?barsSVG(last.map(ymLabel),techs.map(t=>({name:t,color:TECHC[t],vals:last.map(m=>FP.plants.filter(p=>p.tech===t).reduce((a,p)=>a+(p.kwh[m]||0),0))}))):"";
+  const yrs=[...new Set(months.map(m=>m.slice(0,4)))];
+  $("#fund-genyr").innerHTML=`<table><thead><tr><th>Year</th>${techs.map(t=>`<th style="text-align:right">${t}</th>`).join("")}<th style="text-align:right">Total GWh</th></tr></thead><tbody>${yrs.reverse().map(y=>{const v=techs.map(t=>FP.plants.filter(p=>p.tech===t).reduce((a,p)=>a+Object.entries(p.kwh).filter(([k])=>k.startsWith(y)).reduce((b,[,x])=>b+x,0),0));return`<tr><td>${y}</td>${v.map(x=>`<td style="text-align:right">${gwh(x)}</td>`).join("")}<td style="text-align:right"><b>${gwh(v.reduce((a,b)=>a+b,0))}</b></td></tr>`}).join("")}</tbody></table>`;
+  drawPlants(FP,months);
+  $("#fund-files").innerHTML=FUNDSNAP.filter(x=>(x.files||[]).length).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="file"><span class="small" style="min-width:90px">${fmtDate(x.date)}</span>${x.files.map(f=>`<a class="btn sm" href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(" ")}</div>`).join("")||`<span class="small">No TransCo reports attached yet. Folder copies: RED\\FIT-All\\FIT-All calculations\\Fund Update.</span>`;
+}
+function drawPlants(FP,months){const q=plantQ.toLowerCase();const l12=months.slice(-12);
+  const rows=FP.plants.filter(p=>!q||(p.short+" "+p.tech+" "+p.grid+" "+p.code).toLowerCase().includes(q)).map(p=>({p,y:l12.reduce((a,m)=>a+(p.kwh[m]||0),0)})).sort((a,b)=>b.y-a.y);
+  $("#fund-plants").innerHTML=rows.map(({p,y})=>{const pts=months.slice(-24).map(m=>p.kwh[m]||0);const mx=Math.max(...pts,1);const sp=`<svg width="90" height="22"><polyline fill="none" stroke="${TECHC[p.tech]||"#2a6"}" stroke-width="1.5" points="${pts.map((v,i)=>(i/(pts.length-1)*90).toFixed(1)+","+(22-v/mx*20).toFixed(1)).join(" ")}"/></svg>`;return`<tr class="rowclick" data-pc="${p.code}"><td><b>${esc(p.short)}</b> <span class="small mono">${p.code}</span></td><td>${esc(p.tech)}</td><td>${esc(p.grid||"")}</td><td style="text-align:right">${gwh(y)}</td><td>${sp}</td></tr>`}).join("");
+  $$("#fund-plants tr[data-pc]").forEach(t=>t.onclick=()=>plantDialog(FP.plants.find(p=>String(p.code)===t.dataset.pc)))}
+function plantDialog(p){const A=FUND?Object.values(FUND.latest.annual).find(a=>a.code===p.code)||Object.values(FUND.latest.annual).find(a=>normCode(a.name).includes(normCode(p.short).slice(0,6))):null;
+  const AP=FUND?(FUND.acrrPlants||[]).find(a=>normCode(a.name)===normCode(p.short)||normCode(a.name).startsWith(normCode(p.short))||normCode(p.short).startsWith(normCode(a.name))):null;
+  const ms=Object.keys(p.kwh).sort();
+  const html=`<div class="small">${esc(p.tech)} · ${esc(p.grid||"")} · TransCo code ${p.code}${A?` · ${esc(A.name)}`:""}</div>
+   ${lineSVG([{name:"Billed generation, GWh",color:TECHC[p.tech]||"#2a6",pts:ms.map(m=>[m,p.kwh[m]/1e6])}],{fmt:v=>v.toFixed(1),labels:ms.map(ymLabel)})}
+   ${AP?lineSVG([{name:"Effective ACRR, ₱/kWh",color:"#7a4fa3",pts:Object.keys(AP.m).map(m=>[m,AP.m[m][0]?AP.m[m][1]/AP.m[m][0]:null])}],{fmt:v=>v.toFixed(2),labels:Object.keys(AP.m).map(ymLabel)}):""}
+   ${A?`<div class="tbl" style="margin-top:8px"><table><thead><tr><th>Year</th><th style="text-align:right">GWh</th><th style="text-align:right">ACRR</th><th style="text-align:right">FIT differential</th><th style="text-align:right">FIT revenue</th><th style="text-align:right">Paid by TransCo</th><th style="text-align:right">Balance</th><th style="text-align:right">Interest</th></tr></thead><tbody>${Object.entries(A.years).map(([y,d])=>`<tr><td>${esc(y)}</td><td style="text-align:right">${gwh(d.kwh)}</td><td style="text-align:right">${peso(d.acrr)}</td><td style="text-align:right">${peso(d.fd)}</td><td style="text-align:right">${peso(d.fitrev)}</td><td style="text-align:right">${peso(d.paid)}</td><td style="text-align:right">${peso(d.bal)}</td><td style="text-align:right">${peso(d.interest)}</td></tr>`).join("")}</tbody></table></div><div class="small">From the plant's sheet ("${esc(A.name)}") in the ${fmtDate(FUND.latest.date)} subsidiary ledger.</div>`:""}`;
+  openDialog({title:p.short,wide:true,html,footer:`<div></div><div class="btns"><button class="btn" data-cancel>Close</button></div>`,onMount(ov,close){ov.querySelector("[data-cancel]").onclick=close}})}
+
+function cashSnaps(){const m=new Map();((FUND&&FUND.cashflow)||[]).forEach(c=>m.set(c.date,c));FUNDSNAP.filter(x=>x.cash).forEach(x=>m.set(x.date,{...x.cash,date:x.date}));return[...m.values()].sort((a,b)=>a.date.localeCompare(b.date))}
+function renderCash(sel){const cs=cashSnaps();if(!cs.length){$("#fund-cash").innerHTML=`<span class="small">Upload TransCo's FIT-All Fund Monitoring workbook to see the cash flow.</span>`;$("#cf-asof").textContent="";$("#fund-baltrend").innerHTML="";$("#fund-acct").innerHTML="";return null}
+  const c=cs.filter(x=>x.date<=sel).at(-1)||cs[0];$("#cf-asof").textContent=`· TransCo fund monitoring as of ${fmtDate(c.asof||c.date)}`;
+  const L=c.lines,yr=(c.asof||c.date).slice(0,4);const bold=k=>/^(Total|Excess|FIT-All Fund Balance)/.test(k);
+  const head=`<tr><th></th><th style="text-align:right">${yr} to ${fmtDate(c.asof||c.date)}</th><th style="text-align:right">Since 2015</th></tr>`;
+  const row=k=>L[k]?`<tr${bold(k)?' style="font-weight:600"':""}><td>${esc(k)}</td><td style="text-align:right">${peso(L[k].ytd)}</td><td style="text-align:right">${k==="Cash Beginning Balance"?"":peso(L[k].cum)}</td></tr>`:"";
+  const rec=["FIT-All Collection","CRR Collection","Collection of Interest/Penalties","Interest on Investment of WCA sub-account","Return of Matured Invesment","Interest on Deposits","Total Cash Receipts"],dis=["Payment to RE Developers","Payment of Interest","Collection Agents","RTGS Fee (to be returned by the bank)","Investment","Payment of AA","Payment to LBP","Total Cash Disbursements"],end=["Excess of Cash Receipts Over Disbursements","Cash Beginning Balance","FIT-All Fund Balance"];
+  $("#fund-cash").innerHTML=`<table><thead>${head}</thead><tbody><tr><td colspan="3" class="small"><b>Cash receipts</b></td></tr>${rec.map(row).join("")}<tr><td colspan="3" class="small"><b>Disbursements</b></td></tr>${dis.map(row).join("")}${end.map(row).join("")}</tbody></table>`;
+  const fb=L["FIT-All Fund Balance"]||{annual:{}};const ann=Object.entries(fb.annual||{}).sort();const ms=cs.filter(x=>(x.asof||x.date).startsWith(yr));
+  const pts=[...ann.map(([y,v])=>["Dec "+y.slice(2),v]),...ms.map(x=>[ymLabel((x.asof||x.date).slice(0,7)),(x.lines["FIT-All Fund Balance"]||{}).ytd])];
+  $("#fund-baltrend").innerHTML=lineSVG([{name:"FIT-All fund balance",color:"#2a7d4f",pts}],{fmt:v=>(v/1e6).toFixed(0),labels:pts.map(x=>x[0]),h:180});
+  const A=c.accounts||{};$("#fund-acct").innerHTML=Object.keys(A).length?`<table><tbody>${Object.entries(A).map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:right">${peso(v)}</td></tr>`).join("")}<tr style="font-weight:600"><td>Total</td><td style="text-align:right">${peso(Object.values(A).reduce((a,b)=>a+b,0))}</td></tr></tbody></table>`:"";
+  return c}
+function parseMonitoring(wb){const MO={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};const td=s=>{const m=String(s).match(/([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/);return m?`${m[3]}-${String(MO[m[1].slice(0,3).toLowerCase()]).padStart(2,"0")}-${m[2].padStart(2,"0")}`:null};
+  let best=null;for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null}).slice(0,80);for(let i=0;i<Math.min(8,R.length);i++){const r=R[i]||[];const labs=r.map((c,j)=>[j,typeof c==="string"?c.trim():""]).filter(([,c])=>/^as of/i.test(c));if(labs.length<3)continue;const y=labs.find(([,c])=>!/^as of dec 31/i.test(c));if(!y)continue;const d=td(y[1].slice(6));if(!d)continue;if(!best||d>best.d)best={d,R,i,jy:y[0],jc:r.findIndex(c=>typeof c==="string"&&/^2015\s*-/.test(c.trim())),ann:labs.filter(([,c])=>/^as of dec 31/i.test(c)).map(([j,c])=>[j,c.slice(-4)])};break}}
+  if(!best)return null;const lines={};for(const r of best.R.slice(best.i+1,best.i+30)){const lab=typeof r[0]==="string"?r[0].trim():"";if(!lab||/^(Cash Receipts|Disbursements)$/.test(lab)||lab.startsWith("*"))continue;const g=j=>j!=null&&j>=0&&typeof r[j]==="number"?r[j]:null;lines[lab]={ytd:g(best.jy),cum:g(best.jc),annual:Object.fromEntries(best.ann.map(([j,y])=>[y,g(j)]).filter(([,v])=>v!=null))};if(lab==="FIT-All Fund Balance")break}
+  const accounts={};for(const r of best.R)(r||[]).forEach((c,j)=>{if(typeof c==="string"&&/^(Trust|FD|CRR|WCA|DA|AA) Account$/.test(c.trim())&&typeof r[j+1]==="number")accounts[c.trim()]=r[j+1]*1e6});
+  return{asof:best.d,lines,accounts}}
+async function uploadSL(){const f=await pickFile(".xlsx,.xlsm");if(!f)return;toast("Reading "+f.name+"…");
+  try{await loadScript(LIB.xlsx);const buf=await f.arrayBuffer();const names=XLSX.read(buf,{type:"array",bookSheets:true}).SheetNames;
+    if(!names.includes("Effective ACRR Rate")){const wbm=XLSX.read(buf,{type:"array"});const cash=parseMonitoring(wbm);if(!cash)throw new Error("This doesn't look like a subsidiary ledger or a FIT-All fund monitoring workbook.");
+      openForm({title:"Save fund monitoring",intro:`<p class="small">Read <b>${esc(f.name)}</b>: FIT-All fund balance ${peso((cash.lines["FIT-All Fund Balance"]||{}).ytd)} as of ${fmtDate(cash.asof)}.</p>`,values:{date:cash.asof},fields:[{key:"date",label:"Report date (TransCo payment date)",type:"date",req:true}],submitLabel:"Save",
+        onSubmit:async v=>{const ex=FUNDSNAP.find(x=>x.date===v.date)||(FUND&&FUND.hist.find(x=>x.date===v.date))||{};await save("fund",v.date,{date:v.date,payables:ex.payables||[],acrr:ex.acrr||[],file:ex.file||"",files:ex.files||[],...(ex.plants?{plants:ex.plants}:{}),cash:{...cash,file:f.name}});fundSel=v.date;toast("Fund monitoring saved")}});return}
+    const wb=XLSX.read(buf,{type:"array",cellDates:true,sheets:["Effective ACRR Rate","Billed Generation"]});
+    const rows=sn=>wb.Sheets[sn]?XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null}):[];
+    const pay=[],acrr=[];let mode=null,tech=null;
+    for(const r of rows("Effective ACRR Rate")){const v=r.filter(c=>c!==null&&c!=="");if(!v.length)continue;const a=v[0];
+      if(typeof a==="string"&&/STATUS OF PAYABLES/i.test(a)){mode="pay";tech=null;continue}if(typeof a==="string"&&/^EFFECTIVE ACRR RATE$/i.test(a.trim())){mode="gen";continue}
+      if(typeof a==="string"&&/^TOTAL/i.test(a.trim())){tech=null;continue}
+      if(typeof a==="number"&&tech&&mode==="pay"&&v.length>=3&&v.slice(0,3).every(x=>typeof x==="number")){const have=new Set(pay.filter(x=>x.tech===tech).map(x=>x.grid));const g=["Luzon","Visayas","Mindanao"].find(x=>!have.has(x));if(g)pay.push({tech,grid:g,claim:v[0],paid:v[1],balance:v[2]});continue}
+      if(typeof a==="string"){const t=a.trim(),tl=t.toLowerCase().split("-")[0];if(["wind","solar","biomass","hydro"].includes(tl)){tech=tl[0].toUpperCase()+tl.slice(1);continue}
+        if(["Luzon","Visayas","Mindanao"].includes(t)&&tech){const n=v.slice(1).filter(x=>typeof x==="number");if(mode==="pay"&&n.length>=3)pay.push({tech,grid:t,claim:n[0],paid:n[1],balance:n[2]});if(mode==="gen"&&n.length>=2)acrr.push({tech,grid:t,kwh:n[0],acrr:n[1],applied:n[3]??null})}}}
+    const BG=rows("Billed Generation");const dates={};(BG[4]||[]).forEach((c,j)=>{if(c instanceof Date)dates[j]=c.toISOString().slice(0,7)});
+    const plants=[];let t2=null,g2=null;for(const r of BG.slice(5)){const lab=r[2];if(typeof lab==="string"&&/^(WIND|SOLAR|BIOMASS|HYDRO)$/i.test(lab.trim())){t2=lab.trim()[0]+lab.trim().slice(1).toLowerCase();g2=null;continue}if(typeof lab==="string"&&/^(Luzon|Visayas|Mindanao)$/.test(lab.trim())){g2=lab.trim();continue}
+      if(typeof r[1]==="number"&&typeof lab==="string"&&t2){const k={};for(const j in dates){const x=r[j];if(typeof x==="number"&&x)k[dates[j]]=Math.round(x)}plants.push({code:r[1],short:lab.trim(),tech:t2,grid:g2,kwh:k})}}
+    if(!pay.length)throw new Error("Couldn't find the 'Effective ACRR Rate' payables table in this file.");
+    const m=f.name.match(/(\d{2})[_.](\d{1,2})[_.](\d{4})/);const guess=m?`${m[3]}-${m[1]}-${m[2].padStart(2,"0")}`:today();
+    openForm({title:"Save fund update",intro:`<p class="small">Read <b>${esc(f.name)}</b>: outstanding payable ${peso(sumK(pay,"balance"))} of ${pesoB(sumK(pay,"claim"))} claims; ${plants.length} plants with monthly billed generation.</p>`,values:{date:guess},
+      fields:[{key:"date",label:"Report date (TransCo payment date)",type:"date",req:true}],submitLabel:"Save update",
+      onSubmit:async v=>{const id=v.date;const ex=FUNDSNAP.find(x=>x.date===id);const data={date:id,file:f.name,payables:pay,acrr,files:(ex&&ex.files)||[],...(ex&&ex.cash?{cash:ex.cash}:{})};
+        try{await save("fund",id,{...data,plants})}catch(e){await save("fund",id,data);toast("Saved (generation table too large to store; using the last stored one)")}
+        fundSel=id;toast("Fund update saved")}})
+  }catch(e){toast(e.message||String(e))}}
+async function attachFundReport(){const f=await pickFile(".pdf,.xlsx");if(!f)return;const snaps=fundSnaps();
+  openForm({title:"Attach TransCo report",intro:`<p class="small">${esc(f.name)}. PowerPoint files: save as PDF first.</p>`,values:{date:fundSel||(snaps.at(-1)||{}).date},fields:[{key:"date",label:"Fund update date",type:"date",req:true}],submitLabel:"Attach",
+    onSubmit:async v=>{const st=await storeFile(f);const ex=FUNDSNAP.find(x=>x.date===v.date)||FUND&&FUND.hist.find(x=>x.date===v.date)||{date:v.date,payables:[],acrr:[]};await save("fund",v.date,{date:v.date,payables:ex.payables||[],acrr:ex.acrr||[],file:ex.file||"",...(ex.plants?{plants:ex.plants}:{}),files:[...(ex.files||[]),st]});toast("Attached")}})}
+function geaData(){const d=GEAD?JSON.parse(JSON.stringify(GEAD)):{hist:[],latest:null,flows:[]};
+  for(const u of [...GEAUP].sort((a,b)=>a.date.localeCompare(b.date))){if(u.flows&&u.flows.length){const m=new Map(d.flows.map(f=>[f.date,f]));u.flows.forEach(f=>m.set(f.date,f));d.flows=[...m.values()].sort((a,b)=>a.date.localeCompare(b.date))}
+    if(u.summary){d.hist=d.hist.filter(h=>h.date!==u.date).concat([{date:u.date,asof:u.summary.asof,total:u.summary.total}]).sort((a,b)=>a.date.localeCompare(b.date));if(!d.latest||u.date>=d.latest.date)d.latest={date:u.date,asof:u.summary.asof,total:u.summary.total,plants:u.summary.plants,monthly:(d.latest&&d.latest.monthly)||{}}}}
+  return d}
+function renderGEA(){if(!$("#gea-body"))return;const d=geaData();const F=d.flows,last=F.at(-1),L=d.latest;
+  const sumL=k=>F.reduce((a,f)=>a+(+f.lines[k]||0),0);const kp=(n,lab,sub)=>`<div class="card"><div class="stat"><div class="n" style="font-size:24px">${n}</div><div class="l">${lab}</div></div>${sub?`<div class="small" style="margin-top:4px">${sub}</div>`:""}</div>`;
+  const paidRE=sumL("Payment to RE Developers (GET Differential)")+sumL("Payment to RE Developers (Actual Cost Recovery Revenue)");
+  $("#gea-kpi").innerHTML=kp(last?peso(last.lines["GEA-All Fund Balance"]):"—","GEA-All fund balance",last?"as of "+fmtDate(last.date):"")+kp(peso(sumL("GEA-All Collections")),"GEA-All collections to date",`plus ${peso(sumL("CRR Collection"))} CRR`)+kp(peso(paidRE),"paid to GEA plants",`GET differential ${peso(sumL("Payment to RE Developers (GET Differential)"))}`)+kp(L?String(L.plants.length):"—","plants billing under REPA",L?`${L.plants.reduce((a,p)=>a+(p.mw||0),0).toFixed(1)} MW · ${gwh(L.total&&L.total.kwh)} GWh billed`:"");
+  $("#gea-chart").innerHTML=F.length?lineSVG([{name:"Fund balance",color:"#2a7d4f",pts:F.map(f=>[f.date,f.lines["GEA-All Fund Balance"]??null])},{name:"Cash inflow",color:"#2f7d9b",pts:F.map(f=>[f.date,f.lines["Total Fund Cash Inflow"]??null])},{name:"Cash outflow",color:"#b5402a",pts:F.map(f=>[f.date,f.lines["Total Fund Cash Outflow"]??null])}],{fmt:v=>"₱"+(v/1e6).toFixed(0)+"M",labels:F.map(f=>ymLabel(f.date.slice(0,7)))}):"";
+  const H=d.hist;$("#gea-paychart").innerHTML=H.length?lineSVG([{name:"Paid to plants (cumulative)",color:"#2a7d4f",pts:H.map(h=>[h.date,h.total.paid])},{name:"Outstanding GET payables",color:"#b5402a",pts:H.map(h=>[h.date,h.total.outstanding])}],{fmt:v=>"₱"+(v/1e6).toFixed(0)+"M",labels:H.map(h=>ymLabel(h.date.slice(0,7)))}):"";
+  const rows=["Total Fund Cash Inflow","GEA-All Collections","CRR Collection","Interest on WCA Investment","Return of Matured WCA Investment","Total Fund Cash Outflow","Payment to RE Developers (GET Differential)","Payment to RE Developers (Actual Cost Recovery Revenue)","Payment of Trustee Fee","Payment of Administration Allowance","WCA Investment","Excess of Collection over Disbursement","Cash, Beg.","GEA-All Fund Balance"];
+  const extra=[...new Set(F.flatMap(f=>Object.keys(f.lines)))].filter(k=>!rows.includes(k));const all=rows.concat(extra).filter(k=>F.some(f=>f.lines[k]!=null));
+  $("#gea-cf-src").textContent=last?"· TransCo GEA-All fund workbook, per payment date (period amounts)":"";
+  $("#gea-cf").innerHTML=F.length?`<table><thead><tr><th></th>${F.map(f=>`<th style="text-align:right;white-space:nowrap">${esc(f.period&&!/^As of/i.test(f.period)?f.period:fmtDate(f.date))}</th>`).join("")}<th style="text-align:right">Total</th></tr></thead><tbody>${all.map(k=>{const b=/^(Total|Excess|GEA-All Fund Balance)/.test(k);const tot=/Balance|Beg/.test(k)?null:F.reduce((a,f)=>a+(+f.lines[k]||0),0);return`<tr${b?' style="font-weight:600"':""}><td style="white-space:nowrap">${esc(k)}</td>${F.map(f=>`<td style="text-align:right">${f.lines[k]!=null?peso(f.lines[k]):""}</td>`).join("")}<td style="text-align:right">${tot!=null?peso(tot):""}</td></tr>`}).join("")}</tbody></table>`:`<span class="small">No GEA-All fund workbook loaded yet.</span>`;
+  $("#gea-pl-src").textContent=L?`· GEA RE plants subsidiary ledger as of ${fmtDate(L.asof||L.date)}`:"";
+  $("#gea-plants").innerHTML=L?`<table><thead><tr><th>REPA</th><th>Plant</th><th>Tech</th><th>Grid</th><th style="text-align:right">MW</th><th style="text-align:right">GWh billed</th><th style="text-align:right">ACRR revenue</th><th style="text-align:right">GET differential</th><th style="text-align:right">Eff. ACRR ₱/kWh</th><th style="text-align:right">Paid by TransCo</th><th style="text-align:right">Outstanding</th></tr></thead><tbody>${L.plants.map((p,i)=>`<tr class="rowclick" data-gp="${i}"><td class="mono">${p.repa}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.tech||"")}</td><td>${esc(p.grid||"")}</td><td style="text-align:right">${p.mw??"—"}</td><td style="text-align:right">${gwh(p.kwh)}</td><td style="text-align:right">${peso(p.acrr)}</td><td style="text-align:right">${peso(p.getd)}</td><td style="text-align:right">${p.effacrr!=null?(+p.effacrr).toFixed(2):"—"}</td><td style="text-align:right">${peso(p.paid)}</td><td style="text-align:right">${peso(p.outstanding)}</td></tr>`).join("")}${L.total?`<tr style="font-weight:600"><td></td><td>Total</td><td></td><td></td><td style="text-align:right">${(L.total.mw||0).toFixed(2)}</td><td style="text-align:right">${gwh(L.total.kwh)}</td><td style="text-align:right">${peso(L.total.acrr)}</td><td style="text-align:right">${peso(L.total.getd)}</td><td style="text-align:right">${L.total.effacrr!=null?(+L.total.effacrr).toFixed(2):""}</td><td style="text-align:right">${peso(L.total.paid)}</td><td style="text-align:right">${peso(L.total.outstanding)}</td></tr>`:""}</tbody></table>`:"";
+  $$("#gea-plants tr[data-gp]").forEach(t=>t.onclick=()=>geaPlantDialog(L.plants[+t.dataset.gp],L.monthly||{}));
+  const l=[...GEAF].sort((a,b)=>String(b.month).localeCompare(a.month));
+  $("#gea-body").innerHTML=l.length?l.map(x=>`<tr class="rowclick" data-g="${esc(x.id)}"><td>${esc(x.month?ymLabel(x.month):"")}</td><td>${(x.files||[]).map(f=>`<a class="btn sm" href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(f.name)}</a>`).join(" ")}</td><td class="small">${esc(x.remarks||"")}</td></tr>`).join(""):`<tr><td colspan="3" class="small">No notes yet.</td></tr>`;
+  $$("#gea-body tr[data-g]").forEach(t=>t.onclick=()=>canWrite&&editGEA(GEAF.find(x=>x.id===t.dataset.g)))}
+function geaPlantDialog(p,M){const key=Object.keys(M).find(k=>normCode(M[k].name).slice(0,8)===normCode(p.name).slice(0,8))||Object.keys(M).find(k=>normCode(p.name).includes(normCode(k).slice(0,6)));const m=key?M[key]:null;const ms=m?Object.keys(m.m).sort():[];
+  openDialog({title:p.name,wide:true,html:`<div class="small">REPA ${p.repa} · ${esc(p.tech||"")} · ${esc(p.grid||"")} · ${p.mw} MW${m&&m.getRate?` · GET rate ₱${m.getRate}/kWh`:""}</div>
+   ${ms.length?lineSVG([{name:"ACRR, ₱/kWh",color:"#2f7d9b",pts:ms.map(k=>[k,m.m[k][0]?m.m[k][1]/m.m[k][0]:null])},{name:"GET rate",color:"#b5402a",pts:ms.map(k=>[k,m.getRate||null])}],{fmt:v=>v.toFixed(2),labels:ms.map(ymLabel)}):""}
+   ${ms.length?`<div class="tbl"><table><thead><tr><th>Billing month</th><th style="text-align:right">kWh</th><th style="text-align:right">ACRR revenue</th><th style="text-align:right">GET differential</th></tr></thead><tbody>${ms.map(k=>`<tr><td>${ymLabel(k)}</td><td style="text-align:right">${m.m[k][0].toLocaleString()}</td><td style="text-align:right">${peso(m.m[k][1])}</td><td style="text-align:right">${peso(m.m[k][2])}</td></tr>`).join("")}</tbody></table></div>`:`<p class="small">No monthly detail for this plant.</p>`}`,
+   footer:`<div></div><div class="btns"><button class="btn" data-cancel>Close</button></div>`,onMount(ov,close){ov.querySelector("[data-cancel]").onclick=close}})}
+async function uploadGEA(){const f=await pickFile(".xlsx,.xlsm");if(!f)return;try{await loadScript(LIB.xlsx);const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});const MO=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  const lab2d=h=>{const m=String(h).replace(/As of/i,"").trim().match(/([A-Za-z]+)\s+(\d{1,2})?,?\s*(\d{4})/);return m?`${m[3]}-${String(MO.indexOf(m[1].toLowerCase())+1).padStart(2,"0")}-${String(m[2]||1).padStart(2,"0")}`:null};
+  let flows=null,summary=null;
+  if(wb.SheetNames.includes("Summary")){const R=XLSX.utils.sheet_to_json(wb.Sheets.Summary,{header:1,raw:true,defval:null});const n=x=>typeof x==="number"?x:null;let tech=null,grid=null,tot=null;const plants=[];
+    for(const r0 of R.slice(4)){const r=r0.concat(Array(30).fill(null));const a=typeof r[0]==="string"?r[0].trim():"";if(!a)continue;const rec={mw:n(r[3]),kwh:n(r[4]),acrr:n(r[5]),getd:n(r[6]),effacrr:n(r[7]),getrev:n(r[9]),deduct:n(r[15]),netdue:n(r[16]),paidCRR:n(r[18]),paidGD:n(r[19]),paid:n(r[20]),outstanding:n(r[22]),interest:n(r[24])??n(r[26])};
+      if(a==="PHILIPPINES"){tot=rec;continue}if(/^(SOLAR|WIND|HYDRO|BIOMASS|GEOTHERMAL)$/i.test(a)){tech=a[0]+a.slice(1).toLowerCase();continue}if(/^(Luzon|Visayas|Mindanao)$/.test(a)){grid=a;continue}if(typeof r[1]==="number"&&rec.mw)plants.push({name:a,repa:r[1],tech,grid,...rec})}
+    const asof=(R[1]||[])[1] instanceof Date?R[1][1].toISOString().slice(0,10):null;if(tot)summary={asof,total:tot,plants}}
+  else{const R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:null});const hi=R.findIndex(r=>(r||[]).filter(c=>typeof c==="string"&&/^As of/i.test(c.trim())).length>=2);if(hi>=0){const h=R[hi];const cols=[];for(let j=1;j<h.length;j++){if(typeof h[j]==="string"&&h[j].trim()){const d=lab2d(h[j]);if(d&&!cols.some(c=>c.date===d))cols.push({j,period:h[j].trim(),date:d});else if(d)break}}
+    flows=cols.map(c=>({period:c.period,date:c.date,lines:Object.fromEntries(R.slice(hi+1,hi+20).filter(r=>r&&typeof r[0]==="string"&&r[0].trim()&&typeof r[c.j]==="number").map(r=>[r[0].trim(),r[c.j]]))}))}}
+  if(!flows&&!summary)throw new Error("This doesn't look like a GEA-All fund workbook or a GEA RE plants subsidiary ledger.");
+  const guess=(summary&&summary.asof)||(flows&&flows.at(-1).date)||today();
+  openForm({title:"Save GEA-All update",intro:`<p class="small">Read <b>${esc(f.name)}</b>: ${flows?`${flows.length} payment dates, fund balance ${peso(flows.at(-1).lines["GEA-All Fund Balance"])}`:""}${summary?`${summary.plants.length} plants, paid ${peso(summary.total.paid)}, outstanding ${peso(summary.total.outstanding)}`:""}.</p>`,values:{date:guess},fields:[{key:"date",label:"Payment date",type:"date",req:true}],submitLabel:"Save",
+    onSubmit:async v=>{const ex=GEAUP.find(x=>x.date===v.date)||{};const{id,...rest}=ex;await save("geasnap",v.date,{...rest,date:v.date,...(flows?{flows}:{}),...(summary?{summary}:{}),files:ex.files||[]});toast("GEA-All update saved")}})}catch(e){toast(e.message||String(e))}}
+async function attachGEAReport(){const f=await pickFile(".pdf,.xlsx");if(!f)return;const last=[...GEAF].sort((a,b)=>String(b.month).localeCompare(a.month))[0];
+  openForm({title:"Attach TransCo GEA-All report",intro:`<p class="small">${esc(f.name)}. PowerPoint files: save as PDF first.</p>`,values:{month:last?last.month:today().slice(0,7)},fields:[{key:"month",label:"Month (YYYY-MM)",req:true}],submitLabel:"Attach",
+    onSubmit:async v=>{const st=await storeFile(f);const ex=GEAF.find(x=>x.id===v.month)||{month:v.month};const{id,...rest}=ex;await save("geafund",v.month,{...rest,month:v.month,files:[...(ex.files||[]),st]});toast("Attached")}})}
+function editGEA(g){openForm({title:g?"Edit note":"Add note",values:g||{},fields:[{key:"month",label:"Month (YYYY-MM)",req:true,placeholder:"2026-11"},{key:"remarks",label:"Remarks",type:"textarea"}],onSubmit:async v=>{await save("geafund",g?g.id:v.month,{...(g||{}),month:v.month,remarks:v.remarks,files:(g&&g.files)||[]})},onDelete:g?async()=>del("geafund",g.id):null})}
+// LWAP
+function lwapRows(){return((LWAP&&LWAP.rows)||[]).slice().sort((a,b)=>a.m.localeCompare(b.m))}
+function renderLWAP(){if(!$("#lw-chart"))return;const r=lwapRows();if(!r.length){$("#lw-chart").innerHTML=`<span class="small">No LWAP data yet.</span>`;return}
+  $("#lw-chart").innerHTML=lineSVG([{name:"Luzon",color:"#1f5f8b",pts:r.map(x=>[x.m,x.luzon??null])},{name:"Visayas",color:"#d8a31a",pts:r.map(x=>[x.m,x.visayas??null])},{name:"Mindanao",color:"#6b8e23",pts:r.map(x=>[x.m,x.mindanao??null])}],{fmt:v=>(v/1000).toFixed(1)+"k",labels:r.map(x=>ymLabel(x.m)),h:240});
+  const lastU=LWAP.updatedAt?ago(LWAP.updatedAt):"";$("#lw-note").textContent=(LWAP.note||"")+(lastU?" Last updated "+lastU+".":"");
+  const f=v=>v==null?"—":Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  $("#lw-body").innerHTML=r.slice().reverse().map(x=>`<tr class="rowclick" data-m="${x.m}"><td>${ymLabel(x.m)}</td><td style="text-align:right">${f(x.luzon)}</td><td style="text-align:right">${f(x.visayas)}</td><td style="text-align:right">${f(x.mindanao)}</td><td style="text-align:right">${f(x.system)}</td><td class="small">${esc(x.src||"RED LWAP sheet")}</td></tr>`).join("");
+  $$("#lw-body tr[data-m]").forEach(t=>t.onclick=()=>canWrite&&editLWAP(r.find(x=>x.m===t.dataset.m)))}
+function editLWAP(x){openForm({title:x?"Edit LWAP":"Add LWAP month",values:x||{},fields:[{key:"m",label:"Month (YYYY-MM)",req:true,half:true},{key:"system",label:"System, ₱/MWh",type:"number",half:true},{key:"luzon",label:"Luzon, ₱/MWh",type:"number",half:true},{key:"visayas",label:"Visayas, ₱/MWh",type:"number",half:true},{key:"mindanao",label:"Mindanao, ₱/MWh",type:"number",half:true},{key:"src",label:"Source",half:true,placeholder:"IEMOP monthly report"}],
+  onSubmit:async v=>{const rows=lwapRows().filter(r=>r.m!==v.m&&(!x||r.m!==x.m));const o={m:v.m};["luzon","visayas","mindanao","system"].forEach(k=>{if(v[k]!=null)o[k]=v[k]});if(v.src)o.src=v.src;rows.push(o);await db.doc("config/lwap").set({...(LWAP||{}),rows,updatedAt:new Date().toISOString()})}})}
+
+
+var RB=null,RBSHEET="2026 collection",RBCHG=null;
+async function loadRB(){if(RB)return;try{await loadScript(LIB.xlsx);const buf=await dataFetch("/_blob/316d6be55c6d53d7a5844c0fa08dc9d1").then(r=>r.arrayBuffer());RB=XLSX.read(buf,{type:"array",cellDates:true,cellStyles:false});RBCHG=await dataFetch("rps-ourrs-changes.json").then(r=>r.json()).catch(()=>[]);renderRB()}catch(e){$("#rb-wrap").innerHTML=`<div class="err" style="padding:12px">Couldn't open the workbook: ${esc(e.message||e)}</div>`}}
+function renderRB(){if(!$("#rb-wrap"))return;if(!RB){return}
+  const tabs=RB.SheetNames.filter(n=>!(RB.Workbook&&RB.Workbook.Sheets&&(RB.Workbook.Sheets.find(x=>x.name===n)||{}).Hidden));
+  $("#rb-tabs").innerHTML=tabs.map(n=>`<button class="pill ${n===RBSHEET?"on":""}" data-s="${esc(n)}">${esc(n)}</button>`).join(" ");$$("#rb-tabs .pill").forEach(b=>b.onclick=()=>{RBSHEET=b.dataset.s;renderRB()});
+  const ws=RB.Sheets[RBSHEET];if(!ws){return}const R=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  const q=($("#rb-q").value||"").toLowerCase(),hl=$("#rb-chg").checked;
+  const chg=new Set((RBCHG||[]).flatMap(c=>c.fields.map(f=>c.code+"|"+(10+3*(c.month-1)+(f==="AppendixA"?0:f==="Mode"?1:2)))));
+  const fmt=v=>v==null?"":v===true?'<span style="color:#1e7d43;font-weight:700">☑</span>':v===false?'<span style="color:#b5402a">☐</span>':v instanceof Date?v.toLocaleDateString("en-PH",{month:"short",day:"numeric",year:"numeric"}):typeof v==="number"?(Math.abs(v)>=1000?v.toLocaleString(undefined,{maximumFractionDigits:2}):String(Math.round(v*10000)/10000)):esc(String(v));
+  const w=Math.min(Math.max(...R.slice(0,6).map(r=>r.length)),RBSHEET==="2026 collection"?57:80);
+  const head=RBSHEET==="2026 collection"?3:0;
+  const body=R.slice(head).filter(r=>r&&r.some(v=>v!=null)&&(!q||String(r[0]||"").toLowerCase().includes(q)||String(r[1]||"").toLowerCase().includes(q)));
+  const th=R.slice(0,head).map((r,ri)=>`<tr>${Array.from({length:w},(_,j)=>`<th style="position:sticky;top:${ri*26}px;background:#eef3ef;z-index:${j<2?3:2};${j<2?`left:${j?190:0}px;`:""}font-size:11px;white-space:nowrap;padding:4px 6px;border-bottom:1px solid var(--line)">${fmt(r[j])}</th>`).join("")}</tr>`).join("");
+  const tb=body.map(r=>`<tr>${Array.from({length:w},(_,j)=>{const c=hl&&chg.has(String(r[1]||"").trim()+"|"+j);return`<td style="${j<2?`position:sticky;left:${j?190:0}px;background:#fff;z-index:1;${j===0?"min-width:190px;max-width:190px;":"min-width:80px;"}`:""}${c?"background:#fff4c2;":""}font-size:12px;white-space:nowrap;padding:3px 6px;border-bottom:1px solid #eef0ee;${typeof r[j]==="number"?"text-align:right;":""}">${fmt(r[j])}</td>`}).join("")}</tr>`).join("");
+  $("#rb-wrap").innerHTML=`<table style="border-collapse:separate;border-spacing:0">${th?`<thead>${th}</thead>`:""}<tbody>${tb}</tbody></table>`;
+  const months=[...new Set((RBCHG||[]).map(c=>c.month))].sort((a,b)=>a-b);
+  $("#rb-note").innerHTML=RBSHEET==="2026 collection"&&RBCHG?`Updated 25 Nov 2026 from OURRS: ${RBCHG.length} DU-months filled in (Appendix A ticked, mode set to OURRS, date submitted) where the RPS file was found under I - Other Documents and the workbook showed no submission. Existing entries were not changed. ${body.length} rows shown.`:`${body.length} rows shown.`}
+let fuRep="nm",fuPer="",fuSt="open",duSel="";
+const ducFor=c=>DUC.find(d=>normCode(d.code)===normCode(c));
+function fuRows(){const r=S.reports.find(x=>x.id===fuRep);if(!r)return[];const per=fuPer||(r.periods||[])[0];
+  return entitiesFor(r).map(e=>{const sb=subFor(r,e.code,per);const st=sb?sb.status:"No record";return{code:e.code,name:e.name,st,c:ducFor(e.code)}}).filter(x=>fuSt==="all"?true:fuSt==="open"?["Noncompliant","Deficient","Late","No record"].includes(x.st):x.st===fuSt)}
+function renderDU(){
+  if(!$("#fu-ctl"))return;
+  const reps=sortedReports();if(!reps.find(r=>r.id===fuRep)&&reps[0])fuRep=reps[0].id;const r=reps.find(x=>x.id===fuRep);if(!r)return;
+  const pers=r.periods||[];if(!pers.includes(fuPer))fuPer=pers[0]||"";
+  const sel=(id,opts,v)=>`<select id="${id}" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px">${opts.map(([k,l])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  $("#fu-ctl").innerHTML=sel("fu-r",reps.map(x=>[x.id,x.short||x.name]),fuRep)+sel("fu-p",pers.map(x=>[x,x]),fuPer)+sel("fu-s",[["open","Still owing (non-compliant, deficient, late, no record)"],["Noncompliant","Noncompliant"],["Deficient","Deficient"],["Late","Late"],["No record","No record"],["Compliant","Compliant"],["all","All DUs"]],fuSt);
+  $("#fu-r").onchange=e=>{fuRep=e.target.value;fuPer="";renderDU()};$("#fu-p").onchange=e=>{fuPer=e.target.value;renderDU()};$("#fu-s").onchange=e=>{fuSt=e.target.value;renderDU()};
+  const rows=fuRows();const em=[...new Set(rows.flatMap(x=>x.c?x.c.emails:[]))];
+  $("#fu-sum").textContent=`${rows.length} DU${rows.length===1?"":"s"} · ${em.length} email addresses${rows.filter(x=>!x.c||!x.c.emails.length).length?` · ${rows.filter(x=>!x.c||!x.c.emails.length).length} without an email on file`:""}`;
+  $("#fu-body").innerHTML=rows.length?rows.map(x=>`<tr class="rowclick" data-du="${esc(x.code)}"><td><b>${esc(x.code)}</b></td><td>${chip(x.st,ST_CLASS[x.st]||"grey")}</td><td class="small">${x.c?x.c.emails.map(esc).join("<br>"):"—"}</td></tr>`).join(""):`<tr><td colspan="3" class="small">Nobody on this list.</td></tr>`;
+  $$("#fu-body tr[data-du]").forEach(t=>t.onclick=()=>{duSel=t.dataset.du;$("#du-q").value=duSel;drawDU()});
+  $("#fu-copy").onclick=async()=>{try{await navigator.clipboard.writeText(em.join("; "));toast(`Copied ${em.length} addresses`)}catch{toast("Couldn't copy")}};
+  $("#fu-draft").onclick=()=>{const due=r.nextDue?fmtDate(r.nextDue):"the deadline";
+    const body=`Subject: Reminder — ${r.name} (${fuPer})\n\nDear Sir/Madam:\n\nThis is to remind your office that the ${r.name} for ${fuPer} has not yet been received by the Energy Regulatory Commission (ERC)${r.basis?", as required under "+r.basis:""}.\n\nPlease submit the report on or before ${due} through the ERC Online Uniform Reportorial Requirements System (OURRS) or by email to records@erc.ph and docket@erc.ph, copy furnished mos.red@erc.ph.\n\nIf you have already submitted, kindly disregard this notice and send us the proof of submission.\n\nThank you.\n\nRenewable Energy Division\nMarket Operations Service\nEnergy Regulatory Commission`;
+    openDialog({title:"Reminder email",wide:true,html:`<div class="f"><label>To / Bcc (${em.length})</label><textarea rows="3" id="rm-to" style="width:100%">${esc(em.join("; "))}</textarea></div><div class="f"><label>Message</label><textarea rows="16" id="rm-body" style="width:100%">${esc(body)}</textarea></div><span class="hint">Edit as needed, then copy into Outlook. Put the addresses in Bcc.</span>`,
+      footer:`<div></div><div class="btns"><button class="btn" data-ct>Copy addresses</button><button class="btn pri" data-cb>Copy message</button><button class="btn" data-cancel>Close</button></div>`,
+      onMount(ov,close){ov.querySelector("[data-cancel]").onclick=close;const cp=async(id,m)=>{try{await navigator.clipboard.writeText(ov.querySelector(id).value);toast(m)}catch{toast("Couldn't copy")}};ov.querySelector("[data-ct]").onclick=()=>cp("#rm-to","Addresses copied");ov.querySelector("[data-cb]").onclick=()=>cp("#rm-body","Message copied")}})};
+  const codes=[...new Set([...S.dus.map(d=>d.code),...DUC.map(d=>d.code)])].sort();
+  $("#du-dl").innerHTML=codes.map(c=>`<option value="${esc(c)}">`).join("");
+  $("#du-q").onchange=e=>{duSel=e.target.value.trim();drawDU()};
+  drawDU();
+}
+function drawDU(){const box=$("#du-prof");if(!duSel){return}
+  const d=S.dus.find(x=>normCode(x.code)===normCode(duSel)),c=ducFor(duSel);
+  if(!d&&!c){box.innerHTML=`<span class="small">No DU called ${esc(duSel)}.</span>`;return}
+  const rem=remAll().filter(p=>normCode(p.short)===normCode(duSel)||normCode(p.short).startsWith(normCode(duSel))&&normCode(duSel).length>4);
+  const reps=sortedReports().filter(r=>r.entities==="DU");
+  box.innerHTML=`<div style="font-size:15px"><b>${esc((d&&d.code)||c.code)}</b> — ${esc((d&&d.name)||c.name)}</div>
+   <div class="small">${esc([(d&&d.region)||(c&&c.region),(d&&d.grid)||(c&&c.area),d&&d.status].filter(Boolean).join(" · "))}</div>
+   ${c?`<dl class="kv" style="margin-top:8px"><dt>Emails</dt><dd>${c.emails.length?c.emails.map(esc).join("<br>"):"—"}</dd><dt>Phone</dt><dd>${c.phones.map(esc).join(", ")||"—"}</dd>${c.nmStatus?`<dt>NM status</dt><dd>${esc(c.nmStatus)}</dd>`:""}</dl>`:""}
+   <div style="margin-top:8px"><b>REM membership:</b> ${rem.length?rem.map(p=>`${esc(p.no)} · ${esc(p.category)} (since ${esc(p.effective)})`).join("<br>"):"Not on the REM list"}</div>
+   ${reps.map(r=>{const l=S.subs.filter(s=>s.report===r.id&&normCode(s.entity)===normCode(duSel));const ord=r.periods||[];l.sort((a,b)=>{const ia=ord.indexOf(a.period),ib=ord.indexOf(b.period);return(ia<0?99:ia)-(ib<0?99:ib)});
+     return`<div style="margin-top:10px"><b>${esc(r.short||r.name)}</b><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${l.length?l.map(s=>`<span title="${esc(s.remarks||"")}">${chip(s.period+": "+s.status,ST_CLASS[s.status]||"grey")}</span>`).join(""):`<span class="small">No records</span>`}</div></div>`}).join("")}
+   ${d&&d.files?`<div class="small" style="margin-top:10px">${d.files} NM/DER files in the shared folder${d.latest?", latest "+d.latest:""}.</div>`:""}`;
+}
+let remGrp="",remGrid="",remQ="";
+function remGroup(c){c=c.toLowerCase();if(c.includes("off-grid"))return"Off-grid";if(c.startsWith("rem generator"))return"REM Generator";if(c.includes("electric cooperative"))return"Electric cooperative";if(c.includes("distribution"))return"Private DU";if(c.includes("directly connected"))return"Generator w/ directly connected customers";if(c.includes("retail"))return"Retail electricity supplier";return"Other"}
+function remAll(){const add=((REMX&&REMX.added)||[]).map(a=>({no:"",name:a[0],short:a[1],region:a[2],category:a[3],effective:a[4],status:"Registered",system:a[5],group:remGroup(a[3]),isNew:true}));const have=new Set(REMP.map(p=>normCode(p.short)));return REMP.concat(add.filter(a=>!have.has(normCode(a.short))))}
+function renderRem(){
+  if(!$("#rem-body"))return;
+  const g=[...new Set(remAll().map(p=>p.group))].sort();const cnt=k=>remAll().filter(p=>p.group===k).length;
+  if($("#rem-src"))$("#rem-src").textContent=REMX?`Checked against ${REMX.source||"IEMOP"} (checked ${ago(REMX.checkedAt)}). Participants added since RED's list are tagged new.`:"";
+  $("#rem-stats").innerHTML=[["Registered",remAll().length],["Mandated participants",remAll().filter(p=>/mandated/i.test(p.category)).length],["REM generators",remAll().filter(p=>/rem generator/i.test(p.category)).length],["Off-grid",remAll().filter(p=>/off-grid/i.test(p.system)).length]].map(([l,n])=>`<div class="card"><div class="stat"><div class="n">${n}</div><div class="l">${esc(l)}</div></div></div>`).join("");
+  $("#rem-filter").innerHTML=`<button class="pill ${remGrp===""?"on":""}" data-g="">All (${remAll().length})</button>`+g.map(k=>`<button class="pill ${remGrp===k?"on":""}" data-g="${esc(k)}">${esc(k)} (${cnt(k)})</button>`).join("")+
+   `<select id="rem-grid" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px"><option value="">All grids</option>${["Luzon","Visayas","Mindanao"].map(x=>`<option ${remGrid===x?"selected":""}>${x}</option>`).join("")}</select><input id="rem-q" type="search" placeholder="Search participant…" value="${esc(remQ)}" style="border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:220px">`;
+  $$("#rem-filter .pill").forEach(b=>b.onclick=()=>{remGrp=b.dataset.g;renderRem()});
+  $("#rem-grid").onchange=e=>{remGrid=e.target.value;renderRem()};
+  const qi=$("#rem-q");qi.oninput=e=>{remQ=e.target.value;drawRemRows()};
+  drawRemRows();
+}
+function drawRemRows(){const q=remQ.toLowerCase();
+  const l=remAll().filter(p=>(!remGrp||p.group===remGrp)&&(!remGrid||p.region.startsWith(remGrid))&&(!q||(p.name+" "+p.short+" "+p.no+" "+p.category).toLowerCase().includes(q)));
+  $("#rem-body").innerHTML=l.length?l.map(p=>`<tr><td class="mono">${esc(p.no||"—")}</td><td>${esc(p.name)}</td><td><b>${esc(p.short)}</b>${p.isNew?` <span class="chip c-green">new</span>`:""}</td><td>${esc(p.region)}</td><td class="small">${esc(p.category)}</td><td>${esc(p.effective)}</td><td>${esc(p.system)}</td></tr>`).join(""):`<tr><td colspan="7" class="small">No participant matches.</td></tr>`}
+let pendMode="list";
+function setPendMode(m){pendMode=m;const l=$("#pend-listwrap"),b=$("#pend-boardwrap");if(!l)return;l.hidden=m!=="list";b.hidden=m!=="board";$$("#pend-mode .pill").forEach(x=>x.classList.toggle("on",x.dataset.m===m))}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#pend-mode .pill");if(b)setPendMode(b.dataset.m)});
+function renderAll(){
+  const n=(id,x)=>{const e=$(id);if(e)e.textContent=x||""};
+  n("#n-pend",S.rules.filter(r=>r.kind==="pending").length);n("#n-prom",S.rules.filter(r=>r.kind==="promulgated").length);n("#n-cons",S.cons.length);n("#n-rc",S.rcs.filter(r=>(r.stage||0)<8).length);n("#n-dash",S.dash.filter(d=>!/^#/.test(d.url||"")).length);
+  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderLWAP();renderDU();
+  if($("#q").value.trim())runSearch($("#q").value.trim());
+  applyWrite();
+}
+$("#rb-dl").onclick=async()=>{try{const blob=await dataFetch("/_blob/316d6be55c6d53d7a5844c0fa08dc9d1").then(r=>r.blob());const ns=await claude.use("downloads").catch(()=>null);if(ns){await ns.save({filename:"2020-2024 RPS Compliance.xlsx",data:new Blob([blob],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});toast("Saved 2020-2024 RPS Compliance.xlsx")}else{const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="2020-2024 RPS Compliance.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}catch(e){toast(e.code==="declined"?"Download cancelled.":"Couldn't download: "+(e.message||e.code||e))}};
+$("#rb-q").oninput=()=>renderRB();$("#rb-chg").onchange=()=>renderRB();
+$("#fund-up").onclick=()=>uploadSL();$("#fund-attach").onclick=()=>attachFundReport();$("#gea-add").onclick=()=>editGEA(null);$("#gea-up").onclick=()=>uploadGEA();$("#gea-attach").onclick=()=>attachGEAReport();$("#lw-add").onclick=()=>editLWAP(null);
+$("#fund-pq").oninput=e=>{plantQ=e.target.value;const FP=fundPlants();drawPlants(FP,[...new Set(FP.plants.flatMap(p=>Object.keys(p.kwh)))].sort())};
+async function exportAll(){
+  const log=m=>{$("#exp-log").textContent=m};
+  if(!db){toast("Database not available");return}
+  const colls=["rules","consultations","ratecases","reports","submissions","dashboards","fund","geasnap","geafund","config"];
+  const docs={};
+  for(const c of colls){log("Reading "+c+"…");
+    docs[c]=await new Promise((ok,no)=>{let done=false,un=null;const fin=v=>{if(done)return;done=true;try{un&&un()}catch{}ok(v)};
+      const to=setTimeout(()=>fin(last||[]),10000);let last=null;
+      un=db.collection(c).onSnapshot(sn=>{last=sn.docs.map(d=>({id:d.id,data:d.data()}));if(!sn.metadata.fromCache){clearTimeout(to);fin(last)}},e=>{clearTimeout(to);done?0:(done=true,no(e))})});
+  }
+  const files={};
+  for(const f of ["du-contacts.json","capacity-factors.json","seed-subs.json","rem-participants.json","erc-rules.json","gea-fund.json","fit-fund.json","rps-ourrs-changes.json","nm-der.html"]){log("Reading "+f+"…");const r=await fetch(f);if(r.ok)files[f]=await r.text()}
+  const ids=new Set(["316d6be55c6d53d7a5844c0fa08dc9d1"]);const js=JSON.stringify(docs);for(const m of js.matchAll(/"fileId":"([A-Za-z0-9_\-]+)"/g))ids.add(m[1]);
+  const b64=blob=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]||"");fr.readAsDataURL(blob)});
+  const blobs={};let i=0;
+  for(const id of ids){i++;log(`Reading uploaded files… ${i}/${ids.size}`);try{const r=await dataFetch("/_blob/"+id);if(!r.ok)continue;const bl=await r.blob();blobs[id]={type:r.headers.get("content-type")||bl.type||"application/octet-stream",b64:await b64(bl)}}catch(e){console.warn(id,e)}}
+  const out=new Blob([JSON.stringify({kind:"red-portal-export",version:1,exportedAt:new Date().toISOString(),docs,files,blobs})],{type:"application/json"});
+  const name="RED-portal-export-"+today()+".json";
+  const ns=await claude.use("downloads").catch(()=>null);
+  if(ns){await ns.save({filename:name,data:out})}else{const u=URL.createObjectURL(out);const a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  const n=Object.values(docs).reduce((a,b)=>a+b.length,0);
+  log(`Done: ${n} records, ${Object.keys(files).length} data sets, ${Object.keys(blobs).length} uploaded files (${(out.size/1048576).toFixed(1)} MB) saved as ${name}.`);
+}
+if($("#exp-all"))$("#exp-all").onclick=()=>exportAll().catch(e=>{console.error(e);toast("Export failed: "+(e.message||e))});
+
+$("#imp-go").onclick=async()=>{const f=$("#imp-file").files[0];if(!f){toast("Choose the export file first");return}const log=m=>$("#imp-log").textContent=m;try{await redImport(f,log)}catch(e){console.error(e);log("Import failed: "+(e.message||e))}};
+route();
+renderAll();authReady.then(()=>{boot();const u=redUser();$("#me").textContent=u?u.email:""});
+</script>
+</body>
+</html>

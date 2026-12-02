@@ -1,0 +1,63 @@
+-- RED site: database setup (run once in Supabase → SQL Editor)
+
+-- Shared records (rules, consultations, rate cases, reports, submissions, fund snapshots, settings)
+create table if not exists public.docs (
+  coll text not null,
+  id text not null,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  primary key (coll, id)
+);
+alter table public.docs enable row level security;
+drop policy if exists "team read docs" on public.docs;
+drop policy if exists "team insert docs" on public.docs;
+drop policy if exists "team update docs" on public.docs;
+drop policy if exists "team delete docs" on public.docs;
+create policy "team read docs" on public.docs for select to authenticated using (true);
+create policy "team insert docs" on public.docs for insert to authenticated with check (true);
+create policy "team update docs" on public.docs for update to authenticated using (true) with check (true);
+create policy "team delete docs" on public.docs for delete to authenticated using (true);
+
+-- Names shown for "updated by"
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  name text
+);
+alter table public.profiles enable row level security;
+drop policy if exists "team read profiles" on public.profiles;
+drop policy if exists "own profile update" on public.profiles;
+create policy "team read profiles" on public.profiles for select to authenticated using (true);
+create policy "own profile update" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, email, name)
+  values (new.id, new.email, split_part(new.email, '@', 1))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+insert into public.profiles (id, email, name)
+  select id, email, split_part(email, '@', 1) from auth.users on conflict (id) do nothing;
+
+-- Live updates
+do $$ begin
+  alter publication supabase_realtime add table public.docs;
+exception when duplicate_object then null; end $$;
+
+-- Private file storage (data sets, uploaded PDFs/workbooks)
+insert into storage.buckets (id, name, public) values ('red', 'red', false)
+  on conflict (id) do nothing;
+drop policy if exists "team read files" on storage.objects;
+drop policy if exists "team add files" on storage.objects;
+drop policy if exists "team change files" on storage.objects;
+drop policy if exists "team delete files" on storage.objects;
+create policy "team read files" on storage.objects for select to authenticated using (bucket_id = 'red');
+create policy "team add files" on storage.objects for insert to authenticated with check (bucket_id = 'red');
+create policy "team change files" on storage.objects for update to authenticated using (bucket_id = 'red') with check (bucket_id = 'red');
+create policy "team delete files" on storage.objects for delete to authenticated using (bucket_id = 'red');
