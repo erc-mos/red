@@ -16,39 +16,67 @@
   #login input{width:100%;box-sizing:border-box;border:1px solid #cfd8cc;border-radius:9px;padding:10px 12px;font:inherit;margin-bottom:10px}
   #login button{width:100%;border:0;border-radius:9px;padding:10px;background:#166534;color:#fff;font:inherit;font-weight:600;cursor:pointer}
   #login button:disabled{opacity:.6}#login .msg{margin-top:12px;font-size:13.5px;color:#5d6a62}#login .err{color:#b42318}`;
+  function errText(error){const t=(error.message||"")+" "+(error.code||"");
+    if(/invalid login|invalid_credentials/i.test(t))return "Wrong email or password. First time here, or forgot it? Use “Email me a sign-in link” below, then set your password.";
+    if(/not allowed|signup/i.test(t))return "This email isn't invited yet. Ask a site admin to add you.";
+    if(/rate limit|security purposes|over_email_send_rate/i.test(t))return "Too many sign-in emails were sent in the last hour (the free email service allows only a few). Sign in with your password instead, or try the link again later.";
+    if(/expired|otp/i.test(t))return "That code is wrong or expired. Request a new link.";
+    return error.message;}
   function showLogin(msg){
     if(document.getElementById("login"))return;
-    const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+    const st=document.createElement("style");st.textContent=css+`#login a{color:#166534}#login .alt{margin-top:14px;font-size:13.5px;text-align:center}#login .sec{border:0;background:none;color:#166534;padding:6px;font-weight:500;cursor:pointer;width:auto}`;document.head.appendChild(st);
     const d=document.createElement("div");d.id="login";
-    d.innerHTML=`<form class="box"><h1>Renewable Energy Division</h1><p>Market Operations Service · ERC<br><span class="hint">Enter your invited email. We'll email you a sign-in link (or code).</span></p>
-      <input type="email" name="email" required placeholder="you@erc.ph" autocomplete="email">
+    d.innerHTML=`<form class="box"><h1>Renewable Energy Division</h1><p>Market Operations Service · ERC<br><span class="hint">Sign in with your invited email and password.</span></p>
+      <input type="email" name="email" required placeholder="you@erc.ph" autocomplete="username">
+      <input type="password" name="pw" placeholder="Password" autocomplete="current-password">
       <input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email (if it has one)" style="display:none;letter-spacing:4px;font-size:18px;text-align:center" maxlength="10">
-      <button>Email me a sign-in link</button><div class="msg">${msg||""}</div><div class="msg"><a href="#" class="again" style="display:none">Use a different email or send again</a></div></form>`;
+      <button class="go">Sign in</button><div class="msg">${msg||""}</div>
+      <div class="alt"><button type="button" class="sec mode">First time here or forgot your password? Email me a sign-in link</button></div></form>`;
     document.body.appendChild(d);
-    const f=d.querySelector("form"),em=f.email,cd=f.code,btn=f.querySelector("button"),m=f.querySelector(".msg"),again=f.querySelector(".again"),hint=f.querySelector(".hint");
-    let stage="email";
-    const toEmail=()=>{stage="email";cd.style.display="none";cd.value="";em.disabled=false;btn.textContent="Email me a sign-in link";again.style.display="none";hint.textContent="Enter your invited email. We'll email you a sign-in link (or code)."};
-    again.onclick=e=>{e.preventDefault();toEmail();m.textContent=""};
+    const f=d.querySelector("form"),em=f.email,pw=f.pw,cd=f.code,btn=f.querySelector(".go"),m=f.querySelector(".msg"),mode=f.querySelector(".mode"),hint=f.querySelector(".hint");
+    try{const last=localStorage.getItem("red_last_email");if(last)em.value=last}catch{}
+    let stage="password";
+    const set=st=>{stage=st;m.textContent="";
+      pw.style.display=st==="password"?"":"none";pw.required=st==="password";
+      cd.style.display=st==="code"?"":"none";em.disabled=st==="code";
+      btn.textContent=st==="password"?"Sign in":st==="link"?"Email me a sign-in link":"Sign in with code";
+      mode.textContent=st==="password"?"First time here or forgot your password? Email me a sign-in link":"Back to password sign-in";
+      hint.textContent=st==="password"?"Sign in with your invited email and password.":st==="link"?"We'll email you a one-time sign-in link. After signing in you can set a password, so you won't need emails again.":"Open the email and click its Sign in link. If it shows a code instead, type it below."};
+    mode.onclick=()=>set(stage==="password"?"link":"password");
     f.onsubmit=async e=>{e.preventDefault();if(!sb){m.innerHTML='<span class="err">Site not configured yet (config.js).</span>';return}
-      btn.disabled=true;
-      if(stage==="email"){m.textContent="Sending…";
-        const {error}=await sb.auth.signInWithOtp({email:em.value.trim(),options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
-        btn.disabled=false;
-        if(error){m.innerHTML=`<span class="err">${/not allowed|signup/i.test(error.message+" "+(error.code||""))?"This email isn't invited yet. Ask the site admin to add you.":/rate limit|security purposes/i.test(error.message)?"A code was sent very recently. Wait a minute, then try again (or use the code you already received).":error.message}</span>`;return}
-        stage="code";em.disabled=true;cd.style.display="";cd.focus();btn.textContent="Sign in";again.style.display="";hint.textContent="Open the email and click its Sign in link. If the email shows a code instead, type it below.";
-        m.textContent="Email sent to "+em.value.trim()+". It may take a minute; check spam too. You can close this tab after clicking the link.";
-      }else{m.textContent="Checking…";
-        const {error}=await sb.auth.verifyOtp({email:em.value.trim(),token:cd.value.replace(/\s/g,""),type:"email"});
-        btn.disabled=false;
-        if(error){m.innerHTML=`<span class="err">${/expired|invalid/i.test(error.message)?"That code is wrong or expired. Check the latest email, or send a new code.":error.message}</span>`;return}
-        try{localStorage.setItem("red_signed_in_at",String(Date.now()))}catch{}
-      }};
+      const email=em.value.trim();try{localStorage.setItem("red_last_email",email)}catch{}
+      btn.disabled=true;m.textContent=stage==="link"?"Sending…":"Signing in…";
+      let error;
+      if(stage==="password")({error}=await sb.auth.signInWithPassword({email,password:pw.value}));
+      else if(stage==="link"){({error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}}));if(!error){btn.disabled=false;set("code");m.textContent="Email sent to "+email+". It may take a minute; check spam too.";return}}
+      else ({error}=await sb.auth.verifyOtp({email,token:cd.value.replace(/\s/g,""),type:"email"}));
+      btn.disabled=false;
+      if(error){m.innerHTML=`<span class="err">${errText(error)}</span>`;return}
+      try{localStorage.setItem("red_signed_in_at",String(Date.now()))}catch{}
+    };
   }
+  /* set or change password (signed-in users) */
+  window.redSetPassword=function(first){
+    if(document.getElementById("pwset"))return;
+    const st=document.createElement("style");st.textContent=css.replace(/#login/g,"#pwset")+`#pwset .row{display:flex;gap:8px}#pwset .row button{flex:1}#pwset .later{background:#eef2ec;color:#14532d}`;document.head.appendChild(st);
+    const d=document.createElement("div");d.id="pwset";
+    d.innerHTML=`<form class="box"><h1>${first?"Set your password":"Change password"}</h1><p>${first?"Choose a password so next time you can sign in right away, without waiting for an email.":"Choose a new password."}</p>
+      <input type="password" name="a" required minlength="8" placeholder="New password (at least 8 characters)" autocomplete="new-password">
+      <input type="password" name="b" required minlength="8" placeholder="Type it again" autocomplete="new-password">
+      <div class="row"><button type="button" class="later">${first?"Later":"Cancel"}</button><button class="ok">Save password</button></div><div class="msg"></div></form>`;
+    document.body.appendChild(d);
+    const f=d.querySelector("form"),m=f.querySelector(".msg");
+    f.querySelector(".later").onclick=()=>{d.remove();try{if(first)sessionStorage.setItem("red_pw_later","1")}catch{}};
+    f.onsubmit=async e=>{e.preventDefault();if(f.a.value!==f.b.value){m.innerHTML='<span class="err">The two passwords don\'t match.</span>';return}
+      m.textContent="Saving…";const {error}=await sb.auth.updateUser({password:f.a.value,data:{has_password:true}});
+      if(error){m.innerHTML=`<span class="err">${/should be different/i.test(error.message)?"That's your current password. Choose a new one.":error.message}</span>`;return}
+      d.innerHTML='<div class="box"><h1>Password saved</h1><p>Next time, sign in with your email and this password.</p></div>';setTimeout(()=>d.remove(),1800)};
+  };
   function hideLogin(){const d=document.getElementById("login");if(d)d.remove()}
 
   if(!sb){document.addEventListener("DOMContentLoaded",()=>showLogin('<span class="err">Site not configured yet.</span>'))}
   else{
-    const ready=async s=>{try{const {data}=await sb.from("profiles").select("role,name,email").eq("id",s.user.id).maybeSingle();window.redIsAdmin=!!(data&&data.role==="admin");window.redProfile=data||null}catch{window.redIsAdmin=false}resolveAuth(s)};
+    const ready=async s=>{try{const {data}=await sb.from("profiles").select("role,name,email").eq("id",s.user.id).maybeSingle();window.redIsAdmin=!!(data&&data.role==="admin");window.redProfile=data||null}catch{window.redIsAdmin=false}resolveAuth(s);try{if(!(s.user.user_metadata||{}).has_password&&!sessionStorage.getItem("red_pw_later"))setTimeout(()=>window.redSetPassword(true),800)}catch{}};
     sb.auth.onAuthStateChange((ev,s)=>{session=s;if(s){hideLogin();ready(s)}else if(ev==="SIGNED_OUT"){location.reload()}});
     sb.auth.getSession().then(async({data})=>{session=data.session;
       if(session){let t=0;try{t=+localStorage.getItem("red_signed_in_at")||0;if(!t){t=Date.now();localStorage.setItem("red_signed_in_at",String(t))}}catch{}if(Date.now()-t>30*864e5){try{localStorage.removeItem("red_signed_in_at")}catch{}await sb.auth.signOut();return}}
