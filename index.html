@@ -125,6 +125,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 <div class="wrap">
 <nav class="side" id="nav">
   <a href="#overview" data-v="overview">Overview</a>
+  <a href="#rr" data-v="hub-rr" style="font-weight:600">Reportorial requirements</a>
   <div class="grp">Programs</div>
   <a href="#rps" data-v="hub-rps">RPS</a>
   <a href="#nm" data-v="hub-nm">Net-Metering &amp; DER</a>
@@ -136,8 +137,6 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   <a href="#consultations" data-v="consultations">Public consultations <span class="n" id="n-cons"></span></a>
   <a href="#promulgated" data-v="promulgated">Promulgated rules <span class="n" id="n-prom"></span></a>
   <a href="#rate-cases" data-v="rate-cases">Rate cases <span class="n" id="n-rc"></span></a>
-  <a href="#du" data-v="du">DU desk &amp; follow-ups</a>
-  <a href="#du-status" data-v="du-status">DU compliance status (IEGSD)</a>
   <a href="#dashboards" data-v="dashboards">External links <span class="n" id="n-dash"></span></a>
   <a href="#team" data-v="team" class="small adm" style="color:var(--muted)" hidden>Team &amp; admins</a>
   <a href="#import" data-v="import" class="small adm" style="color:var(--muted)" hidden>Import data</a>
@@ -478,8 +477,8 @@ function pickFile(accept){return new Promise(ok=>{const p=$("#fpick");p.accept=a
 
 /* ================= render: overview ================= */
 function renderOverview(){
-  const hubInfo={rps:"Monthly compliance · workbook · REM",nm:"Installations dashboard · rules · annual reports",fit:"Fund update · compliance · rate cases · LWAP",gea:"Fund update · compliance · rate cases",gear:"Reserve prices · capacity factors · rules"};
-  $("#ov-hubs").innerHTML=Object.entries(HUBS).map(([k,H])=>`<a href="#${k}"><b>${esc({rps:"RPS",nm:"Net-Metering & DER",fit:"FIT-All",gea:"GEA-All",gear:"GEAR"}[k])}</b><span>${hubInfo[k]}</span></a>`).join("");
+  const hubInfo={rps:"Monthly compliance · workbook · REM",nm:"Installations dashboard · rules · annual reports",fit:"Fund update · compliance · rate cases · LWAP",gea:"Fund update · compliance · rate cases",gear:"Reserve prices · capacity factors · rules",rr:"IEGSD status · NM · DER · RPS · follow-ups"};
+  $("#ov-hubs").innerHTML=Object.entries(HUBS).map(([k,H])=>`<a href="#${k}"><b>${esc({rps:"RPS",nm:"Net-Metering & DER",fit:"FIT-All",gea:"GEA-All",gear:"GEAR",rr:"Reportorial requirements"}[k])}</b><span>${hubInfo[k]}</span></a>`).join("");
   const pend=S.rules.filter(r=>r.kind==="pending"),prom=S.rules.filter(r=>r.kind==="promulgated");
   const openRc=S.rcs.filter(r=>(r.stage||0)<8);
   const rr=rrStatsAll();
@@ -790,9 +789,11 @@ const HUBS={
   tabs:[["fund","Fund update","fund"],["compliance","Reportorial compliance","reports",()=>{rrSel="fitall"}],["rates","Rate cases","rate-cases",()=>{rcCharge="FIT-All"}],["lwap","WESM prices (LWAP)","lwap"],["rules","Rules & cases","prules"]]},
  gea:{name:"GEA-All",lede:"TransCo's GEA-All fund update, GEA-All reportorial compliance, rate cases and related rules.",re:/GEA-?All|green energy auction|\bGEA\b|\bGET\b/i,
   tabs:[["fund","Fund update","gea"],["compliance","Reportorial compliance","reports",()=>{rrSel="geaall"}],["rates","Rate cases","rate-cases",()=>{rcCharge="GEA-All"}],["rules","Rules & cases","prules"]]},
+ rr:{name:"Reportorial requirements",lede:"Every DU filing in one place: the status reply for IEGSD, the NM, DER, RPS, FIT-All and GEA-All compliance matrices, and the follow-up list with reminder emails.",re:/reportorial|implementation report|hosting capacity|appendix a/i,
+  tabs:[["status","DU status (for IEGSD)","du-status"],["nm","NM Implementation Report","reports",()=>{rrSel="nm"}],["der","DER IR & Hosting Capacity","reports",()=>{rrSel="der"}],["rps","RPS monthly","reports",()=>{rrSel="rps"}],["fitall","FIT-All fund reports","reports",()=>{rrSel="fitall"}],["geaall","GEA-All fund reports","reports",()=>{rrSel="geaall"}],["followup","DU lookup & follow-ups","du"]]},
  gear:{name:"Green Energy Auction Reserve (GEAR) prices",lede:"GEAR prices per technology and auction round, RE plant capacity factors, and the rules behind them.",re:/\bGEAR\b|reserve price|green energy auction/i,
   tabs:[["prices","GEAR prices","gear"],["cf","Plant capacity factors","cf"],["rules","Rules & cases","prules"]]}};
-const LEGACY={rpsbook:"rps/workbook",rem:"rps/rem","nm-der":"nm/installations",fund:"fit/fund",lwap:"fit/lwap",cf:"gear/cf",gear:"gear/prices"};
+const LEGACY={du:"rr/followup","du-status":"rr/status",reports:"rr/nm",rpsbook:"rps/workbook",rem:"rps/rem","nm-der":"nm/installations",fund:"fit/fund",lwap:"fit/lwap",cf:"gear/cf",gear:"gear/prices"};
 let curHub=null,curTab=null;
 function renderHubHeader(){const H=HUBS[curHub];if(!H)return;$("#hub-name").textContent=H.name;$("#hub-lede").textContent=H.lede;$("#hub-tabs").innerHTML=H.tabs.map(t=>`<a href="#${curHub}/${t[0]}" class="${t[0]===curTab?"on":""}">${esc(t[1])}</a>`).join("")}
 function renderPRules(){if(!curHub)return;const re=HUBS[curHub].re;const m=(...a)=>re.test(a.filter(Boolean).join(" "));
