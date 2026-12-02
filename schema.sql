@@ -102,3 +102,9 @@ drop policy if exists "admin delete files" on storage.objects;
 create policy "admin delete files" on storage.objects for delete to authenticated using (bucket_id = 'red' and public.is_admin());
 
 select email, role from public.profiles;
+
+-- Let signed-in team members use the tables (row-level security above still applies)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.docs to authenticated;
+grant select, update on public.profiles to authenticated;
+grant execute on function public.is_admin() to authenticated;
