@@ -28,7 +28,7 @@
       btn.disabled=true;m.textContent="Sending…";
       const {error}=await sb.auth.signInWithOtp({email:inp.value.trim(),options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
       btn.disabled=false;
-      m.innerHTML=error?`<span class="err">${/not allowed|signups|not found|Signups/i.test(error.message)?"This email hasn't been invited yet. Ask the site admin to invite you.":error.message}</span>`:"Check your inbox for the sign-in link (it may take a minute; check spam too).";};
+      m.innerHTML=error?`<span class="err">${/not allowed|signup/i.test(error.message+" "+(error.code||""))?"Not signed up yet. If you were invited, open the invitation email (subject \"You have been invited\") and click its link first; after that, this button works. Otherwise ask the site admin to invite you.":/rate limit/i.test(error.message)?"Too many sign-in emails were sent just now. Wait a few minutes and try again.":error.message}</span>`:"Check your inbox for the sign-in link (it may take a minute; check spam too).";};
   }
   function hideLogin(){const d=document.getElementById("login");if(d)d.remove()}
 
