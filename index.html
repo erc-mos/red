@@ -534,7 +534,7 @@ function renderReports(){
   $("#rr-body").innerHTML=`
   <div class="grid g2"><div class="card"><div class="ch"><h4>${esc(r.name)}</h4><button class="btn sm w" id="rr-edit">Edit</button></div>
     <dl class="kv"><dt>Legal basis</dt><dd>${esc(r.basis)}</dd><dt>Who files</dt><dd>${esc(r.who)}</dd><dt>Frequency</dt><dd>${esc(r.freq)}</dd>${r.nextDue?`<dt>Next due</dt><dd>${esc(fmtDate(r.nextDue))}</dd>`:""}<dt>Contents</dt><dd>${esc(r.content)}</dd></dl></div>
-    <div class="card"><div class="ch"><h4>Period</h4><select id="rr-per" style="border:1px solid var(--line);border-radius:8px;padding:4px 8px">${periods.map(p=>`<option ${p===per?"selected":""}>${esc(p)}</option>`).join("")}</select></div>
+    <div class="card"><div class="ch"><h4>Period</h4><span style="display:flex;gap:6px"><select id="rr-per" style="border:1px solid var(--line);border-radius:8px;padding:4px 8px">${periods.map(p=>`<option ${p===per?"selected":""}>${esc(p)}</option>`).join("")}</select><button class="btn sm w" id="rr-addper" title="Add a past or future reporting period">+ Add period</button></span></div>
     ${s?`<div class="grid g3" style="margin-top:10px">
       <div class="stat"><div class="n">${s.received}<span class="small">/${s.expected}</span></div><div class="l">filed</div></div>
       <div class="stat"><div class="n">${s.comp}</div><div class="l">compliant</div></div>
@@ -551,6 +551,7 @@ function renderReports(){
   <div class="tbl mx" style="max-height:560px"><table><thead><tr><th>${isDU?"Distribution utility":"Entity"}</th>${isDU?`<th>Grid</th>${isNMR?"<th>NM status</th>":""}`:""}${shownP.map(p=>`<th style="text-align:center">${esc(p)}</th>`).join("")}${isDU&&isNMR?`<th class="num" title="Files found in RED's Net-Metering/DER submission folders">Archive</th>`:""}</tr></thead>
   <tbody>${list.length?list.map(e=>`<tr><td><b>${esc(e.code)}</b>${e.name&&e.name!==e.code?`<div class="small">${esc(e.name)}</div>`:""}</td>${isDU?`<td>${esc(e.grid||"")}</td>${isNMR?`<td class="small">${esc(e.status||"")}</td>`:""}`:""}${shownP.map(p=>cell(e,p)).join("")}${isDU&&isNMR?`<td class="num small">${e.files?`${e.files} · ${e.latest||"—"}`:"—"}</td>`:""}</tr>`).join(""):`<tr><td colspan="9" class="empty">Nothing matches.</td></tr>`}</tbody></table></div>`;
   $("#rr-per").onchange=e=>{rrPeriod[r.id]=e.target.value;renderReports()};
+  $("#rr-addper").onclick=()=>addPeriod(r);
   $("#rr-q").oninput=e=>{rrFilter.q=e.target.value;const pos=e.target.selectionStart;renderReports();const n=$("#rr-q");n.focus();n.setSelectionRange(pos,pos)};
   $("#rr-st").onchange=e=>{rrFilter.st=e.target.value;renderReports()};
   if($("#rr-grid"))$("#rr-grid").onchange=e=>{rrFilter.grid=e.target.value;renderReports()};
@@ -558,6 +559,19 @@ function renderReports(){
   $$("#rr-body td.cell").forEach(td=>td.onclick=()=>openSubmission(r,td.dataset.e,td.dataset.p));
   applyWrite();
 }
+
+/* ---------- add reporting periods (past or future) ---------- */
+const MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function perKey(p){p=String(p);const y=+(p.match(/(19|20)\d\d/)||[0])[0];let m=12;const mo=MON3.findIndex(x=>p.startsWith(x+" "));if(mo>=0)m=mo+1;else if(/S1/.test(p))m=6;else if(/S2/.test(p))m=12.5;else if(/Q(\d)/.test(p))m=+p.match(/Q(\d)/)[1]*3-0.5;else if(/Annual/.test(p))m=12.6;return y*100+m}
+function periodOptions(r){const now=new Date().getFullYear();const ys=[];for(let y=now+3;y>=2018;y--)ys.push(y);const ps=r.periods||[];
+  const monthly=r.id==="rps"||ps.some(p=>/^[A-Z][a-z]{2} \d{4}$/.test(p));let o=[];
+  ys.forEach(y=>{if(monthly)for(let m=11;m>=0;m--)o.push(MON3[m]+" "+y);else if(r.id==="nm")o.push(y+" Annual",y+" S1");else if(r.id==="der")o.push(y+" Annual",y+" Q4",y+" Q3",y+" Q2",y+" Q1");else if(/^\d{4}$/.test(ps[0]||"")||["fitall","geaall"].includes(r.id))o.push(String(y));else o.push(y+" Annual")});
+  return o.filter(p=>!ps.includes(p))}
+function addPeriod(r){const opts=periodOptions(r);
+  openDialog({title:"Add reporting period — "+(r.short||r.name),html:`<div class="f"><label>Period</label><select id="ap-sel" style="width:100%">${opts.map(p=>`<option>${esc(p)}</option>`).join("")}</select></div><div class="f"><label>Or type one</label><input id="ap-txt" placeholder="e.g. 2027 Annual" style="width:100%"></div><span class="hint">Future periods are fine: log filings as soon as they arrive. NM and DER annual reports cover the previous year (e.g. 2026 Annual is due 31 March 2027).</span>`,
+   footer:`<div></div><div class="btns"><button class="btn" data-cancel>Cancel</button><button class="btn pri" data-ok>Add</button></div>`,
+   onMount(ov,close){ov.querySelector("[data-cancel]").onclick=close;ov.querySelector("[data-ok]").onclick=async()=>{const v=(ov.querySelector("#ap-txt").value.trim()||ov.querySelector("#ap-sel").value).trim();if(!v)return;
+     const np=[...new Set([...(r.periods||[]),v])].sort((a,b)=>perKey(b)-perKey(a));const {id,...rest}=r;try{await save("reports",r.id,{...rest,periods:np});rrPeriod[r.id]=v;toast("Period added");close()}catch(e){toast(e.message)}}}})}
 function editReportType(r){
   openForm({title:r?"Edit report type":"New report type",values:r?{...r,periods:(r.periods||[]).join("\n"),entityList:(r.entityList||[]).join("\n"),excludeOffgrid:r.excludeOffgrid?"yes":"no"}:{entities:"DU",excludeOffgrid:"yes"},
     fields:[{key:"name",label:"Report name",req:true},{key:"short",label:"Short tab label",half:true},{key:"order",label:"Tab order",type:"number",half:true},
