@@ -3,7 +3,7 @@
 (function(){
   const CFG=window.RED_CONFIG||{};
   const ready=!!(CFG.url&&CFG.key&&window.supabase);
-  const sb=ready?window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}}):null;
+  const sb=ready?window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}}):null;
   window.RED_SB=sb;
   const BUCKET="red";
   let session=null,resolveAuth;
