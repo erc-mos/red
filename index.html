@@ -125,7 +125,6 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 <div class="wrap">
 <nav class="side" id="nav">
   <a href="#overview" data-v="overview">Overview</a>
-  <a href="#rr" data-v="hub-rr" style="font-weight:600">Reportorial requirements</a>
   <div class="grp">Programs</div>
   <a href="#rps" data-v="hub-rps">RPS</a>
   <a href="#nm" data-v="hub-nm">Net-Metering &amp; DER</a>
@@ -137,6 +136,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   <a href="#consultations" data-v="consultations">Public consultations <span class="n" id="n-cons"></span></a>
   <a href="#promulgated" data-v="promulgated">Promulgated rules <span class="n" id="n-prom"></span></a>
   <a href="#rate-cases" data-v="rate-cases">Rate cases <span class="n" id="n-rc"></span></a>
+  <a href="#rr" data-v="hub-rr">Reportorial requirements</a>
   <a href="#dashboards" data-v="dashboards">External links <span class="n" id="n-dash"></span></a>
   <a href="#team" data-v="team" class="small adm" style="color:var(--muted)" hidden>Team &amp; admins</a>
   <a href="#import" data-v="import" class="small adm" style="color:var(--muted)" hidden>Import data</a>
@@ -477,7 +477,7 @@ function pickFile(accept){return new Promise(ok=>{const p=$("#fpick");p.accept=a
 
 /* ================= render: overview ================= */
 function renderOverview(){
-  const hubInfo={rps:"Monthly compliance · workbook · REM",nm:"Installations dashboard · rules · annual reports",fit:"Fund update · compliance · rate cases · LWAP",gea:"Fund update · compliance · rate cases",gear:"Reserve prices · capacity factors · rules",rr:"IEGSD status · NM · DER · RPS · follow-ups"};
+  const hubInfo={rps:"Compliance workbook · REM · rules",nm:"Installations dashboard · rules",fit:"Fund update · rate cases · LWAP",gea:"Fund update · rate cases",gear:"Reserve prices · capacity factors · rules",rr:"IEGSD status · NM · DER · RPS · follow-ups"};
   $("#ov-hubs").innerHTML=Object.entries(HUBS).map(([k,H])=>`<a href="#${k}"><b>${esc({rps:"RPS",nm:"Net-Metering & DER",fit:"FIT-All",gea:"GEA-All",gear:"GEAR",rr:"Reportorial requirements"}[k])}</b><span>${hubInfo[k]}</span></a>`).join("");
   const pend=S.rules.filter(r=>r.kind==="pending"),prom=S.rules.filter(r=>r.kind==="promulgated");
   const openRc=S.rcs.filter(r=>(r.stage||0)<8);
@@ -781,19 +781,19 @@ function runSearch(q){
 const VIEWS=["du-status","team","import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
 function show(v){if(v==="rpsbook")loadRB();if(v==="nm-der"){const f=$("#nmder-frame");if(f&&!f.dataset.loaded){f.dataset.loaded=1;dataFetch("nm-der.html").then(r=>r.text()).then(t=>{f.srcdoc=t})}}$$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));const nv=curHub&&v!=="search"?"hub-"+curHub:v;$$("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.v===nv));document.body.classList.toggle("hubmode",!!curHub&&v!=="search");$("#hub").style.display=curHub&&v!=="search"?"":"none";if(v!=="search")lastView=curHub?curHub+"/"+curTab:v}
 const HUBS={
- rps:{name:"Renewable Portfolio Standards (RPS)",lede:"Monthly RPS compliance of DUs and RE suppliers, MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,
-  tabs:[["compliance","Monthly compliance","reports",()=>{rrSel="rps"}],["workbook","Compliance workbook","rpsbook"],["rem","RE Market participants","rem"],["rules","Rules & cases","prules"]]},
- nm:{name:"Net-Metering & DER",lede:"The installations dashboard, related rules, and the annual Net-Metering and DER implementation reports (due 31 March).",re:/net.?meter|\bDER\b|distributed energy|embedded gen|\bNMIR\b/i,
-  tabs:[["installations","Installations dashboard","nm-der"],["rules","Rules & cases","prules"],["nm","Net-Metering report","reports",()=>{rrSel="nm"}],["der","DER report","reports",()=>{rrSel="der"}]]},
- fit:{name:"FIT-All",lede:"TransCo's FIT-All fund update, FIT-All reportorial compliance, rate cases, and WESM prices used for actual cost recovery.",re:/FIT-?All|feed-in|(?<!Non-)\bFIT\b/i,
-  tabs:[["fund","Fund update","fund"],["compliance","Reportorial compliance","reports",()=>{rrSel="fitall"}],["rates","Rate cases","rate-cases",()=>{rcCharge="FIT-All"}],["lwap","WESM prices (LWAP)","lwap"],["rules","Rules & cases","prules"]]},
- gea:{name:"GEA-All",lede:"TransCo's GEA-All fund update, GEA-All reportorial compliance, rate cases and related rules.",re:/GEA-?All|green energy auction|\bGEA\b|\bGET\b/i,
-  tabs:[["fund","Fund update","gea"],["compliance","Reportorial compliance","reports",()=>{rrSel="geaall"}],["rates","Rate cases","rate-cases",()=>{rcCharge="GEA-All"}],["rules","Rules & cases","prules"]]},
+ rps:{name:"Renewable Portfolio Standards (RPS)",lede:"MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case. Monthly DU filings are under Reportorial requirements.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,
+  tabs:[["workbook","Compliance workbook","rpsbook"],["rem","RE Market participants","rem"],["rules","Rules & cases","prules"]]},
+ nm:{name:"Net-Metering & DER",lede:"The installations dashboard and related rules. NM and DER implementation reports are under Reportorial requirements.",re:/net.?meter|\bDER\b|distributed energy|embedded gen|\bNMIR\b/i,
+  tabs:[["installations","Installations dashboard","nm-der"],["rules","Rules & cases","prules"]]},
+ fit:{name:"FIT-All",lede:"TransCo's FIT-All fund update, rate cases, and WESM prices used for actual cost recovery.",re:/FIT-?All|feed-in|(?<!Non-)\bFIT\b/i,
+  tabs:[["fund","Fund update","fund"],["rates","Rate cases","rate-cases",()=>{rcCharge="FIT-All"}],["lwap","WESM prices (LWAP)","lwap"],["rules","Rules & cases","prules"]]},
+ gea:{name:"GEA-All",lede:"TransCo's GEA-All fund update, rate cases and related rules.",re:/GEA-?All|green energy auction|\bGEA\b|\bGET\b/i,
+  tabs:[["fund","Fund update","gea"],["rates","Rate cases","rate-cases",()=>{rcCharge="GEA-All"}],["rules","Rules & cases","prules"]]},
  rr:{name:"Reportorial requirements",lede:"Every DU filing in one place: the status reply for IEGSD, the NM, DER, RPS, FIT-All and GEA-All compliance matrices, and the follow-up list with reminder emails.",re:/reportorial|implementation report|hosting capacity|appendix a/i,
   tabs:[["status","DU status (for IEGSD)","du-status"],["nm","NM Implementation Report","reports",()=>{rrSel="nm"}],["der","DER IR & Hosting Capacity","reports",()=>{rrSel="der"}],["rps","RPS monthly","reports",()=>{rrSel="rps"}],["fitall","FIT-All fund reports","reports",()=>{rrSel="fitall"}],["geaall","GEA-All fund reports","reports",()=>{rrSel="geaall"}],["followup","DU lookup & follow-ups","du"]]},
  gear:{name:"Green Energy Auction Reserve (GEAR) prices",lede:"GEAR prices per technology and auction round, RE plant capacity factors, and the rules behind them.",re:/\bGEAR\b|reserve price|green energy auction/i,
   tabs:[["prices","GEAR prices","gear"],["cf","Plant capacity factors","cf"],["rules","Rules & cases","prules"]]}};
-const LEGACY={du:"rr/followup","du-status":"rr/status",reports:"rr/nm",rpsbook:"rps/workbook",rem:"rps/rem","nm-der":"nm/installations",fund:"fit/fund",lwap:"fit/lwap",cf:"gear/cf",gear:"gear/prices"};
+const LEGACY={"rps/compliance":"rr/rps","nm/nm":"rr/nm","nm/der":"rr/der","fit/compliance":"rr/fitall","gea/compliance":"rr/geaall",du:"rr/followup","du-status":"rr/status",reports:"rr/nm",rpsbook:"rps/workbook",rem:"rps/rem","nm-der":"nm/installations",fund:"fit/fund",lwap:"fit/lwap",cf:"gear/cf",gear:"gear/prices"};
 let curHub=null,curTab=null;
 function renderHubHeader(){const H=HUBS[curHub];if(!H)return;$("#hub-name").textContent=H.name;$("#hub-lede").textContent=H.lede;$("#hub-tabs").innerHTML=H.tabs.map(t=>`<a href="#${curHub}/${t[0]}" class="${t[0]===curTab?"on":""}">${esc(t[1])}</a>`).join("")}
 function renderPRules(){if(!curHub)return;const re=HUBS[curHub].re;const m=(...a)=>re.test(a.filter(Boolean).join(" "));
