@@ -111,8 +111,8 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 @media (max-width:900px){.wrap{grid-template-columns:1fr;background:none}nav.side{position:static;display:flex;overflow-x:auto;max-height:none;border-bottom:1px solid var(--line);padding:6px}nav.side .grp{display:none}nav.side a{white-space:nowrap}main{padding:18px 14px 50px}.g4,.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.frow{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr);gap:10px}.step:after{display:none}.top .search{margin-left:0;width:100%}.top input{width:100%;max-width:none}.bar{grid-template-columns:110px 1fr 60px}.kv{grid-template-columns:100px 1fr}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=10"></script>
-<script src="supa.js?v=10"></script>
+<script src="config.js?v=11"></script>
+<script src="supa.js?v=11"></script>
 </head>
 <body>
 <header class="top">
@@ -461,7 +461,7 @@ function pickFile(accept){return new Promise(ok=>{const p=$("#fpick");p.accept=a
 
 /* ================= render: overview ================= */
 function renderOverview(){
-  const hubInfo={rps:"Monthly compliance · workbook · REM",nm:"Annual NM & DER reports · installations",fit:"Fund update · compliance · rate cases · LWAP",gea:"Fund update · compliance · rate cases",gear:"Reserve prices · rules"};
+  const hubInfo={rps:"Monthly compliance · workbook · REM",nm:"Installations dashboard · rules · annual reports",fit:"Fund update · compliance · rate cases · LWAP",gea:"Fund update · compliance · rate cases",gear:"Reserve prices · rules"};
   $("#ov-hubs").innerHTML=Object.entries(HUBS).map(([k,H])=>`<a href="#${k}"><b>${esc({rps:"RPS",nm:"Net-Metering & DER",fit:"FIT-All",gea:"GEA-All",gear:"GEAR"}[k])}</b><span>${hubInfo[k]}</span></a>`).join("");
   const pend=S.rules.filter(r=>r.kind==="pending"),prom=S.rules.filter(r=>r.kind==="promulgated");
   const openRc=S.rcs.filter(r=>(r.stage||0)<8);
@@ -767,8 +767,8 @@ function show(v){if(v==="rpsbook")loadRB();if(v==="nm-der"){const f=$("#nmder-fr
 const HUBS={
  rps:{name:"Renewable Portfolio Standards (RPS)",lede:"Monthly RPS compliance of DUs and RE suppliers, MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,
   tabs:[["compliance","Monthly compliance","reports",()=>{rrSel="rps"}],["workbook","Compliance workbook","rpsbook"],["rem","RE Market participants","rem"],["rules","Rules & cases","prules"]]},
- nm:{name:"Net-Metering & DER",lede:"Annual Net-Metering and DER implementation reports (due 31 March), the installations dashboard, and related rules.",re:/net.?meter|\bDER\b|distributed energy|embedded gen|\bNMIR\b/i,
-  tabs:[["nm","Net-Metering report","reports",()=>{rrSel="nm"}],["der","DER report","reports",()=>{rrSel="der"}],["installations","Installations dashboard","nm-der"],["rules","Rules & cases","prules"]]},
+ nm:{name:"Net-Metering & DER",lede:"The installations dashboard, related rules, and the annual Net-Metering and DER implementation reports (due 31 March).",re:/net.?meter|\bDER\b|distributed energy|embedded gen|\bNMIR\b/i,
+  tabs:[["installations","Installations dashboard","nm-der"],["rules","Rules & cases","prules"],["nm","Net-Metering report","reports",()=>{rrSel="nm"}],["der","DER report","reports",()=>{rrSel="der"}]]},
  fit:{name:"FIT-All",lede:"TransCo's FIT-All fund update, FIT-All reportorial compliance, rate cases, WESM prices used for actual cost recovery, and FIT plant capacity factors.",re:/FIT-?All|feed-in|(?<!Non-)\bFIT\b/i,
   tabs:[["fund","Fund update","fund"],["compliance","Reportorial compliance","reports",()=>{rrSel="fitall"}],["rates","Rate cases","rate-cases",()=>{rcCharge="FIT-All"}],["lwap","WESM prices (LWAP)","lwap"],["cf","Plant capacity factors","cf"],["rules","Rules & cases","prules"]]},
  gea:{name:"GEA-All",lede:"TransCo's GEA-All fund update, GEA-All reportorial compliance, rate cases and related rules.",re:/GEA-?All|green energy auction|\bGEA\b|\bGET\b/i,
