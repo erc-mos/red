@@ -280,7 +280,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
     <div style="display:flex;gap:14px;flex-wrap:wrap;margin:10px 0" id="ds-reps"></div>
     <div class="f" style="margin:0"><label>Addressed to</label><input id="ds-to" value="IEGSD" style="width:200px"></div>
     <div class="btns" style="margin-top:10px"><button class="btn pri" id="ds-copy">Copy email</button><button class="btn" id="ds-copyt">Copy table only</button></div>
-    <p class="small" style="margin-top:6px">NM and DER reports cover the previous calendar year (as of December), due 31 March of the compliance year. RPS is summarised from the monthly filings in each compliance year.</p>
+    <p class="small" style="margin-top:6px">NM and DER reports cover the previous calendar year (as of December), due 31 March of the compliance year. RPS is summarised from the monthly filings in each compliance year; RPS reportorial requirements began January 2026, so earlier years show N/A.</p>
   </div>
   <div class="card" style="margin-top:14px;overflow:auto"><div id="ds-out" style="font-family:Calibri,Arial,sans-serif;font-size:11pt"><span class="small">Type a DU above.</span></div></div>
 </section>
@@ -1076,7 +1076,7 @@ const DS_NONE=["No record","#ffffff"];
 function dsCodes(){return dsState.q.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean)}
 function dsDU(code){const d=S.dus.find(x=>normCode(x.code)===normCode(code))||(typeof ducFor==="function"?ducFor(code):null);return d?{code:d.code,name:d.name||d.code}:null}
 function dsCell(st){const [t,bg]=st?(DS_ST[st]||[st,"#ffffff"]):DS_NONE;return`<td style="border:1px solid #000;background:${bg};padding:3px 6px;font-weight:bold;vertical-align:top">${esc(t)}</td>`}
-function dsRpsYear(code,yr){const l=S.subs.filter(s=>s.report==="rps"&&normCode(s.entity)===normCode(code)&&String(s.period).endsWith(" "+yr));
+function dsRpsYear(code,yr){if(yr<2026)return{t:"N/A – RPS reporting began Jan 2026",bg:"#d9d9d9"};const l=S.subs.filter(s=>s.report==="rps"&&normCode(s.entity)===normCode(code)&&String(s.period).endsWith(" "+yr));
   if(!l.length)return null;const ex=l.filter(s=>s.status==="Exempt").length;if(ex===l.length)return"Exempt";
   const c=l.filter(s=>s.status==="Compliant").length,late=l.filter(s=>s.status==="Late").length,n=l.length-ex;
   if(c===n)return{t:`Compliant (${n} of ${n} months)`,bg:"#86e08c"};if(c+late===n)return{t:`Late Submission (${late} of ${n} months late)`,bg:"#ffff00"};
