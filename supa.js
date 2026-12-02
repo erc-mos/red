@@ -72,6 +72,27 @@
       if(error){m.innerHTML=`<span class="err">${/should be different/i.test(error.message)?"That's your current password. Choose a new one.":error.message}</span>`;return}
       d.innerHTML='<div class="box"><h1>Password saved</h1><p>Next time, sign in with your email and this password.</p></div>';setTimeout(()=>d.remove(),1800)};
   };
+  /* invitation link: ?invite=<token>&e=<email> -> set a password and create the account */
+  function showInvite(email,token){
+    if(document.getElementById("login"))return;
+    const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+    const d=document.createElement("div");d.id="login";
+    d.innerHTML=`<form class="box"><h1>Welcome to the RED site</h1><p>Renewable Energy Division · Market Operations Service · ERC<br>You were invited as <b></b>. Choose a password to finish setting up your account.</p>
+      <input type="password" name="a" required minlength="8" placeholder="New password (at least 8 characters)" autocomplete="new-password">
+      <input type="password" name="b" required minlength="8" placeholder="Type it again" autocomplete="new-password">
+      <button class="go">Create my account</button><div class="msg"></div></form>`;
+    d.querySelector("b").textContent=email;document.body.appendChild(d);
+    const f=d.querySelector("form"),m=f.querySelector(".msg"),btn=f.querySelector(".go");
+    f.onsubmit=async e=>{e.preventDefault();if(f.a.value!==f.b.value){m.innerHTML='<span class="err">The two passwords don\'t match.</span>';return}
+      btn.disabled=true;m.textContent="Creating your account…";
+      const {data,error}=await sb.auth.signUp({email,password:f.a.value,options:{data:{invite:token,has_password:true}}});
+      btn.disabled=false;
+      if(error){const t=error.message||"";m.innerHTML=`<span class="err">${/already|registered|exists/i.test(t)?"This email already has an account. Use the normal sign-in page.":/invitation|database error/i.test(t)?"This invitation link is not valid or was already used. Ask the site admin for a new one.":t}</span>`;return}
+      try{localStorage.setItem("red_last_email",email);localStorage.setItem("red_signed_in_at",String(Date.now()))}catch{}
+      history.replaceState(null,"",location.pathname+location.hash);
+      if(!data.session){const r=await sb.auth.signInWithPassword({email,password:f.a.value});if(r.error){m.innerHTML=`<span class="err">Account created. Please sign in with your email and new password.</span>`;setTimeout(()=>location.reload(),2500)}}
+    };
+  }
   function hideLogin(){const d=document.getElementById("login");if(d)d.remove()}
 
   if(!sb){document.addEventListener("DOMContentLoaded",()=>showLogin('<span class="err">Site not configured yet.</span>'))}
@@ -80,7 +101,8 @@
     sb.auth.onAuthStateChange((ev,s)=>{session=s;if(s){hideLogin();ready(s)}else if(ev==="SIGNED_OUT"){location.reload()}});
     sb.auth.getSession().then(async({data})=>{session=data.session;
       if(session){let t=0;try{t=+localStorage.getItem("red_signed_in_at")||0;if(!t){t=Date.now();localStorage.setItem("red_signed_in_at",String(t))}}catch{}if(Date.now()-t>30*864e5){try{localStorage.removeItem("red_signed_in_at")}catch{}await sb.auth.signOut();return}}
-      if(session){ready(session)}else{const go=()=>showLogin();document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()}});
+      const qp=new URLSearchParams(location.search),it=qp.get("invite"),ie=qp.get("e");
+      if(session){ready(session)}else{const go=()=>(it&&ie)?showInvite(ie.trim().toLowerCase(),it.trim()):showLogin();document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()}});
   }
   window.redIsAdmin=false;
   window.redTeam={list:async()=>{const {data,error}=await sb.from("profiles").select("id,email,name,role").order("email");if(error)throw error;return data},setRole:async(id,role)=>{const {error}=await sb.from("profiles").update({role}).eq("id",id);if(error)throw error}};
