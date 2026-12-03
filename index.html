@@ -429,7 +429,8 @@ async function storeFile(file){
     const sheets=wb.SheetNames.map(sn=>{const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:"",blankrows:false}).slice(0,3000).map(r=>r.slice(0,60).map(v=>String(v).slice(0,300)));return{name:sn,rows}});
     const blob=new Blob([JSON.stringify({source:file.name,sheets})],{type:"application/json"});
     const r=await assets.upload(blob,{type:"application/json"});
-    return{fileId:r.id,name:file.name,kind:"sheet",size:r.sizeBytes,auto:autoSummary(sheets)}
+    let rawId=null;try{rawId=(await assets.upload(file,{type:file.type||"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})).id}catch(e){}
+    return{fileId:r.id,rawId,name:file.name,kind:"sheet",size:r.sizeBytes,auto:autoSummary(sheets)}
   }
   if(/\.docx?$/.test(n))throw new Error("Word files can't be stored here. Save it as PDF and upload that.");
   throw new Error("Unsupported file type. Use PDF, Excel, CSV or an image.");
@@ -610,7 +611,7 @@ function odInfo(r,code,period){if(!r||!["nm","der","rps"].includes(r.id))return 
   const path=OD_ROOT+"/"+du+"/"+folder;return{url:OD_BASE+encodeURIComponent(path),path,label:folder.split("/")[0],name:du.replace(/_/g,"-")+"_"+typ+"_"+tag}}
 
 /* ---------- weekly OneDrive sync helpers (used by the scheduled task) ---------- */
-window.redOdPending=function(){const out=[];S.subs.forEach(sb=>{const r=S.reports.find(x=>x.id===sb.report);(sb.files||[]).forEach((f,i)=>{if(f.od)return;const o=odInfo(r,sb.entity,sb.period);if(!o)return;const ext=(String(f.name).match(/\.[^.]+$/)||[""])[0].toLowerCase();out.push({subId:sb.id,i,fileId:f.fileId,orig:f.name,folder:o.path,name:o.name+((sb.files||[]).length>1?"_"+(i+1):"")+ext})})});return out};
+window.redOdPending=function(){const out=[];S.subs.forEach(sb=>{const r=S.reports.find(x=>x.id===sb.report);(sb.files||[]).forEach((f,i)=>{if(f.od)return;if(f.kind==="sheet"&&!f.rawId)return;const o=odInfo(r,sb.entity,sb.period);if(!o)return;const ext=(String(f.name).match(/\.[^.]+$/)||[""])[0].toLowerCase();out.push({subId:sb.id,i,fileId:f.rawId||f.fileId,orig:f.name,folder:o.path,name:o.name+((sb.files||[]).length>1?"_"+(i+1):"")+ext})})});return out};
 window.redOdSync=async function(win,origin){origin=origin||"https://energyregcomm-my.sharepoint.com";const items=window.redOdPending();const res={ok:0,fail:[],total:items.length};
   for(const it of items){try{const resp=await dataFetch("/_blob/"+it.fileId);if(!resp.ok)throw new Error("download "+resp.status);const blob=await resp.blob();
     const reply=await new Promise((ok,bad)=>{const t=setTimeout(()=>bad(new Error("no reply")),60000);const h=e=>{if(e.origin!==origin||!e.data||e.data.k!=="redod-done"||e.data.fileId!==it.fileId)return;clearTimeout(t);removeEventListener("message",h);ok(e.data)};addEventListener("message",h);win.postMessage({k:"redod",fileId:it.fileId,folder:it.folder,name:it.name,blob},origin)});
