@@ -801,7 +801,28 @@ async function nmderShare(f){const w=f.contentWindow;if(!w||typeof w.handleFile!
   const apply=async d=>{if(!d||!d.fileId||d.fileId===NMDER_LOADED)return;NMDER_LOADED=d.fileId;
     try{const blob=await (await dataFetch("/_blob/"+d.fileId)).blob();applying=true;/* build the File inside the dashboard frame so the Excel reader accepts it */await orig.call(w,new w.File([await blob.arrayBuffer()],d.name||"GSMD.xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))}catch(e){console.error(e)}finally{applying=false}
     const el=$("#nmder-shared");if(el)el.textContent="Showing the shared GSMD list "+(d.name?"\u201c"+d.name+"\u201d ":"")+(d.asOf?"as of "+d.asOf+" ":"")+"uploaded by "+(d.by||"a teammate")+(d.updatedAt?" on "+d.updatedAt.slice(0,10):"")+"."};
-  db.doc("config/nmder").onSnapshot(s=>{if(s.exists)apply(s.data())},e=>console.error(e))}
+  db.doc("config/nmder").onSnapshot(s=>{if(s.exists)apply(s.data())},e=>console.error(e));nmderDuStatus(w)}
+
+/* NM & DER: "Distribution utility status" is editable and shared (stored in the site's DU list, config/dus) */
+const DU_LONG={"ready, no qe-coc application yet":"Ready to implement net-metering but no QE-COC Application yet"};
+function nmderDuStatus(w){
+  const sync=()=>{try{const ref=w.eval("DU_REF");let ch=0;ref.forEach(r=>{const d=(S.dus||[]).find(x=>normCode(x.code)===normCode(r[0]));if(!d||!d.status)return;const want=DU_LONG[d.status.toLowerCase()]||d.status;if(r[4]!==want){r[4]=want;ch++}});if(ch)w.eval("try{renderDus()}catch(e){}")}catch(e){console.error(e)}};
+  db.doc("config/dus").onSnapshot(()=>setTimeout(sync,50),e=>console.error(e));setTimeout(sync,500);
+  const doc=w.document;try{const h=doc.querySelector("#p-dus .hint");if(h&&!h.dataset.red){h.dataset.red=1;h.textContent+=" Click a DU’s status to change it; changes are shared with the whole team."}}catch(e){}
+  const save=async(code,status)=>{const snap=await db.doc("config/dus").get();const data=snap.exists?snap.data():{};let found=false;const list=(data.list||[]).map(d=>{if(normCode(d.code)!==normCode(code))return d;found=true;return{...d,status,statusUpdatedAt:new Date().toISOString(),statusUpdatedBy:me||null}});
+    if(!found)throw new Error(code+" is not in the DU list");await db.doc("config/dus").set({...data,list,updatedAt:new Date().toISOString()});toast("Status updated for "+code)};
+  doc.addEventListener("click",ev=>{const td=ev.target.closest&&ev.target.closest("#p-dus tbody td");if(!td||td.cellIndex!==3||td.querySelector("select,input"))return;
+    if(!canWrite||!assets){toast("You have view-only access, so you can’t change DU status.");return}
+    const tr=td.parentElement,code=(tr.cells[0].textContent||"").trim();if(!(S.dus||[]).some(x=>normCode(x.code)===normCode(code))){toast(code+" isn’t in the DU list, so its status can’t be set here.");return}
+    const cur=((S.dus||[]).find(x=>normCode(x.code)===normCode(code))||{}).status||"";const opts=[...new Set([...(S.dus||[]).map(x=>x.status).filter(Boolean),cur])].sort();
+    const sel=doc.createElement("select");sel.style.cssText="max-width:260px;font:inherit;padding:3px";sel.innerHTML=opts.map(o=>`<option${o===cur?" selected":""}>${esc(o)}</option>`).join("")+'<option value="__other">Other… (type a new status)</option>';
+    td.innerHTML="";td.appendChild(sel);sel.focus();
+    const done=()=>{try{w.eval("renderDus()")}catch(e){}};
+    sel.addEventListener("keydown",e=>{if(e.key==="Escape")done()});
+    sel.addEventListener("change",async()=>{let v=sel.value;if(v==="__other"){const inp=doc.createElement("input");inp.placeholder="New status, then Enter";inp.style.cssText="width:240px;font:inherit;padding:3px";td.innerHTML="";td.appendChild(inp);inp.focus();
+        inp.addEventListener("keydown",async e=>{if(e.key==="Escape")return done();if(e.key!=="Enter")return;const t=inp.value.trim();if(!t)return done();try{await save(code,t)}catch(er){toast(er.message||String(er))}done()});return}
+      if(v===cur)return done();try{await save(code,v)}catch(er){toast(er.message||String(er))}done()});
+  })}
 /* ================= dashboards ================= */
 function renderDash(){
   const l=S.dash.filter(d=>!/^#/.test(d.url||"")).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.title).localeCompare(b.title));
