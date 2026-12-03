@@ -633,18 +633,25 @@ async function rbFields(ov,code,period,ex,ro){await loadRB();applyRBX();const bo
    ${mc>=0?`<div class="card" style="padding:10px;margin:4px 0"><div class="small" style="font-weight:700;margin-bottom:4px">${esc(period)} — monthly</div>
      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">${chk("rb_appa","Appendix A submitted",g(mc)===true)}
      <div class="f" style="margin:0"><label class="small" for="rb_mode">Mode of submission</label><input id="rb_mode" list="rb_modes" value="${esc(dv(g(mc+1))||"")}" placeholder="OURRS, Email…" ${dis}><datalist id="rb_modes">${RB_MODES.map(m=>`<option value="${esc(m)}">`).join("")}</datalist></div>
+     ${num("rb_rec_m","Recovery collected this month (PhP)",g(57+(mc-10)/3))}
      <span class="small muted">Date submitted = “Date received” above${g(mc+2)?` (workbook now: ${esc(dv(g(mc+2)))})`:""}</span></div></div>`:`<div class="small muted">This period isn’t a 2026 month, so only the whole-year fields apply.</div>`}
    <details style="margin-top:6px" ${mc<0?"open":""}><summary class="small" style="cursor:pointer;font-weight:700">Whole-year fields (status, supporting documents, REC transactions)</summary>
      <div style="margin-top:6px">${chk("rb_st","Status (compliant)",g(2)===true)}</div>
      <div style="margin:4px 0">${RB_DOCS.map(([c,l])=>chk("rb_c"+c,l,g(c)===true)).join("")}</div>
      <div class="frow">${num("rb_c4","Shortfall (RECs)",g(4))}</div>
      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px">${rec.join("")}</div>
+     <div class="small" style="font-weight:700;margin:10px 0 4px">Recovery — monthly collection (PhP)</div>
+     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">${RB_MON.map((m,i)=>num("rb_r"+i,m,g(57+i))).join("")}</div>
+     <div class="small" id="rb_rtot" style="margin-top:6px"></div>
      <div class="f"><label class="small" for="rb_c56">Workbook remarks</label><input id="rb_c56" value="${esc(dv(g(56)))}" ${dis}></div></details>`;
+  const q0=id=>ov.querySelector("#"+id);const recSync=()=>{const mi=mc>=0?(mc-10)/3:-1;if(mi>=0&&q0("rb_rec_m")&&q0("rb_r"+mi)&&document.activeElement===q0("rb_rec_m"))q0("rb_r"+mi).value=q0("rb_rec_m").value;if(mi>=0&&q0("rb_rec_m")&&document.activeElement===q0("rb_r"+mi))q0("rb_rec_m").value=q0("rb_r"+mi).value;
+    let t=0;for(let i=0;i<12;i++){const v=parseFloat(q0("rb_r"+i).value);if(!isNaN(v))t+=v}const rev=parseFloat(q0("rb_c53").value);const f=x=>Number(x).toLocaleString(undefined,{maximumFractionDigits:2});q0("rb_rtot").innerHTML=`Total collected: <b>${f(t)}</b>${isNaN(rev)?"":` · Balance (annual REC revenue − total): <b>${f(rev-t)}</b>`}`;return t};
+  box.addEventListener("input",recSync);recSync();
   if(ro)return null;
   return async received=>{const cells={},k=c=>code+"|"+c;const q=id=>ov.querySelector("#"+id);
     if(mc>=0){cells[k(mc)]=q("rb_appa").checked;const md=q("rb_mode").value.trim();cells[k(mc+1)]=md||null;if(received)cells[k(mc+2)]=received}
     cells[k(2)]=q("rb_st").checked;const docs={};RB_DOCS.forEach(([c,l])=>{cells[k(c)]=q("rb_c"+c).checked;docs[l]=q("rb_c"+c).checked});
-    const sf=q("rb_c4").value;cells[k(4)]=sf===""?null:+sf;for(let c=46;c<=55;c++){const v=q("rb_c"+c).value;cells[k(c)]=v===""?null:+v}cells[k(56)]=q("rb_c56").value.trim()||null;
+    const sf=q("rb_c4").value;cells[k(4)]=sf===""?null:+sf;for(let c=46;c<=55;c++){const v=q("rb_c"+c).value;cells[k(c)]=v===""?null:+v}cells[k(56)]=q("rb_c56").value.trim()||null;for(let i=0;i<12;i++){const v=q("rb_r"+i).value;cells[k(57+i)]=v===""?null:+v}const tot=recSync();cells[k(69)]=tot;const rev=q("rb_c53").value;if(rev!=="")cells[k(70)]=+rev-tot;const ks=q("rb_c54").value;if(rev!==""&&ks!==""&&+ks)cells[k(55)]=+rev/+ks;
     /* only store cells that changed */const ch={};for(const [kk,v] of Object.entries(cells)){const col=+kk.split("|").pop();const curV=g(col);const norm=x=>x instanceof Date?x.toISOString().slice(0,10):x==null||x===""?null:x;if(norm(curV)!==norm(v))ch[kk]=v}
     if(Object.keys(ch).length)await rbSave(ch);return{docs,shortfall:sf===""?null:+sf}}}
 function openSubmission(r,code,period){
@@ -1174,8 +1181,8 @@ const RB_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov",
 const RB_MODES=["OURRS","Email","OURRS/Email","Hard copy","NS"];
 function rbRowOf(code){const ws=RB&&RB.Sheets["2026 collection"];if(!ws)return -1;const rg=XLSX.utils.decode_range(ws["!ref"]);for(let r=3;r<=rg.e.r;r++){const c=ws[XLSX.utils.encode_cell({r,c:1})];if(c&&normCode(String(c.v))===normCode(code))return r}return -1}
 function rbGet(code,col){const r=rbRowOf(code);if(r<0)return undefined;const c=RB.Sheets["2026 collection"][XLSX.utils.encode_cell({r,c:col})];return c?c.v:null}
-function rbSetCell(ws,r,col,v){const a=XLSX.utils.encode_cell({r,c:col});if(v===""||v==null){delete ws[a];return}
-  if(typeof v==="boolean")ws[a]={t:"b",v};else if(typeof v==="number")ws[a]={t:"n",v};else if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const d=new Date(v+"T00:00:00");ws[a]={t:"d",v:d,w:v}}else ws[a]={t:"s",v:String(v)}}
+function rbSetCell(ws,r,col,v){const a=XLSX.utils.encode_cell({r,c:col});const pf=ws[a]&&ws[a].f;if(v===""||v==null){delete ws[a];return}
+  if(typeof v==="boolean")ws[a]={t:"b",v};else if(typeof v==="number")ws[a]={t:"n",v};else if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const d=new Date(v+"T00:00:00");ws[a]={t:"d",v:d,w:v}}else ws[a]={t:"s",v:String(v)};if(pf)ws[a].f=pf}
 function applyRBX(){if(!RB)return;const ws=RB.Sheets["2026 collection"];if(!ws)return;let n=0;for(const [k,v] of Object.entries(RBX||{})){const i=k.lastIndexOf("|");const r=rbRowOf(k.slice(0,i));if(r<0)continue;rbSetCell(ws,r,+k.slice(i+1),v);n++}RBXN=n}
 async function rbSave(cells){const snap=await db.doc("config/rpsbook").get();const cur=(snap.exists&&snap.data().cells)||{};await db.doc("config/rpsbook").set({cells:{...cur,...cells},updatedAt:new Date().toISOString(),updatedBy:me||null})}
 function rbMonthCol(period){const m=String(period).match(/^([A-Z][a-z]{2}) 2026$/);if(!m)return -1;const i=RB_MON.indexOf(m[1]);return i<0?-1:10+3*i}
@@ -1187,7 +1194,7 @@ function renderRB(){if(!$("#rb-wrap"))return;if(!RB){return}
   const q=($("#rb-q").value||"").toLowerCase(),hl=$("#rb-chg").checked;
   const chg=new Set((RBCHG||[]).flatMap(c=>c.fields.map(f=>c.code+"|"+(10+3*(c.month-1)+(f==="AppendixA"?0:f==="Mode"?1:2)))));
   const fmt=v=>v==null?"":v===true?'<span style="color:#1e7d43;font-weight:700">☑</span>':v===false?'<span style="color:#b5402a">☐</span>':v instanceof Date?v.toLocaleDateString("en-PH",{month:"short",day:"numeric",year:"numeric"}):typeof v==="number"?(Math.abs(v)>=1000?v.toLocaleString(undefined,{maximumFractionDigits:2}):String(Math.round(v*10000)/10000)):esc(String(v));
-  const w=Math.min(Math.max(...R.slice(0,6).map(r=>r.length)),RBSHEET==="2026 collection"?57:80);
+  const w=Math.min(Math.max(...R.slice(0,6).map(r=>r.length)),RBSHEET==="2026 collection"?71:80);
   const head=RBSHEET==="2026 collection"?3:0;
   const body=R.slice(head).filter(r=>r&&r.some(v=>v!=null)&&(!q||String(r[0]||"").toLowerCase().includes(q)||String(r[1]||"").toLowerCase().includes(q)));
   const th=R.slice(0,head).map((r,ri)=>`<tr>${Array.from({length:w},(_,j)=>`<th style="position:sticky;top:${ri*26}px;background:#eef3ef;z-index:${j<2?3:2};${j<2?`left:${j?190:0}px;`:""}font-size:11px;white-space:nowrap;padding:4px 6px;border-bottom:1px solid var(--line)">${fmt(r[j])}</th>`).join("")}</tr>`).join("");
