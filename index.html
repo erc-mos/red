@@ -799,7 +799,7 @@ async function nmderShare(f){const w=f.contentWindow;if(!w||typeof w.handleFile!
       const u=window.redUser&&redUser();NMDER_LOADED=r.id;await db.doc("config/nmder").set({fileId:r.id,name:file.name,asOf:agg.asOf||"",size:r.sizeBytes,by:(u&&u.email)||"",updatedAt:new Date().toISOString()});toast("Shared: the whole team now sees this GSMD list")}
     catch(e){toast("Loaded on your screen only (not shared: "+(e.message||e)+")")}};
   const apply=async d=>{if(!d||!d.fileId||d.fileId===NMDER_LOADED)return;NMDER_LOADED=d.fileId;
-    try{const blob=await (await dataFetch("/_blob/"+d.fileId)).blob();applying=true;await orig.call(w,new File([blob],d.name||"GSMD.xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))}catch(e){console.error(e)}finally{applying=false}
+    try{const blob=await (await dataFetch("/_blob/"+d.fileId)).blob();applying=true;/* build the File inside the dashboard frame so the Excel reader accepts it */await orig.call(w,new w.File([await blob.arrayBuffer()],d.name||"GSMD.xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))}catch(e){console.error(e)}finally{applying=false}
     const el=$("#nmder-shared");if(el)el.textContent="Showing the shared GSMD list "+(d.name?"\u201c"+d.name+"\u201d ":"")+(d.asOf?"as of "+d.asOf+" ":"")+"uploaded by "+(d.by||"a teammate")+(d.updatedAt?" on "+d.updatedAt.slice(0,10):"")+"."};
   db.doc("config/nmder").onSnapshot(s=>{if(s.exists)apply(s.data())},e=>console.error(e))}
 /* ================= dashboards ================= */
