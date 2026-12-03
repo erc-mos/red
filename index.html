@@ -387,7 +387,7 @@ async function boot(){
   sub("rules","rules");sub("consultations","cons");sub("ratecases","rcs");sub("reports","reports");sub("submissions","subs");sub("dashboards","dash");
   db.doc("config/dus").onSnapshot(d=>{S.dus=(d.exists&&d.data().list)||[];renderAll()},e=>console.error(e));
   db.collection("fund").onSnapshot(sn=>{FUNDSNAP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geasnap").onSnapshot(sn=>{GEAUP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geafund").onSnapshot(sn=>{GEAF=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.doc("config/lwap").onSnapshot(d=>{LWAP=d.exists?d.data():null;renderAll()},e=>console.error(e));db.doc("config/rem").onSnapshot(d=>{REMX=d.exists?d.data():null;renderAll()},e=>console.error(e));
-  db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
+  db.doc("config/rpsbook").onSnapshot(d=>{RBX=(d.exists&&d.data().cells)||{};if(RB){applyRBX();renderRB()}},e=>console.error(e));db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
 }
 function applyWrite(){$$(".w").forEach(e=>e.hidden=!canWrite)}
 async function resolveNames(){
@@ -604,6 +604,34 @@ window.redOdSync=async function(win,origin){origin=origin||"https://energyregcom
     const sb=S.subs.find(x=>x.id===it.subId);const files=(sb.files||[]).map((f,j)=>j===it.i?{...f,od:it.folder+"/"+it.name}:f);const {id,...rest}=sb;await save("submissions",sb.id,{...rest,files});res.ok++}
    catch(e){res.fail.push(it.orig+": "+(e.message||e))}}
   return res};
+
+/* RPS: workbook fields in the log/submission dialog. Returns a collector that saves the cells and gives docs/shortfall for the submission. */
+const RB_DOCS=[[5,"DU REC Transfer Reports"],[6,"Consumer bills"],[7,"REC rate / OU computation"],[8,"Proof of advance payment"],[9,"Carry-over request / DOE approval"]];
+async function rbFields(ov,code,period,ex,ro){await loadRB();applyRBX();const box=ov.querySelector("#sb-rb");if(!box)return null;
+  const row=rbRowOf(code);if(row<0){box.innerHTML=`<label>RPS compliance workbook</label><div class="small">${esc(code)} isn’t in the 2026 collection sheet, so there’s nothing to update there.</div>`;return null}
+  const R2=XLSX.utils.sheet_to_json(RB.Sheets["2026 collection"],{header:1,raw:true,defval:null})[2]||[];const mc=rbMonthCol(period);const g=c=>rbGet(code,c);
+  const dv=v=>v instanceof Date?v.toISOString().slice(0,10):v==null?"":String(v);const dis=ro?"disabled":"";
+  const chk=(id,lab,v)=>`<label class="small" style="display:inline-flex;gap:6px;align-items:center;margin:2px 14px 2px 0"><input type="checkbox" id="${id}" ${v?"checked":""} ${dis}> ${esc(lab)}</label>`;
+  const num=(id,lab,v)=>`<div class="f" style="margin:0"><label for="${id}" class="small">${esc(lab)}</label><input id="${id}" type="number" step="any" value="${v==null?"":esc(v)}" ${dis}></div>`;
+  const rec=[];for(let c=46;c<=55;c++)rec.push(num("rb_c"+c,String(R2[c]||"Col "+c).replace(/\s+/g," ").slice(0,60),g(c)));
+  box.innerHTML=`<label>RPS compliance workbook <span class="small muted">(2026 collection sheet · shared with the team)</span></label>
+   ${mc>=0?`<div class="card" style="padding:10px;margin:4px 0"><div class="small" style="font-weight:700;margin-bottom:4px">${esc(period)} — monthly</div>
+     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">${chk("rb_appa","Appendix A submitted",g(mc)===true)}
+     <div class="f" style="margin:0"><label class="small" for="rb_mode">Mode of submission</label><input id="rb_mode" list="rb_modes" value="${esc(dv(g(mc+1))||"")}" placeholder="OURRS, Email…" ${dis}><datalist id="rb_modes">${RB_MODES.map(m=>`<option value="${esc(m)}">`).join("")}</datalist></div>
+     <span class="small muted">Date submitted = “Date received” above${g(mc+2)?` (workbook now: ${esc(dv(g(mc+2)))})`:""}</span></div></div>`:`<div class="small muted">This period isn’t a 2026 month, so only the whole-year fields apply.</div>`}
+   <details style="margin-top:6px" ${mc<0?"open":""}><summary class="small" style="cursor:pointer;font-weight:700">Whole-year fields (status, supporting documents, REC transactions)</summary>
+     <div style="margin-top:6px">${chk("rb_st","Status (compliant)",g(2)===true)}</div>
+     <div style="margin:4px 0">${RB_DOCS.map(([c,l])=>chk("rb_c"+c,l,g(c)===true)).join("")}</div>
+     <div class="frow">${num("rb_c4","Shortfall (RECs)",g(4))}</div>
+     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px">${rec.join("")}</div>
+     <div class="f"><label class="small" for="rb_c56">Workbook remarks</label><input id="rb_c56" value="${esc(dv(g(56)))}" ${dis}></div></details>`;
+  if(ro)return null;
+  return async received=>{const cells={},k=c=>code+"|"+c;const q=id=>ov.querySelector("#"+id);
+    if(mc>=0){cells[k(mc)]=q("rb_appa").checked;const md=q("rb_mode").value.trim();cells[k(mc+1)]=md||null;cells[k(mc+2)]=received||null}
+    cells[k(2)]=q("rb_st").checked;const docs={};RB_DOCS.forEach(([c,l])=>{cells[k(c)]=q("rb_c"+c).checked;docs[l]=q("rb_c"+c).checked});
+    const sf=q("rb_c4").value;cells[k(4)]=sf===""?null:+sf;for(let c=46;c<=55;c++){const v=q("rb_c"+c).value;cells[k(c)]=v===""?null:+v}cells[k(56)]=q("rb_c56").value.trim()||null;
+    /* only store cells that changed */const ch={};for(const [kk,v] of Object.entries(cells)){const col=+kk.split("|").pop();const curV=g(col);const norm=x=>x instanceof Date?x.toISOString().slice(0,10):x==null||x===""?null:x;if(norm(curV)!==norm(v))ch[kk]=v}
+    if(Object.keys(ch).length)await rbSave(ch);return{docs,shortfall:sf===""?null:+sf}}}
 function openSubmission(r,code,period){
   const ex=subFor(r,code,period);
   const ent=entitiesFor(r).find(e=>normCode(e.code)===normCode(code))||{code};
@@ -618,6 +646,7 @@ function openSubmission(r,code,period){
    ${odInfo(r,ent.code,period)?`<div class="f"><label>OneDrive folder</label><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><a class="btn sm pri" href="${esc(odInfo(r,ent.code,period).url)}" target="_blank" rel="noopener">Open ${esc(odInfo(r,ent.code,period).label)} folder in OneDrive</a><span class="small">Name the file</span><code class="mono" id="sb-odname">${esc(odInfo(r,ent.code,period).name)}</code><button class="btn sm" id="sb-odcp" type="button">Copy name</button></div><span class="hint">Drag the file into the folder that opens. Files attached here are also copied to that folder automatically by the weekly sync.</span></div>`:""}
    ${false&&ex&&(ex.localFiles||[]).length?`<div class="f"><label>Copies in the shared OneDrive folder</label><div class="files">${ex.localFiles.map(p=>`<div class="file"><span class="chip c-grey">${esc((p.split(".").pop()||"").toUpperCase())}</span><span class="nm" title="${esc(p)}">${esc(p.split("\\").pop())}</span><button class="btn sm" data-cp="${esc(p)}">Copy path</button></div>`).join("")}</div><span class="hint">Under D:\\ERC\\OneDrive - Energy Regulatory Commission\\</span></div>`:""}
    ${ex&&ex.docs?`<div class="f"><label>RPS supporting documents (whole year)</label><div class="small">${Object.entries(ex.docs).map(([k,v])=>`${v?"✓":"✗"} ${esc(k)}`).join(" · ")}${ex.shortfall!=null?` · Shortfall: <b>${esc(Number(ex.shortfall).toLocaleString())}</b> RECs`:""}</div></div>`:""}
+   ${r.id==="rps"?`<div id="sb-rb" class="f"><label>RPS compliance workbook</label><div class="small">Loading workbook fields…</div></div>`:""}
    <div id="sb-pv"></div>
    <div id="sb-ai">${ex&&ex.review?`<div class="f"><label>Claude's reading (${esc(ago(ex.review.at))})</label><div class="ai">${esc(ex.review.text)}</div></div>`:""}</div>
    <div class="err" id="f_err"></div>`;
@@ -629,6 +658,7 @@ function openSubmission(r,code,period){
       const drawFiles=()=>{ov.querySelector("#sb-files").innerHTML=cur.length?cur.map((f,i)=>`<div class="file"><span class="chip c-grey">${esc(f.kind.toUpperCase())}</span><span class="nm">${esc(f.name)}</span>${f.auto?`<span class="small">${f.auto.rows} rows · ${f.auto.capacityKw} kW</span>`:""}<button class="btn sm" data-pv="${i}">Preview</button><a class="btn sm" href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener">Open</a>${ro?"":`<button class="btn sm ghost" data-rm="${i}" title="Remove from this submission">✕</button>`}</div>`).join(""):`<span class="small">No file attached yet.</span>`;
         ov.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>preview(cur[+b.dataset.pv],ov.querySelector("#sb-pv")));
         ov.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{cur.splice(+b.dataset.rm,1);drawFiles()})};
+      let rbCollect=null;if(r.id==="rps")rbFields(ov,ent.code,period,ex,ro).then(f=>rbCollect=f).catch(e=>{const b=ov.querySelector("#sb-rb");if(b)b.innerHTML=`<label>RPS compliance workbook</label><div class="err">Couldn\u2019t load the workbook: ${esc(e.message||e)}</div>`});
       drawFiles();ov.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText("D:\\ERC\\OneDrive - Energy Regulatory Commission\\"+b.dataset.cp);toast("Path copied")}catch{toast(b.dataset.cp)}});
       const add=ov.querySelector("#sb-add");if(add)add.onclick=async()=>{const f=await pickFile(".pdf,.xlsx,.xlsm,.xls,.csv,.png,.jpg,.jpeg");if(!f)return;add.disabled=true;add.textContent="Uploading…";
         try{const st=await storeFile(f);cur.push(st);if(st.auto)auto=st.auto;drawFiles();toast("Attached "+f.name)}catch(e){ov.querySelector("#f_err").textContent=e.message||String(e)}add.disabled=false;add.textContent="+ Attach report (PDF, Excel, CSV, image)"};
@@ -642,7 +672,7 @@ function openSubmission(r,code,period){
           const m=out.text.match(/Suggested status:\s*(Compliant|Deficient|Under review)/i);if(m&&!ro){ov.querySelector("#f_status").value=STATUSES.find(s=>s.toLowerCase()===m[1].toLowerCase())}
         }catch(e){box.innerHTML=`<div class="err">Couldn't read it: ${esc(e.message||e.code||e)}</div>`}aiB.disabled=false;aiB.textContent="Read with Claude"};
       const ok=ov.querySelector("[data-ok]");if(ok)ok.onclick=async()=>{ok.disabled=true;
-        try{await save("submissions",ex?ex.id:slug(`${r.id}__${ent.code}__${period}`),{report:r.id,reportName:r.short||r.name,entity:ent.code,period,status:ov.querySelector("#f_status").value,received:ov.querySelector("#f_received").value,remarks:ov.querySelector("#f_remarks").value.trim(),files:cur,auto:auto||null,review:review||null,localFiles:(ex&&ex.localFiles)||[],docs:(ex&&ex.docs)||null,shortfall:(ex&&ex.shortfall!=null)?ex.shortfall:null});toast("Saved");close()}
+        try{await save("submissions",ex?ex.id:slug(`${r.id}__${ent.code}__${period}`),{report:r.id,reportName:r.short||r.name,entity:ent.code,period,status:ov.querySelector("#f_status").value,received:ov.querySelector("#f_received").value,remarks:ov.querySelector("#f_remarks").value.trim(),files:cur,auto:auto||null,review:review||null,localFiles:(ex&&ex.localFiles)||[],...(rbCollect?await rbCollect(ov.querySelector("#f_received").value):{docs:(ex&&ex.docs)||null,shortfall:(ex&&ex.shortfall!=null)?ex.shortfall:null})});toast("Saved");close()}
         catch(e){ov.querySelector("#f_err").textContent=e.message;ok.disabled=false}};
       const d=ov.querySelector("[data-del]");if(d)d.onclick=async()=>{if(d.dataset.c!=="1"){d.dataset.c="1";d.textContent="Click again to delete";return}await del("submissions",ex.id);toast("Deleted");close()};
     }})
@@ -1083,8 +1113,18 @@ function editLWAP(x){openForm({title:x?"Edit LWAP":"Add LWAP month",values:x||{}
   onSubmit:async v=>{const rows=lwapRows().filter(r=>r.m!==v.m&&(!x||r.m!==x.m));const o={m:v.m};["luzon","visayas","mindanao","system"].forEach(k=>{if(v[k]!=null)o[k]=v[k]});if(v.src)o.src=v.src;rows.push(o);await db.doc("config/lwap").set({...(LWAP||{}),rows,updatedAt:new Date().toISOString()})}})}
 
 
-var RB=null,RBSHEET="2026 collection",RBCHG=null;
-async function loadRB(){if(RB)return;try{await loadScript(LIB.xlsx);const buf=await dataFetch("/_blob/316d6be55c6d53d7a5844c0fa08dc9d1").then(r=>r.arrayBuffer());RB=XLSX.read(buf,{type:"array",cellDates:true,cellStyles:false});RBCHG=await dataFetch("rps-ourrs-changes.json").then(r=>r.json()).catch(()=>[]);renderRB()}catch(e){$("#rb-wrap").innerHTML=`<div class="err" style="padding:12px">Couldn't open the workbook: ${esc(e.message||e)}</div>`}}
+var RB=null,RBSHEET="2026 collection",RBCHG=null,RBX={},RBXN=0;
+/* shared edits to the RPS workbook (config/rpsbook): cells keyed "DUCODE|column" on the 2026 collection sheet */
+const RB_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const RB_MODES=["OURRS","Email","OURRS/Email","Hard copy","NS"];
+function rbRowOf(code){const ws=RB&&RB.Sheets["2026 collection"];if(!ws)return -1;const rg=XLSX.utils.decode_range(ws["!ref"]);for(let r=3;r<=rg.e.r;r++){const c=ws[XLSX.utils.encode_cell({r,c:1})];if(c&&normCode(String(c.v))===normCode(code))return r}return -1}
+function rbGet(code,col){const r=rbRowOf(code);if(r<0)return undefined;const c=RB.Sheets["2026 collection"][XLSX.utils.encode_cell({r,c:col})];return c?c.v:null}
+function rbSetCell(ws,r,col,v){const a=XLSX.utils.encode_cell({r,c:col});if(v===""||v==null){delete ws[a];return}
+  if(typeof v==="boolean")ws[a]={t:"b",v};else if(typeof v==="number")ws[a]={t:"n",v};else if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const d=new Date(v+"T00:00:00");ws[a]={t:"d",v:d,w:v}}else ws[a]={t:"s",v:String(v)}}
+function applyRBX(){if(!RB)return;const ws=RB.Sheets["2026 collection"];if(!ws)return;let n=0;for(const [k,v] of Object.entries(RBX||{})){const i=k.lastIndexOf("|");const r=rbRowOf(k.slice(0,i));if(r<0)continue;rbSetCell(ws,r,+k.slice(i+1),v);n++}RBXN=n}
+async function rbSave(cells){const snap=await db.doc("config/rpsbook").get();const cur=(snap.exists&&snap.data().cells)||{};await db.doc("config/rpsbook").set({cells:{...cur,...cells},updatedAt:new Date().toISOString(),updatedBy:me||null})}
+function rbMonthCol(period){const m=String(period).match(/^([A-Z][a-z]{2}) 2026$/);if(!m)return -1;const i=RB_MON.indexOf(m[1]);return i<0?-1:10+3*i}
+async function loadRB(){if(RB)return;try{await loadScript(LIB.xlsx);const buf=await dataFetch("/_blob/316d6be55c6d53d7a5844c0fa08dc9d1").then(r=>r.arrayBuffer());RB=XLSX.read(buf,{type:"array",cellDates:true,cellStyles:false});RBCHG=await dataFetch("rps-ourrs-changes.json").then(r=>r.json()).catch(()=>[]);applyRBX();renderRB()}catch(e){$("#rb-wrap").innerHTML=`<div class="err" style="padding:12px">Couldn't open the workbook: ${esc(e.message||e)}</div>`}}
 function renderRB(){if(!$("#rb-wrap"))return;if(!RB){return}
   const tabs=RB.SheetNames.filter(n=>!(RB.Workbook&&RB.Workbook.Sheets&&(RB.Workbook.Sheets.find(x=>x.name===n)||{}).Hidden));
   $("#rb-tabs").innerHTML=tabs.map(n=>`<button class="pill ${n===RBSHEET?"on":""}" data-s="${esc(n)}">${esc(n)}</button>`).join(" ");$$("#rb-tabs .pill").forEach(b=>b.onclick=()=>{RBSHEET=b.dataset.s;renderRB()});
@@ -1099,7 +1139,7 @@ function renderRB(){if(!$("#rb-wrap"))return;if(!RB){return}
   const tb=body.map(r=>`<tr>${Array.from({length:w},(_,j)=>{const c=hl&&chg.has(String(r[1]||"").trim()+"|"+j);return`<td style="${j<2?`position:sticky;left:${j?190:0}px;background:#fff;z-index:1;${j===0?"min-width:190px;max-width:190px;":"min-width:80px;"}`:""}${c?"background:#fff4c2;":""}font-size:12px;white-space:nowrap;padding:3px 6px;border-bottom:1px solid #eef0ee;${typeof r[j]==="number"?"text-align:right;":""}">${fmt(r[j])}</td>`}).join("")}</tr>`).join("");
   $("#rb-wrap").innerHTML=`<table style="border-collapse:separate;border-spacing:0">${th?`<thead>${th}</thead>`:""}<tbody>${tb}</tbody></table>`;
   const months=[...new Set((RBCHG||[]).map(c=>c.month))].sort((a,b)=>a-b);
-  $("#rb-note").innerHTML=RBSHEET==="2026 collection"&&RBCHG?`Updated 25 Nov 2026 from OURRS: ${RBCHG.length} DU-months filled in (Appendix A ticked, mode set to OURRS, date submitted) where the RPS file was found under I - Other Documents and the workbook showed no submission. Existing entries were not changed. ${body.length} rows shown.`:`${body.length} rows shown.`}
+  $("#rb-note").innerHTML=RBSHEET==="2026 collection"&&RBCHG?`Updated 25 Nov 2026 from OURRS: ${RBCHG.length} DU-months filled in (Appendix A ticked, mode set to OURRS, date submitted) where the RPS file was found under I - Other Documents and the workbook showed no submission. Existing entries were not changed.${RBXN?` Also includes ${RBXN} cells updated from logged submissions (email, OURRS and the log form).`:""} ${body.length} rows shown.`:`${body.length} rows shown.`}
 let fuRep="nm",fuPer="",fuSt="open",duSel="";
 const ducFor=c=>DUC.find(d=>normCode(d.code)===normCode(c));
 function fuRows(){const r=S.reports.find(x=>x.id===fuRep);if(!r)return[];const per=fuPer||(r.periods||[])[0];
@@ -1218,7 +1258,7 @@ function renderAll(){
   if($("#q").value.trim())runSearch($("#q").value.trim());
   applyWrite();
 }
-$("#rb-dl").onclick=async()=>{try{const blob=await dataFetch("/_blob/316d6be55c6d53d7a5844c0fa08dc9d1").then(r=>r.blob());const ns=await claude.use("downloads").catch(()=>null);if(ns){await ns.save({filename:"2020-2024 RPS Compliance.xlsx",data:new Blob([blob],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});toast("Saved 2020-2024 RPS Compliance.xlsx")}else{const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="2020-2024 RPS Compliance.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}catch(e){toast(e.code==="declined"?"Download cancelled.":"Couldn't download: "+(e.message||e.code||e))}};
+$("#rb-dl").onclick=async()=>{if(Object.keys(RBX||{}).length){try{await loadRB();applyRBX();const out=XLSX.write(RB,{bookType:"xlsx",type:"array",cellDates:true});const data=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const ns=await claude.use("downloads").catch(()=>null);if(ns)await ns.save({filename:"RPS Compliance 2026 (updated).xlsx",data});toast("Downloaded the updated workbook")}catch(e){toast("Couldn\u2019t build the workbook: "+(e.message||e))}return}try{const blob=await dataFetch("/_blob/316d6be55c6d53d7a5844c0fa08dc9d1").then(r=>r.blob());const ns=await claude.use("downloads").catch(()=>null);if(ns){await ns.save({filename:"2020-2024 RPS Compliance.xlsx",data:new Blob([blob],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});toast("Saved 2020-2024 RPS Compliance.xlsx")}else{const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="2020-2024 RPS Compliance.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}catch(e){toast(e.code==="declined"?"Download cancelled.":"Couldn't download: "+(e.message||e.code||e))}};
 $("#rb-q").oninput=()=>renderRB();$("#rb-chg").onchange=()=>renderRB();
 $("#fund-up").onclick=()=>uploadSL();$("#fund-attach").onclick=()=>attachFundReport();$("#gea-add").onclick=()=>editGEA(null);$("#gea-up").onclick=()=>uploadGEA();$("#gea-attach").onclick=()=>attachGEAReport();$("#lw-add").onclick=()=>editLWAP(null);
 $("#fund-pq").oninput=e=>{plantQ=e.target.value;const FP=fundPlants();drawPlants(FP,[...new Set(FP.plants.flatMap(p=>Object.keys(p.kwh)))].sort())};
