@@ -679,8 +679,10 @@ function openSubmission(r,code,period){
     footer:`<div>${ex&&!ro?`<button class="btn danger" data-del>Delete</button>`:""}</div><div class="btns">${sample?`<button class="btn" data-ai>Read with Claude</button>`:""}<button class="btn" data-cancel>Close</button>${ro?"":`<button class="btn pri" data-ok>Save</button>`}</div>`,
     onMount(ov,close){
       {const b=ov.querySelector("#sb-odcp");if(b)b.onclick=async()=>{try{await navigator.clipboard.writeText(ov.querySelector("#sb-odname").textContent);toast("File name copied")}catch{toast("Couldn't copy")}}}
-      const drawFiles=()=>{ov.querySelector("#sb-files").innerHTML=cur.length?cur.map((f,i)=>`<div class="file"><span class="chip c-grey">${esc(f.kind.toUpperCase())}</span><span class="nm">${esc(f.name)}</span>${f.auto?`<span class="small">${f.auto.rows} rows · ${f.auto.capacityKw} kW</span>`:""}<button class="btn sm" data-pv="${i}">Preview</button><a class="btn sm" href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener">Open</a>${ro?"":`<button class="btn sm ghost" data-rm="${i}" title="Remove from this submission">✕</button>`}</div>`).join(""):`<span class="small">No file attached yet.</span>`;
+      const drawFiles=()=>{ov.querySelector("#sb-files").innerHTML=cur.length?cur.map((f,i)=>`<div class="file"><span class="chip c-grey">${esc(f.kind.toUpperCase())}</span><span class="nm">${esc(f.name)}</span>${f.auto?`<span class="small">${f.auto.rows} rows · ${f.auto.capacityKw} kW</span>`:""}${fileCanPreview(f)?`<button class="btn sm" data-pv="${i}">Preview</button>`:""}${f.kind==="sheet"&&!f.rawId?"":`<button class="btn sm" data-dl="${i}">Download</button>`}${f.kind==="zip"&&!ro?`<button class="btn sm" data-unzip="${i}" title="Unpack the zip and attach the files inside">Unzip &amp; attach</button>`:""}${ro?"":`<button class="btn sm ghost" data-rm="${i}" title="Remove from this submission">✕</button>`}</div>`).join(""):`<span class="small">No file attached yet.</span>`;
         ov.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>preview(cur[+b.dataset.pv],ov.querySelector("#sb-pv")));
+        ov.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>fileDownload(cur[+b.dataset.dl],b));
+        ov.querySelectorAll("[data-unzip]").forEach(b=>b.onclick=async()=>{const f=cur[+b.dataset.unzip];b.disabled=true;b.textContent="Unpacking…";try{const add=await fileUnzip(f);add.forEach(x=>cur.push(x));toast(`Attached ${add.length} file(s) from the zip — click Save to keep them`);drawFiles()}catch(e){toast("Couldn\u2019t unzip: "+(e.message||e));b.disabled=false;b.textContent="Unzip & attach"}});
         ov.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{cur.splice(+b.dataset.rm,1);drawFiles()})};
       let rbCollect=null;if(r.id==="rps")rbFields(ov,ent.code,period,ex,ro).then(f=>rbCollect=f).catch(e=>{const b=ov.querySelector("#sb-rb");if(b)b.innerHTML=`<label>RPS compliance workbook</label><div class="err">Couldn\u2019t load the workbook: ${esc(e.message||e)}</div>`});
       drawFiles();ov.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText("D:\\ERC\\OneDrive - Energy Regulatory Commission\\"+b.dataset.cp);toast("Path copied")}catch{toast(b.dataset.cp)}});
@@ -701,11 +703,22 @@ function openSubmission(r,code,period){
       const d=ov.querySelector("[data-del]");if(d)d.onclick=async()=>{if(d.dataset.c!=="1"){d.dataset.c="1";d.textContent="Click again to delete";return}await del("submissions",ex.id);toast("Deleted");close()};
     }})
 }
+
+/* files: which can be previewed, download with the real file name, unzip into attachments */
+const IMG_KINDS=["image","png","jpg","jpeg","gif","webp"];
+const fileCanPreview=f=>f.kind==="pdf"||f.kind==="sheet"||IMG_KINDS.includes(f.kind);
+async function fileDownload(f,btn){const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent="Downloading…"}
+  try{const id=f.kind==="sheet"?f.rawId:f.fileId;const blob=await (await dataFetch("/_blob/"+id)).blob();const ns=await claude.use("downloads").catch(()=>null);if(ns)await ns.save({filename:f.name,data:blob});else{const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
+  catch(e){toast("Couldn’t download: "+(e.message||e))}if(btn){btn.disabled=false;btn.textContent=t}}
+async function fileUnzip(f){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");const z=await JSZip.loadAsync(await (await dataFetch("/_blob/"+f.fileId)).arrayBuffer());const out=[];
+  for(const e of Object.values(z.files)){if(e.dir||/(^|\/)(__MACOSX|\.)/.test(e.name))continue;const name=e.name.split("/").pop();if(!/\.(pdf|xlsx|xlsm|xls|csv|png|jpe?g|webp|gif)$/i.test(name))continue;const blob=await e.async("blob");const type=/\.pdf$/i.test(name)?"application/pdf":/\.png$/i.test(name)?"image/png":/\.jpe?g$/i.test(name)?"image/jpeg":"";out.push({...(await storeFile(new File([blob],name,{type}))),from:f.name})}
+  if(!out.length)throw new Error("no PDF, Excel or image files inside");return out}
 async function preview(f,box){
   box.innerHTML=`<div class="small">Loading preview…</div>`;
   try{
     if(f.kind==="pdf")box.innerHTML=`<div class="pv"><iframe src="/_blob/${esc(f.fileId)}" title="${esc(f.name)}"></iframe></div><div class="small">If the preview stays blank, use Open.</div>`;
-    else if(f.kind==="image")box.innerHTML=`<div class="pv"><img src="/_blob/${esc(f.fileId)}" alt="${esc(f.name)}" style="max-width:100%"></div>`;
+    else if(IMG_KINDS.includes(f.kind))box.innerHTML=`<div class="pv"><img src="/_blob/${esc(f.fileId)}" alt="${esc(f.name)}" style="max-width:100%"></div>`;
+    else if(f.kind!=="sheet"){box.innerHTML=`<div class="small">No preview for .${esc(f.kind)} files. Use Download to open it on your computer.</div>`;return}
     else{const j=await (await dataFetch("/_blob/"+f.fileId)).json();let i=0;
       const draw=()=>{const sh=j.sheets[i];box.innerHTML=`<div class="tabs" style="margin-bottom:6px">${j.sheets.map((s,k)=>`<button data-k="${k}" class="${k===i?"on":""}">${esc(s.name)}</button>`).join("")}</div><div class="pv"><table>${sh.rows.slice(0,300).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div><div class="small">${sh.rows.length} rows${sh.rows.length>300?" (first 300 shown)":""}</div>`;box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{i=+b.dataset.k;draw()})};draw()}
   }catch(e){box.innerHTML=`<div class="err">Preview failed: ${esc(e.message)}</div>`}
