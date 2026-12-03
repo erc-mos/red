@@ -126,11 +126,11 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 <nav class="side" id="nav">
   <a href="#overview" data-v="overview">Overview</a>
   <div class="grp">Programs</div>
-  <a href="#rps" data-v="hub-rps">RPS</a>
   <a href="#nm" data-v="hub-nm">Net-Metering &amp; DER</a>
   <a href="#fit" data-v="hub-fit">FIT-All</a>
   <a href="#gea" data-v="hub-gea">GEA-All</a>
   <a href="#gear" data-v="hub-gear">GEAR</a>
+  <a href="#rps" data-v="hub-rps">RPS</a>
   <div class="grp">Across programs</div>
   <a href="#pending" data-v="pending">Rule-making <span class="n" id="n-pend"></span></a>
   <a href="#consultations" data-v="consultations">Public consultations <span class="n" id="n-cons"></span></a>
@@ -138,6 +138,8 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   <a href="#rate-cases" data-v="rate-cases">Rate cases <span class="n" id="n-rc"></span></a>
   <a href="#rr" data-v="hub-rr">Reportorial requirements</a>
   <a href="#dashboards" data-v="dashboards">External links <span class="n" id="n-dash"></span></a>
+  <div class="grp">Admin</div>
+  <a href="#corr" data-v="corr">Incoming correspondences <span class="n" id="n-corr"></span></a>
   <a href="#team" data-v="team" class="small adm" style="color:var(--muted)" hidden>Team &amp; admins</a>
   <a href="#import" data-v="import" class="small adm" style="color:var(--muted)" hidden>Import data</a>
 </nav>
@@ -175,6 +177,17 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 <section class="view" id="v-nm-der">
   <div class="vh" style="margin-bottom:10px"><div><h2>NM &amp; DER installations</h2><p class="lede">Drop this month's GSMD "List of QE and DER" workbook to refresh totals, search the lists, check DU status and download the monthly Word, PDF and Excel reports. The latest uploaded list is shared, so the whole team sees the same data.</p><p class="small muted" id="nmder-shared" style="margin-top:4px"></p></div></div>
   <iframe id="nmder-frame" title="NM and DER Dashboard" style="width:100%;height:calc(100vh - 150px);min-height:720px;border:1px solid var(--line);border-radius:10px;background:#fff" loading="lazy"></iframe>
+</section>
+
+<section class="view" id="v-corr">
+  <div class="vh"><div><h2>Incoming correspondences for appropriate action</h2><p class="lede">MOS-RED's incoming log. Aging counts from the date received: New is 0–7 days, For follow-up 8–30 days, Dormant over 30 days. Click a row to update its status or mark it completed.</p></div>
+    <div class="btns"><button class="btn" id="corr-dl">Download Excel</button><button class="btn pri w" id="corr-add">+ Log incoming</button></div></div>
+  <div class="grid g4" id="corr-kpi"></div>
+  <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
+    <span id="corr-state"></span><span id="corr-cat"></span>
+    <select id="corr-who" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px"></select>
+    <input id="corr-q" type="search" placeholder="Search from, details, status…" style="border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:240px"></div>
+  <div class="tbl" style="margin-top:10px;max-height:calc(100vh - 300px);overflow:auto"><table><thead><tr><th>No.</th><th>Date</th><th>Via</th><th>From</th><th>Details</th><th>Int/Ext</th><th>Assigned</th><th>Status</th><th>Last touch</th><th>Category</th><th class="num">Aging</th></tr></thead><tbody id="corr-body"></tbody></table></div>
 </section>
 
 <section class="view" id="v-dashboards">
@@ -384,7 +397,7 @@ async function boot(){
   applyWrite();
   const timer=setTimeout(()=>{if(!Object.keys(S.loaded).length)$("#conn").textContent="Still connecting…"},10000);
   const sub=(coll,key,map=d=>({id:d.id,...d.data()}))=>db.collection(coll).onSnapshot(snap=>{S[key]=snap.docs.map(map);if(!snap.metadata.fromCache){S.loaded[key]=1;clearTimeout(timer);$("#conn").textContent=canWrite?"Live · you can edit":"Live · view only"}resolveNames();renderAll()},e=>{$("#conn").textContent="Connection problem";console.error(coll,e);$("#banner").innerHTML=`<div class="callout warn">Couldn't load ${esc(coll)}: ${esc((e&&e.message)||String(e))}. Try reloading the page (Ctrl+Shift+R). If it keeps happening, send this message to the site admin.</div>`});
-  sub("rules","rules");sub("consultations","cons");sub("ratecases","rcs");sub("reports","reports");sub("submissions","subs");sub("dashboards","dash");
+  sub("rules","rules");sub("consultations","cons");sub("ratecases","rcs");sub("reports","reports");sub("submissions","subs");sub("dashboards","dash");sub("correspondence","corr");
   db.doc("config/dus").onSnapshot(d=>{S.dus=(d.exists&&d.data().list)||[];renderAll()},e=>console.error(e));
   db.collection("fund").onSnapshot(sn=>{FUNDSNAP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geasnap").onSnapshot(sn=>{GEAUP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geafund").onSnapshot(sn=>{GEAF=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.doc("config/lwap").onSnapshot(d=>{LWAP=d.exists?d.data():null;renderAll()},e=>console.error(e));db.doc("config/rem").onSnapshot(d=>{REMX=d.exists?d.data():null;renderAll()},e=>console.error(e));
   db.doc("config/rpsbook").onSnapshot(d=>{RBX=(d.exists&&d.data().cells)||{};if(RB){applyRBX();renderRB()}},e=>console.error(e));db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
@@ -478,7 +491,7 @@ function pickFile(accept){return new Promise(ok=>{const p=$("#fpick");p.accept=a
 /* ================= render: overview ================= */
 function renderOverview(){
   const hubInfo={rps:"Compliance workbook · REM · rules",nm:"Installations dashboard · rules",fit:"Fund update · rate cases · LWAP",gea:"Fund update · rate cases",gear:"Reserve prices · capacity factors · rules",rr:"IEGSD status · NM · DER · RPS · follow-ups"};
-  $("#ov-hubs").innerHTML=Object.entries(HUBS).map(([k,H])=>`<a href="#${k}"><b>${esc({rps:"RPS",nm:"Net-Metering & DER",fit:"FIT-All",gea:"GEA-All",gear:"GEAR",rr:"Reportorial requirements"}[k])}</b><span>${hubInfo[k]}</span></a>`).join("");
+  $("#ov-hubs").innerHTML=["nm","fit","gea","gear","rps","rr"].filter(k=>HUBS[k]).map(k=>[k,HUBS[k]]).map(([k,H])=>`<a href="#${k}"><b>${esc({rps:"RPS",nm:"Net-Metering & DER",fit:"FIT-All",gea:"GEA-All",gear:"GEAR",rr:"Reportorial requirements"}[k])}</b><span>${hubInfo[k]}</span></a>`).join("");
   const pend=S.rules.filter(r=>r.kind==="pending"),prom=S.rules.filter(r=>r.kind==="promulgated");
   const openRc=S.rcs.filter(r=>(r.stage||0)<8);
   const rr=rrStatsAll();
@@ -627,7 +640,7 @@ async function rbFields(ov,code,period,ex,ro){await loadRB();applyRBX();const bo
      <div class="f"><label class="small" for="rb_c56">Workbook remarks</label><input id="rb_c56" value="${esc(dv(g(56)))}" ${dis}></div></details>`;
   if(ro)return null;
   return async received=>{const cells={},k=c=>code+"|"+c;const q=id=>ov.querySelector("#"+id);
-    if(mc>=0){cells[k(mc)]=q("rb_appa").checked;const md=q("rb_mode").value.trim();cells[k(mc+1)]=md||null;cells[k(mc+2)]=received||null}
+    if(mc>=0){cells[k(mc)]=q("rb_appa").checked;const md=q("rb_mode").value.trim();cells[k(mc+1)]=md||null;if(received)cells[k(mc+2)]=received}
     cells[k(2)]=q("rb_st").checked;const docs={};RB_DOCS.forEach(([c,l])=>{cells[k(c)]=q("rb_c"+c).checked;docs[l]=q("rb_c"+c).checked});
     const sf=q("rb_c4").value;cells[k(4)]=sf===""?null:+sf;for(let c=46;c<=55;c++){const v=q("rb_c"+c).value;cells[k(c)]=v===""?null:+v}cells[k(56)]=q("rb_c56").value.trim()||null;
     /* only store cells that changed */const ch={};for(const [kk,v] of Object.entries(cells)){const col=+kk.split("|").pop();const curV=g(col);const norm=x=>x instanceof Date?x.toISOString().slice(0,10):x==null||x===""?null:x;if(norm(curV)!==norm(v))ch[kk]=v}
@@ -853,6 +866,38 @@ function nmderDuStatus(w){
         inp.addEventListener("keydown",async e=>{if(e.key==="Escape")return done();if(e.key!=="Enter")return;const t=inp.value.trim();if(!t)return done();try{await save(code,t)}catch(er){toast(er.message||String(er))}done()});return}
       if(v===cur)return done();try{await save(code,v)}catch(er){toast(er.message||String(er))}done()});
   })}
+
+/* ================= admin: incoming correspondences ================= */
+let corrState="Pending",corrCat="",corrWho="";
+const corrAging=c=>{if(!c.date)return null;const end=c.state==="Completed"&&c.dateEnded?new Date(c.dateEnded+"T00:00:00"):new Date(today()+"T00:00:00");return Math.max(0,Math.round((end-new Date(c.date+"T00:00:00"))/864e5))};
+const corrCatOf=c=>{const a=corrAging(c);return a==null?"":a<=7?"New":a<=30?"For Follow Up":"Dormant"};
+const corrPeople=()=>[...new Set((S.corr||[]).flatMap(c=>String(c.assigned||"").split(/\n|;|\//).map(x=>x.replace(/^Alternate:\s*/i,"").trim()).filter(Boolean)))].sort();
+function corrRows(){const q=($("#corr-q")&&$("#corr-q").value||"").toLowerCase();return (S.corr||[]).filter(c=>(corrState==="All"||(corrState==="Completed"?c.state==="Completed":c.state!=="Completed"))&&(!corrCat||corrCatOf(c)===corrCat)&&(!corrWho||String(c.assigned||"").includes(corrWho))&&(!q||[c.from,c.details,c.status,c.assigned,c.via].join(" ").toLowerCase().includes(q))).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.no||0)-(a.no||0))}
+function renderCorr(){if(!$("#corr-body"))return;const all=S.corr||[],pend=all.filter(c=>c.state!=="Completed");const cnt=k=>pend.filter(c=>corrCatOf(c)===k).length;
+  $("#corr-kpi").innerHTML=[["New","0–7 days",cnt("New"),"green"],["For Follow Up","8–30 days",cnt("For Follow Up"),"sun"],["Dormant","over 30 days",cnt("Dormant"),"red"],["Completed","all time",all.length-pend.length,"blue"]].map(([t,r,v,c])=>`<div class="card kpi" style="cursor:pointer" data-k="${t}"><div class="small">${t} <span class="muted">· ${r}</span></div><div style="font-size:26px;font-weight:700">${v}</div></div>`).join("");
+  $$("#corr-kpi [data-k]").forEach(e=>e.onclick=()=>{if(e.dataset.k==="Completed"){corrState="Completed";corrCat=""}else{corrState="Pending";corrCat=corrCat===e.dataset.k?"":e.dataset.k}renderCorr()});
+  $("#corr-state").innerHTML=["Pending","Completed","All"].map(k=>`<button class="pill ${corrState===k?"on":""}" data-s="${k}">${k}</button>`).join(" ");$$("#corr-state .pill").forEach(b=>b.onclick=()=>{corrState=b.dataset.s;renderCorr()});
+  $("#corr-cat").innerHTML=corrState==="Completed"?"":["","New","For Follow Up","Dormant"].map(k=>`<button class="pill ${corrCat===k?"on":""}" data-c="${k}">${k||"Any age"}</button>`).join(" ");$$("#corr-cat .pill").forEach(b=>b.onclick=()=>{corrCat=b.dataset.c;renderCorr()});
+  const ppl=corrPeople();$("#corr-who").innerHTML=`<option value="">Anyone assigned</option>`+ppl.map(p=>`<option ${p===corrWho?"selected":""}>${esc(p)}</option>`).join("");
+  const rows=corrRows(),br=t=>esc(t||"").replace(/\n/g,"<br>"),cc={New:"green","For Follow Up":"sun",Dormant:"red"};
+  $("#corr-body").innerHTML=rows.length?rows.map(c=>`<tr data-id="${esc(c.id)}" style="cursor:pointer;vertical-align:top"><td>${esc(c.no??"")}</td><td style="white-space:nowrap">${esc(fmtDate(c.date))}</td><td class="small">${esc(c.via||"")}</td><td class="small" style="min-width:150px">${br(c.from)}</td><td class="small" style="min-width:280px;max-width:420px">${br(c.details)}</td><td class="small">${esc(c.type||"")}</td><td class="small" style="min-width:130px">${br(c.assigned)}</td><td class="small" style="min-width:240px;max-width:380px">${br(c.status)}</td><td class="small" style="white-space:nowrap">${esc(fmtDate(c.state==="Completed"?(c.dateEnded||c.lastTouch):c.lastTouch))}</td><td>${c.state==="Completed"?chip("Completed","blue"):chip(corrCatOf(c)||"—",cc[corrCatOf(c)]||"grey")}</td><td class="num">${corrAging(c)??""}</td></tr>`).join(""):`<tr><td colspan="11" class="empty">Nothing matches.</td></tr>`;
+  $$("#corr-body tr[data-id]").forEach(tr=>tr.onclick=()=>corrForm((S.corr||[]).find(c=>c.id===tr.dataset.id)))}
+function corrForm(c){if(!canWrite&&c){toast("View only.");return}const nextNo=Math.max(0,...(S.corr||[]).map(x=>+x.no||0))+1;
+  openForm({title:c?"Incoming correspondence":"Log incoming correspondence",wide:true,values:c||{no:nextNo,date:today(),via:"EMAIL",type:"EXTERNAL",state:"Pending",lastTouch:today()},
+    fields:[{key:"no",label:"No.",type:"number",half:true},{key:"date",label:"Date received",type:"date",req:true,half:true},
+      {key:"via",label:"Received through",type:"list",options:["EMAIL","PRINTED","EMAIL/PRINTED"],half:true},{key:"type",label:"Internal / external",type:"select",options:["EXTERNAL","INTERNAL"],half:true},
+      {key:"from",label:"From (name and office/company)",type:"textarea",rows:2,req:true},{key:"details",label:"Details",type:"textarea",rows:4,req:true,hint:"Start with the action needed, e.g. • FOR ACTION - …"},
+      {key:"assigned",label:"Assigned personnel",type:"textarea",rows:2,hint:"One per line"},{key:"status",label:"Status / updates",type:"textarea",rows:4,hint:"e.g. • ONGOING - … Add the newest update at the end."},
+      {key:"state",label:"State",type:"select",options:["Pending","Completed"],half:true},{key:"lastTouch",label:"Date of last touch",type:"date",half:true},
+      {key:"dateEnded",label:"Date completed (if completed)",type:"date",half:true}],
+    onSubmit:async v=>{const d={...(c||{}),...v};delete d.id;if(d.state==="Completed"&&!d.dateEnded)d.dateEnded=today();if(d.state!=="Completed")d.dateEnded=d.dateEnded||"";if(!c||v.status!==(c.status||""))d.lastTouch=v.lastTouch||today();await save("correspondence",c?c.id:null,d);toast(c?"Updated":"Logged")},
+    onDelete:c?async()=>{await del("correspondence",c.id);toast("Deleted")}:null})}
+async function corrDownload(){await loadScript(LIB.xlsx);const all=(S.corr||[]).slice().sort((a,b)=>(+a.no||0)-(+b.no||0)||(a.date||"").localeCompare(b.date||""));const pend=all.filter(c=>c.state!=="Completed"),done=all.filter(c=>c.state==="Completed");
+  const cnt=k=>pend.filter(c=>corrCatOf(c)===k).length;const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[],[null,"Summary"],[],[null,"Category","Range","Total"],[null,"New","0-7 days",cnt("New")],[null,"For Follow Up","8-30 days",cnt("For Follow Up")],[null,"Dormant","30+ days",cnt("Dormant")],[null,"Total","",pend.length]]),"Summary");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["INCOMING FOR APPROPRIATE ACTION"],[],["No.","DATE","RECEIVED THROUGH (EMAIL/ PHYSICAL)","FROM","DETAILS","INTERNAL / EXTERNAL","ASSIGNED PERSONNEL","STATUS","DATE OF LAST TOUCH","CATEGORY","AGING"]].concat(pend.map(c=>[c.no,c.date,c.via,c.from,c.details,c.type,c.assigned,c.status,c.lastTouch,corrCatOf(c),corrAging(c)]))),"PENDING");
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["INCOMING WITH COMPLETED ACTION"],[],["No.","DATE","RECEIVED THROUGH (EMAIL/ PHYSICAL)","FROM","DETAILS","INTERNAL / EXTERNAL","ASSIGNED PERSONNEL","STATUS","Date Ended","AGING"]].concat(done.map(c=>[c.no,c.date,c.via,c.from,c.details,c.type,c.assigned,c.status,c.dateEnded,corrAging(c)]))),"DONE");
+  const data=new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const ns=await claude.use("downloads").catch(()=>null);if(ns)await ns.save({filename:"MOS-RED Incoming Correspondences as of "+today()+".xlsx",data})}
 /* ================= dashboards ================= */
 function renderDash(){
   const l=S.dash.filter(d=>!/^#/.test(d.url||"")).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.title).localeCompare(b.title));
@@ -879,10 +924,10 @@ function runSearch(q){
   $("#s-lede").textContent=`${hits.length} result${hits.length===1?"":"s"} for “${q}”`;
   $("#s-body").innerHTML=hits.length?hits.slice(0,100).map(h=>`<tr><td><a href="#${h[3]}">${esc(h[0])}</a></td><td>${esc(h[1])}</td><td class="small">${esc(h[2])}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">Nothing found.</td></tr>`;
 }
-const VIEWS=["du-status","team","import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
+const VIEWS=["corr","du-status","team","import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
 function show(v){if(v==="rpsbook")loadRB();if(v==="nm-der"){const f=$("#nmder-frame");if(f&&!f.dataset.loaded){f.dataset.loaded=1;const hook=()=>{const w=f.contentWindow;if(w&&typeof w.handleFile==="function"&&!w.__redShared){w.__redShared=1;nmderShare(f)}};f.addEventListener("load",hook);[1500,4000,8000].forEach(ms=>setTimeout(hook,ms));dataFetch("nm-der.html").then(r=>r.text()).then(t=>{f.srcdoc=t})}}$$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));const nv=curHub&&v!=="search"?"hub-"+curHub:v;$$("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.v===nv));document.body.classList.toggle("hubmode",!!curHub&&v!=="search");$("#hub").style.display=curHub&&v!=="search"?"":"none";if(v!=="search")lastView=curHub?curHub+"/"+curTab:v}
 const HUBS={
- rps:{name:"Renewable Portfolio Standards (RPS)",lede:"MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case. Monthly DU filings are under Reportorial requirements.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,
+ rps:{name:"Renewable Portfolio Standards (RPS)",lede:"MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case. Monthly DU filings are under Reportorial requirements.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,ex:/REM-?MTF|market transaction fee/i,
   tabs:[["workbook","Compliance workbook","rpsbook"],["rem","RE Market participants","rem"],["rules","Rules & cases","prules"]]},
  nm:{name:"Net-Metering & DER",lede:"The installations dashboard and related rules. NM and DER implementation reports are under Reportorial requirements.",re:/net.?meter|\bDER\b|distributed energy|embedded gen|\bNMIR\b/i,
   tabs:[["installations","Installations dashboard","nm-der"],["rules","Rules & cases","prules"]]},
@@ -897,7 +942,7 @@ const HUBS={
 const LEGACY={"rps/compliance":"rr/rps","nm/nm":"rr/nm","nm/der":"rr/der","fit/compliance":"rr/fitall","gea/compliance":"rr/geaall",du:"rr/followup","du-status":"rr/status",reports:"rr/nm",rpsbook:"rps/workbook",rem:"rps/rem","nm-der":"nm/installations",fund:"fit/fund",lwap:"fit/lwap",cf:"gear/cf",gear:"gear/prices"};
 let curHub=null,curTab=null;
 function renderHubHeader(){const H=HUBS[curHub];if(!H)return;$("#hub-name").textContent=H.name;$("#hub-lede").textContent=H.lede;$("#hub-tabs").innerHTML=H.tabs.map(t=>`<a href="#${curHub}/${t[0]}" class="${t[0]===curTab?"on":""}">${esc(t[1])}</a>`).join("")}
-function renderPRules(){if(!curHub)return;const re=HUBS[curHub].re;const m=(...a)=>re.test(a.filter(Boolean).join(" "));
+function renderPRules(){if(!curHub)return;const re=HUBS[curHub].re,ex=HUBS[curHub].ex;const m=(...a)=>{const t=a.filter(Boolean).join(" ");return re.test(t)&&!(ex&&ex.test(t))};
   const pend=S.rules.filter(r=>r.kind==="pending"&&m(r.title,r.area,r.program,r.note));
   $("#pr-pend").innerHTML=pend.length?pend.map(p=>`<div style="margin:9px 0"><div class="ch"><span>${esc(p.title)}</span>${chip((STAGES[(p.stage||1)-1]||[""])[0],"sun")}</div>${prog(8,p.stage||1)}<div class="small">${p.caseNo?"ERC Case No. "+esc(p.caseNo):"Not yet docketed"}${p.next?" · Next: "+esc(p.next):""}</div></div>`).join(""):`<div class="small">None in progress.</div>`;
   const cons=S.cons.filter(c=>m(c.title,c.outcome,c.caseNo)).sort((a,b)=>String(b.sortDate||b.year||"").localeCompare(String(a.sortDate||a.year||"")));
@@ -1254,18 +1299,18 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function renderAll(){
   const n=(id,x)=>{const e=$(id);if(e)e.textContent=x||""};
   n("#n-pend",S.rules.filter(r=>r.kind==="pending").length);n("#n-prom",S.rules.filter(r=>r.kind==="promulgated").length);n("#n-cons",S.cons.length);n("#n-rc",S.rcs.filter(r=>(r.stage||0)<8).length);n("#n-dash",S.dash.filter(d=>!/^#/.test(d.url||"")).length);
-  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderLWAP();renderDU();renderDuStatus();
+  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderLWAP();renderDU();renderDuStatus();renderCorr();n("#n-corr",(S.corr||[]).filter(c=>c.state!=="Completed").length);
   if($("#q").value.trim())runSearch($("#q").value.trim());
   applyWrite();
 }
 $("#rb-dl").onclick=async()=>{if(Object.keys(RBX||{}).length){try{await loadRB();applyRBX();const out=XLSX.write(RB,{bookType:"xlsx",type:"array",cellDates:true});const data=new Blob([out],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const ns=await claude.use("downloads").catch(()=>null);if(ns)await ns.save({filename:"RPS Compliance 2026 (updated).xlsx",data});toast("Downloaded the updated workbook")}catch(e){toast("Couldn\u2019t build the workbook: "+(e.message||e))}return}try{const blob=await dataFetch("/_blob/316d6be55c6d53d7a5844c0fa08dc9d1").then(r=>r.blob());const ns=await claude.use("downloads").catch(()=>null);if(ns){await ns.save({filename:"2020-2024 RPS Compliance.xlsx",data:new Blob([blob],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})});toast("Saved 2020-2024 RPS Compliance.xlsx")}else{const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="2020-2024 RPS Compliance.xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}catch(e){toast(e.code==="declined"?"Download cancelled.":"Couldn't download: "+(e.message||e.code||e))}};
-$("#rb-q").oninput=()=>renderRB();$("#rb-chg").onchange=()=>renderRB();
+$("#corr-add").onclick=()=>corrForm(null);$("#corr-dl").onclick=()=>corrDownload().catch(e=>toast(e.message||String(e)));$("#corr-q").oninput=()=>renderCorr();$("#corr-who").onchange=e=>{corrWho=e.target.value;renderCorr()};$("#rb-q").oninput=()=>renderRB();$("#rb-chg").onchange=()=>renderRB();
 $("#fund-up").onclick=()=>uploadSL();$("#fund-attach").onclick=()=>attachFundReport();$("#gea-add").onclick=()=>editGEA(null);$("#gea-up").onclick=()=>uploadGEA();$("#gea-attach").onclick=()=>attachGEAReport();$("#lw-add").onclick=()=>editLWAP(null);
 $("#fund-pq").oninput=e=>{plantQ=e.target.value;const FP=fundPlants();drawPlants(FP,[...new Set(FP.plants.flatMap(p=>Object.keys(p.kwh)))].sort())};
 async function exportAll(){
   const log=m=>{$("#exp-log").textContent=m};
   if(!db){toast("Database not available");return}
-  const colls=["rules","consultations","ratecases","reports","submissions","dashboards","fund","geasnap","geafund","config"];
+  const colls=["rules","consultations","ratecases","reports","submissions","dashboards","correspondence","fund","geasnap","geafund","config"];
   const docs={};
   for(const c of colls){log("Reading "+c+"…");
     docs[c]=await new Promise((ok,no)=>{let done=false,un=null;const fin=v=>{if(done)return;done=true;try{un&&un()}catch{}ok(v)};
