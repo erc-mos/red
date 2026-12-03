@@ -605,11 +605,14 @@ function editReportType(r){
 
 /* ---------- OneDrive file index (config/od-index): every file in DU Submissions, matched to DU · report · period ---------- */
 let ODX=null,ODXMAP=null;
-function odxBuild(){ODXMAP={};if(!ODX||!ODX.files)return;for(const f of ODX.files){const k=f.rep+"|"+normCode(f.du)+"|"+f.tag;(ODXMAP[k]=ODXMAP[k]||[]).push(f)}}
+function odxTag(f){if(f.tag!=="undated"||f.rep==="rps")return f.tag;const n=f.n;let m=n.match(/(20\d\d)(0[1-9]|1[0-2])(?!\d)/);if(m)return m[1]+"-"+m[2];m=n.match(/_(20\d\d)[-_]Q([1-4])/);if(m)return m[1]+"-Q"+m[2];m=n.match(/_(20\d\d)(?=[_.\-])/);if(m)return m[1]+"-Annual";return f.tag}
+function odxBuild(){ODXMAP={};if(!ODX||!ODX.files)return;for(const f of ODX.files){const k=f.rep+"|"+normCode(f.du)+"|"+odxTag(f);(ODXMAP[k]=ODXMAP[k]||[]).push(f)}}
 function odxFor(r,code,period){if(!ODXMAP||!r)return[];const rep=r.id==="der"?(/Q[1-4]/.test(period)?"hc":"der"):r.id;const tag=odPeriodTag(period);const c=normCode(code);
   let out=(ODXMAP[rep+"|"+c+"|"+tag]||[]).concat(r.id==="der"&&!/Q[1-4]/.test(period)?(ODXMAP["hc|"+c+"|"+tag]||[]):[]);
   /* an Annual report also shows that year's semester, quarter and monthly files */
   const m=String(period).match(/^(20\d\d) Annual$/);if(m&&r.id!=="rps"){const reps=r.id==="der"?["der","hc"]:[rep];for(const k of Object.keys(ODXMAP)){const [kr,kc,kt]=k.split("|");if(kc===c&&reps.includes(kr)&&kt!==tag&&kt.startsWith(m[1]+"-"))out=out.concat(ODXMAP[k])}}
+  /* a semester report also shows that half-year's quarterly and monthly files, and files named for its closing month */
+  const sm=String(period).match(/^(20\d\d) S([12])$/);if(sm&&r.id!=="rps"){const y=sm[1],h=+sm[2],inH=t=>{let q=t.match(/^Q([1-4])$/);if(q)return Math.ceil(+q[1]/2)===h;q=t.match(/^(0[1-9]|1[0-2])$/);return q?(+q[1]<=6?1:2)===h:false};const end=h===1?[y+"06",y+"-06","June"]:[y+"12",y+"-12","December"];for(const k of Object.keys(ODXMAP)){const [kr,kc,kt]=k.split("|");if(kc!==c||kr!==rep||kt===tag||!kt.startsWith(y+"-"))continue;const sub=kt.slice(5);if(inH(sub))out=out.concat(ODXMAP[k]);else if(sub==="Annual")out=out.concat(ODXMAP[k].filter(f=>end.some(e=>f.n.includes(e))))}}
   return out}
 const ODHOST="https://energyregcomm-my.sharepoint.com";
 const odxView=f=>ODHOST+encodeURI(OD_ROOT+"/"+f.p)+"?web=1";
