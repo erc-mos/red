@@ -251,7 +251,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
     <div class="card"><h4>FIT plants</h4><input id="fund-pq" placeholder="Filter plants…" style="border:1px solid var(--line);border-radius:8px;padding:5px 10px;margin:6px 0;width:100%"><div class="tbl" style="max-height:420px;overflow:auto"><table><thead><tr><th>Plant</th><th>Tech</th><th>Grid</th><th style="text-align:right">Last 12 mo, GWh</th><th>24-mo trend</th></tr></thead><tbody id="fund-plants"></tbody></table></div></div>
   </div>
   <div class="grid g2" style="margin-top:14px">
-    <div class="card" style="grid-column:1/-1"><h4>TransCo FIT-All reports on file</h4><div class="files" id="fund-files"></div></div>
+    <div class="card" style="grid-column:1/-1"><h4>TransCo FIT-All reports on file</h4><p class="small muted">Fund transaction updates and RE subsidiary ledgers from TransCo, by payment date. Click a file to download it.</p><div class="files" id="fund-tfiles"></div><div class="files" id="fund-files"></div></div>
   </div>
 </section>
 
@@ -265,6 +265,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   </div>
   <h3>GEA-All fund cash flow <span class="small" id="gea-cf-src"></span></h3><div class="tbl" style="overflow-x:auto" id="gea-cf"></div>
   <h3>GET payables to GEA plants <span class="small" id="gea-pl-src"></span></h3><div class="tbl" style="overflow-x:auto" id="gea-plants"></div>
+  <div class="card" style="margin-top:14px"><h4>TransCo GEA-All reports on file</h4><p class="small muted">Fund transaction updates, GEA RE plants subsidiary ledgers and fund statements from TransCo, by payment date. Click a file to download it.</p><div class="files" id="gea-tfiles"></div></div>
   <div class="card" style="margin-top:14px"><div class="ch"><h4>Notes and attached reports</h4><button class="btn sm w" id="gea-add">+ Add note</button></div><div class="tbl"><table><thead><tr><th>Month</th><th>Report</th><th>Remarks</th></tr></thead><tbody id="gea-body"></tbody></table></div></div>
 </section>
 
@@ -400,7 +401,7 @@ async function boot(){
   sub("rules","rules");sub("consultations","cons");sub("ratecases","rcs");sub("reports","reports");sub("submissions","subs");sub("dashboards","dash");sub("correspondence","corr");
   db.doc("config/dus").onSnapshot(d=>{S.dus=(d.exists&&d.data().list)||[];renderAll()},e=>console.error(e));
   db.collection("fund").onSnapshot(sn=>{FUNDSNAP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geasnap").onSnapshot(sn=>{GEAUP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geafund").onSnapshot(sn=>{GEAF=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.doc("config/lwap").onSnapshot(d=>{LWAP=d.exists?d.data():null;renderAll()},e=>console.error(e));db.doc("config/rem").onSnapshot(d=>{REMX=d.exists?d.data():null;renderAll()},e=>console.error(e));
-  db.doc("config/rpsbook").onSnapshot(d=>{RBX=(d.exists&&d.data().cells)||{};if(RB){applyRBX();renderRB()}},e=>console.error(e));db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
+  db.doc("config/transco-files").onSnapshot(d=>{TCF=d.exists?d.data():null;tcfRender()},e=>console.error(e));db.doc("config/rpsbook").onSnapshot(d=>{RBX=(d.exists&&d.data().cells)||{};if(RB){applyRBX();renderRB()}},e=>console.error(e));db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
 }
 function applyWrite(){$$(".w").forEach(e=>e.hidden=!canWrite)}
 async function resolveNames(){
@@ -898,6 +899,14 @@ async function corrDownload(){await loadScript(LIB.xlsx);const all=(S.corr||[]).
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["INCOMING FOR APPROPRIATE ACTION"],[],["No.","DATE","RECEIVED THROUGH (EMAIL/ PHYSICAL)","FROM","DETAILS","INTERNAL / EXTERNAL","ASSIGNED PERSONNEL","STATUS","DATE OF LAST TOUCH","CATEGORY","AGING"]].concat(pend.map(c=>[c.no,c.date,c.via,c.from,c.details,c.type,c.assigned,c.status,c.lastTouch,corrCatOf(c),corrAging(c)]))),"PENDING");
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["INCOMING WITH COMPLETED ACTION"],[],["No.","DATE","RECEIVED THROUGH (EMAIL/ PHYSICAL)","FROM","DETAILS","INTERNAL / EXTERNAL","ASSIGNED PERSONNEL","STATUS","Date Ended","AGING"]].concat(done.map(c=>[c.no,c.date,c.via,c.from,c.details,c.type,c.assigned,c.status,c.dateEnded,corrAging(c)]))),"DONE");
   const data=new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});const ns=await claude.use("downloads").catch(()=>null);if(ns)await ns.save({filename:"MOS-RED Incoming Correspondences as of "+today()+".xlsx",data})}
+
+/* ================= TransCo FIT-All / GEA-All reports on file (config/transco-files) ================= */
+let TCF=null;
+function tcfRender(){const draw=(sel,list)=>{const el=$(sel);if(!el)return;if(!list||!list.length){el.innerHTML=`<span class="small">No copies on the website yet.</span>`;return}
+    const g={};list.forEach(f=>{(g[f.group||"Other"]=g[f.group||"Other"]||[]).push(f)});const key=k=>{const m=String(k).match(/(\d{1,2})[._](\d{1,2})[._](\d{4})/);return m?m[3]+m[1].padStart(2,"0")+m[2].padStart(2,"0"):"0"+k};
+    el.innerHTML=Object.keys(g).sort((a,b)=>key(b).localeCompare(key(a))).map(k=>`<div class="file" style="align-items:flex-start;flex-wrap:wrap"><span class="small" style="min-width:150px;font-weight:600">${esc(k)}</span><span style="display:flex;gap:6px;flex-wrap:wrap">${g[k].sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`<button class="btn sm" data-tcf="${esc(f.fileId)}" data-nm="${esc(f.name)}" title="${esc(f.name)} · ${Math.round((f.size||0)/1024).toLocaleString()} KB">↓ ${esc(f.name.length>60?f.name.slice(0,57)+"…":f.name)}</button>`).join("")}</span></div>`).join("");
+    el.querySelectorAll("[data-tcf]").forEach(b=>b.onclick=async()=>{const t=b.textContent;b.disabled=true;b.textContent="Downloading…";try{const blob=await (await dataFetch("/_blob/"+b.dataset.tcf)).blob();const ns=await claude.use("downloads").catch(()=>null);if(ns)await ns.save({filename:b.dataset.nm,data:blob})}catch(e){toast("Couldn’t download: "+(e.message||e))}b.disabled=false;b.textContent=t})};
+  draw("#fund-tfiles",TCF&&TCF.fit);draw("#gea-tfiles",TCF&&TCF.gea)}
 /* ================= dashboards ================= */
 function renderDash(){
   const l=S.dash.filter(d=>!/^#/.test(d.url||"")).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.title).localeCompare(b.title));
@@ -1043,7 +1052,7 @@ function renderFund(){
   const yrs=[...new Set(months.map(m=>m.slice(0,4)))];
   $("#fund-genyr").innerHTML=`<table><thead><tr><th>Year</th>${techs.map(t=>`<th style="text-align:right">${t}</th>`).join("")}<th style="text-align:right">Total GWh</th></tr></thead><tbody>${yrs.reverse().map(y=>{const v=techs.map(t=>FP.plants.filter(p=>p.tech===t).reduce((a,p)=>a+Object.entries(p.kwh).filter(([k])=>k.startsWith(y)).reduce((b,[,x])=>b+x,0),0));return`<tr><td>${y}</td>${v.map(x=>`<td style="text-align:right">${gwh(x)}</td>`).join("")}<td style="text-align:right"><b>${gwh(v.reduce((a,b)=>a+b,0))}</b></td></tr>`}).join("")}</tbody></table>`;
   drawPlants(FP,months);
-  $("#fund-files").innerHTML=FUNDSNAP.filter(x=>(x.files||[]).length).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="file"><span class="small" style="min-width:90px">${fmtDate(x.date)}</span>${x.files.map(f=>`<a class="btn sm" href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(" ")}</div>`).join("")||`<span class="small">No TransCo reports attached yet. Folder copies: RED\\FIT-All\\FIT-All calculations\\Fund Update.</span>`;
+  $("#fund-files").innerHTML=FUNDSNAP.filter(x=>(x.files||[]).length).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="file"><span class="small" style="min-width:90px">${fmtDate(x.date)}</span>${x.files.map(f=>`<a class="btn sm" href="/_blob/${esc(f.fileId)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(" ")}</div>`).join("")||(TCF&&TCF.fit&&TCF.fit.length?"":`<span class="small">No TransCo reports attached yet. Folder copies: RED\\FIT-All\\FIT-All calculations\\Fund Update.</span>`);
 }
 function drawPlants(FP,months){const q=plantQ.toLowerCase();const l12=months.slice(-12);
   const rows=FP.plants.filter(p=>!q||(p.short+" "+p.tech+" "+p.grid+" "+p.code).toLowerCase().includes(q)).map(p=>({p,y:l12.reduce((a,m)=>a+(p.kwh[m]||0),0)})).sort((a,b)=>b.y-a.y);
@@ -1299,7 +1308,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function renderAll(){
   const n=(id,x)=>{const e=$(id);if(e)e.textContent=x||""};
   n("#n-pend",S.rules.filter(r=>r.kind==="pending").length);n("#n-prom",S.rules.filter(r=>r.kind==="promulgated").length);n("#n-cons",S.cons.length);n("#n-rc",S.rcs.filter(r=>(r.stage||0)<8).length);n("#n-dash",S.dash.filter(d=>!/^#/.test(d.url||"")).length);
-  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderLWAP();renderDU();renderDuStatus();renderCorr();n("#n-corr",(S.corr||[]).filter(c=>c.state!=="Completed").length);
+  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderLWAP();renderDU();renderDuStatus();renderCorr();tcfRender();n("#n-corr",(S.corr||[]).filter(c=>c.state!=="Completed").length);
   if($("#q").value.trim())runSearch($("#q").value.trim());
   applyWrite();
 }
