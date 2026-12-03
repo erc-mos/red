@@ -122,6 +122,7 @@
   const signed={};
   async function signedUrl(path){const c=signed[path];if(c&&c.t>Date.now())return c.u;
     const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(path,3600);if(error)throw error;signed[path]={u:data.signedUrl,t:Date.now()+50*60e3};return data.signedUrl}
+  window.redSignedUrl=id=>signedUrl(pathFor("/_blob/"+id));
   /* rewrite any src/href="/_blob/<id>" in the page to a short-lived signed link */
   function fix(el){for(const a of ["src","href"]){const v=el.getAttribute&&el.getAttribute(a);if(v&&v.startsWith("/_blob/")){el.setAttribute(a,"about:blank#loading");if(a==="href")el.dataset.blob=v;signedUrl(pathFor(v)).then(u=>el.setAttribute(a,u)).catch(()=>{})}}}
   new MutationObserver(ms=>{for(const m of ms){if(m.type==="attributes")fix(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;fix(n);n.querySelectorAll&&n.querySelectorAll("[src^='/_blob/'],[href^='/_blob/']").forEach(fix)})}})
