@@ -173,7 +173,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 </section>
 
 <section class="view" id="v-nm-der">
-  <div class="vh" style="margin-bottom:10px"><div><h2>NM &amp; DER installations</h2><p class="lede">Drop this month's GSMD "List of QE and DER" workbook to refresh totals, search the lists, check DU status and download the monthly Word, PDF and Excel reports. The file is read in your browser only.</p></div></div>
+  <div class="vh" style="margin-bottom:10px"><div><h2>NM &amp; DER installations</h2><p class="lede">Drop this month's GSMD "List of QE and DER" workbook to refresh totals, search the lists, check DU status and download the monthly Word, PDF and Excel reports. The latest uploaded list is shared, so the whole team sees the same data.</p><p class="small muted" id="nmder-shared" style="margin-top:4px"></p></div></div>
   <iframe id="nmder-frame" title="NM and DER Dashboard" style="width:100%;height:calc(100vh - 150px);min-height:720px;border:1px solid var(--line);border-radius:10px;background:#fff" loading="lazy"></iframe>
 </section>
 
@@ -788,6 +788,20 @@ $("#gear-edit").onclick=()=>{const g=S.gear||{rounds:[],rows:[],resolutions:[]};
       if(rows.some(r=>r.slice(1).some(x=>x!=null&&isNaN(x))))throw new Error("Prices must be numbers.");
       await db.doc("config/gear").set({rounds,rows,resolutions:v.res.split("\n").map(s=>s.trim()).filter(Boolean),updatedAt:new Date().toISOString(),updatedBy:me});toast("GEAR prices saved")}})};
 
+
+/* ---------- NM & DER: share the latest GSMD upload with the whole team ---------- */
+let NMDER_LOADED=null;
+async function nmderShare(f){const w=f.contentWindow;if(!w||typeof w.handleFile!=="function")return;const orig=w.handleFile;let applying=false;
+  try{w.document.querySelectorAll("p,li,div").forEach(el=>{if(el.children.length===0&&/The file is not uploaded anywhere|read in your browser only|read inside your browser/i.test(el.textContent))el.textContent=el.textContent.replace(/Everything is read inside your browser\.?\s*The file is not uploaded anywhere\.?/i,"The list you upload is shared with the whole RED team.").replace(/The file is read in your browser only\.?/i,"The list you upload is shared with the whole RED team.")})}catch(e){}
+  const getAgg=()=>{try{return w.eval("typeof S!=='undefined'&&S.agg")}catch(e){return null}};
+  w.handleFile=async function(file){const before=getAgg();await orig.call(w,file);if(applying)return;const agg=getAgg();if(!agg||agg===before)return;
+    try{if(!assets)throw new Error("you have view-only access");const r=await assets.upload(file,{type:file.type||"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+      const u=window.redUser&&redUser();NMDER_LOADED=r.id;await db.doc("config/nmder").set({fileId:r.id,name:file.name,asOf:agg.asOf||"",size:r.sizeBytes,by:(u&&u.email)||"",updatedAt:new Date().toISOString()});toast("Shared: the whole team now sees this GSMD list")}
+    catch(e){toast("Loaded on your screen only (not shared: "+(e.message||e)+")")}};
+  const apply=async d=>{if(!d||!d.fileId||d.fileId===NMDER_LOADED)return;NMDER_LOADED=d.fileId;
+    try{const blob=await (await dataFetch("/_blob/"+d.fileId)).blob();applying=true;await orig.call(w,new File([blob],d.name||"GSMD.xlsx",{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))}catch(e){console.error(e)}finally{applying=false}
+    const el=$("#nmder-shared");if(el)el.textContent="Showing the shared GSMD list "+(d.name?"\u201c"+d.name+"\u201d ":"")+(d.asOf?"as of "+d.asOf+" ":"")+"uploaded by "+(d.by||"a teammate")+(d.updatedAt?" on "+d.updatedAt.slice(0,10):"")+"."};
+  db.doc("config/nmder").onSnapshot(s=>{if(s.exists)apply(s.data())},e=>console.error(e))}
 /* ================= dashboards ================= */
 function renderDash(){
   const l=S.dash.filter(d=>!/^#/.test(d.url||"")).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.title).localeCompare(b.title));
@@ -815,7 +829,7 @@ function runSearch(q){
   $("#s-body").innerHTML=hits.length?hits.slice(0,100).map(h=>`<tr><td><a href="#${h[3]}">${esc(h[0])}</a></td><td>${esc(h[1])}</td><td class="small">${esc(h[2])}</td></tr>`).join(""):`<tr><td colspan="3" class="empty">Nothing found.</td></tr>`;
 }
 const VIEWS=["du-status","team","import","prules","rpsbook","gea","fund","lwap","du","cf","rem","nm-der","overview","reports","dashboards","pending","promulgated","consultations","rate-cases","gear","search"];let lastView="overview";
-function show(v){if(v==="rpsbook")loadRB();if(v==="nm-der"){const f=$("#nmder-frame");if(f&&!f.dataset.loaded){f.dataset.loaded=1;dataFetch("nm-der.html").then(r=>r.text()).then(t=>{f.srcdoc=t})}}$$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));const nv=curHub&&v!=="search"?"hub-"+curHub:v;$$("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.v===nv));document.body.classList.toggle("hubmode",!!curHub&&v!=="search");$("#hub").style.display=curHub&&v!=="search"?"":"none";if(v!=="search")lastView=curHub?curHub+"/"+curTab:v}
+function show(v){if(v==="rpsbook")loadRB();if(v==="nm-der"){const f=$("#nmder-frame");if(f&&!f.dataset.loaded){f.dataset.loaded=1;f.addEventListener("load",()=>nmderShare(f),{once:true});dataFetch("nm-der.html").then(r=>r.text()).then(t=>{f.srcdoc=t})}}$$("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));const nv=curHub&&v!=="search"?"hub-"+curHub:v;$$("nav.side a").forEach(a=>a.classList.toggle("on",a.dataset.v===nv));document.body.classList.toggle("hubmode",!!curHub&&v!=="search");$("#hub").style.display=curHub&&v!=="search"?"":"none";if(v!=="search")lastView=curHub?curHub+"/"+curTab:v}
 const HUBS={
  rps:{name:"Renewable Portfolio Standards (RPS)",lede:"MOS-PDD's compliance workbook, RE Market participants, and every RPS rule and case. Monthly DU filings are under Reportorial requirements.",re:/\bRPS\b|portfolio standard|\bREM\b|renewable energy market|\bREC\b|renewable energy certificate/i,
   tabs:[["workbook","Compliance workbook","rpsbook"],["rem","RE Market participants","rem"],["rules","Rules & cases","prules"]]},
