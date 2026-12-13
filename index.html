@@ -235,6 +235,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
     <div class="btns w"><button class="btn" id="fund-attach">Attach TransCo report</button><button class="btn pri" id="fund-up">Upload TransCo file (.xlsx)</button></div></div>
   <div class="toolbar"><label class="small">Fund update of <select id="fund-sel" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px"></select></label></div>
   <div class="grid g4" id="fund-kpi"></div>
+  <div class="card" style="margin-top:14px" id="fit-cap"></div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h4>Outstanding payable to RE developers</h4><div id="fund-trend"></div></div>
     <div class="card"><h4 id="fund-gen-h">Billed generation</h4><div id="fund-gen"></div></div>
@@ -259,6 +260,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
   <div class="vh"><div><h2>GEA-All fund</h2><p class="lede">Green Energy Auction Allowance: TransCo's GEA-All fund cash flow per payment date, and the GET payables to GEA plants with REPAs from the GEA RE plants subsidiary ledger. Upload each month's GEA-All fund workbook and GEA subsidiary ledger (.xlsx).</p></div>
     <div class="btns w"><button class="btn" id="gea-attach">Attach TransCo report</button><button class="btn pri" id="gea-up">Upload TransCo GEA file (.xlsx)</button></div></div>
   <div class="grid g4" id="gea-kpi"></div>
+  <div class="card" style="margin-top:14px" id="gea-cap"></div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h4>GEA-All fund balance per payment date</h4><div id="gea-chart"></div></div>
     <div class="card"><h4>Payments to GEA plants (cumulative)</h4><div id="gea-paychart"></div></div>
@@ -401,7 +403,7 @@ async function boot(){
   sub("rules","rules");sub("consultations","cons");sub("ratecases","rcs");sub("reports","reports");sub("submissions","subs");sub("dashboards","dash");sub("correspondence","corr");
   db.doc("config/dus").onSnapshot(d=>{S.dus=(d.exists&&d.data().list)||[];renderAll()},e=>console.error(e));
   db.collection("fund").onSnapshot(sn=>{FUNDSNAP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geasnap").onSnapshot(sn=>{GEAUP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geafund").onSnapshot(sn=>{GEAF=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.doc("config/lwap").onSnapshot(d=>{LWAP=d.exists?d.data():null;renderAll()},e=>console.error(e));db.doc("config/rem").onSnapshot(d=>{REMX=d.exists?d.data():null;renderAll()},e=>console.error(e));
-  db.doc("config/od-index").onSnapshot(d=>{ODX=d.exists?d.data():null;odxBuild();if(curView==="rr"||location.hash.startsWith("#rr"))try{renderReports()}catch(e){}},e=>console.error(e));db.doc("config/transco-files").onSnapshot(d=>{TCF=d.exists?d.data():null;tcfRender()},e=>console.error(e));db.doc("config/rpsbook").onSnapshot(d=>{RBX=(d.exists&&d.data().cells)||{};if(RB){applyRBX();renderRB()}},e=>console.error(e));db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
+  db.doc("config/od-index").onSnapshot(d=>{ODX=d.exists?d.data():null;odxBuild();if(curView==="rr"||location.hash.startsWith("#rr"))try{renderReports()}catch(e){}},e=>console.error(e));db.doc("config/capacity").onSnapshot(d=>{CAPX=d.exists?d.data():null;renderCap()},e=>console.error(e));db.doc("config/transco-files").onSnapshot(d=>{TCF=d.exists?d.data():null;tcfRender()},e=>console.error(e));db.doc("config/rpsbook").onSnapshot(d=>{RBX=(d.exists&&d.data().cells)||{};if(RB){applyRBX();renderRB()}},e=>console.error(e));db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
 }
 function applyWrite(){$$(".w").forEach(e=>e.hidden=!canWrite)}
 async function resolveNames(){
@@ -1101,6 +1103,34 @@ function barsSVG(months,stacks,{w=640,h=200}={}){const tot=months.map((m,i)=>sta
   return`<div class="small" style="margin:4px 0">${leg} · GWh billed per month</div><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">${grid}${bars}${xl}</svg>`}
 const ymLabel=ym=>{const[y,m]=ym.split("-");return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m-1]+" "+y.slice(2)};
 let fundSel="",plantQ="";
+
+/* ---------- FIT subscribed capacity and GEA awarded capacity (config/capacity; defaults from DOE) ---------- */
+let CAPX=null;
+const CAP_DEF={
+ fit:{asof:"February 2025",src:"DOE List of FIT Certificates of Endorsement (COE-FIT)",rows:[
+  {name:"Solar",target:500,mw:543.63,note:"Above target (₱9.68 and ₱8.69/kWh tranches)"},
+  {name:"Wind",target:400,mw:393.90,note:"Fully allocated"},
+  {name:"Run-of-river hydro",target:350,mw:203.029,note:"DOE: earlier 250 MW allocation fully subscribed at 256.878 MW (Oct 2025); +100 MW FIT round at ₱6.9282/kWh to 31 Dec 2026"},
+  {name:"Biomass",target:250,mw:255.05,note:"Above target"}]},
+ gea:{asof:"December 2026",src:"DOE GEA notices and certificates of award",rows:[
+  {name:"GEA-1 (2022)",target:2000,mw:1966.93,note:"19 projects: solar, wind, hydro, biomass"},
+  {name:"GEA-2 (2023)",target:11600,mw:3440.756,note:"3,580.76 MW at auction; three awardees dropped for non-compliance"},
+  {name:"GEA-3 (2025)",target:4650,mw:6677.218,note:"Pumped-storage and impounding hydro, geothermal, run-of-river"},
+  {name:"GEA-4 (2025)",target:10653,mw:10195.49,note:"123 projects: solar, floating solar, onshore wind, IRESS"},
+  {name:"GEA-5 offshore wind",target:3300,mw:0,note:"Suspended Jul 2026; awards rescheduled Dec 2026 – Jun 2027"}]}};
+const capData=k=>(CAPX&&CAPX[k]&&CAPX[k].rows)?CAPX[k]:CAP_DEF[k];
+const mwf=v=>(+v||0).toLocaleString(undefined,{maximumFractionDigits:3});
+function renderCap(){[["fit","#fit-cap","FIT subscribed capacity","Installation target","Subscribed (COE-FIT)","Resource"],["gea","#gea-cap","GEA awarded capacity","Offered / target","Awarded","Auction round"]].forEach(([k,sel,title,tl,ml,nl])=>{const el=$(sel);if(!el)return;const d=capData(k);const T=d.rows.reduce((a,r)=>a+(+r.mw||0),0),G=d.rows.reduce((a,r)=>a+(+r.target||0),0);
+ el.innerHTML=`<div class="ch"><h4>${title}: ${mwf(T)} MW</h4><button class="btn sm w" data-capedit="${k}">Edit figures</button></div><div class="small muted">As of ${esc(d.asof||"")} · Source: ${esc(d.src||"")}${k==="fit"?` · ${mwf(T)} of ${mwf(G)} MW installation targets (${G?Math.round(T/G*100):0}%)`:` · ${mwf(T)} MW awarded across ${d.rows.filter(r=>+r.mw>0).length} rounds`}</div>
+ <div class="tbl" style="margin-top:8px"><table><thead><tr><th>${nl}</th><th style="text-align:right">${tl}, MW</th><th style="text-align:right">${ml}, MW</th>${k==="fit"?`<th style="text-align:right">Balance, MW</th>`:`<th style="text-align:right">% of target</th>`}<th>Notes</th></tr></thead><tbody>${d.rows.map(r=>`<tr><td>${esc(r.name)}</td><td style="text-align:right">${mwf(r.target)}</td><td style="text-align:right"><b>${mwf(r.mw)}</b></td><td style="text-align:right">${k==="fit"?mwf(Math.max(0,(+r.target||0)-(+r.mw||0))):(+r.target?Math.round((+r.mw||0)/r.target*100)+"%":"—")}</td><td class="small">${esc(r.note||"")}</td></tr>`).join("")}<tr><td><b>Total</b></td><td style="text-align:right"><b>${mwf(G)}</b></td><td style="text-align:right"><b>${mwf(T)}</b></td><td></td><td></td></tr></tbody></table></div>`;
+ const b=el.querySelector("[data-capedit]");b.style.display=canWrite?"":"none";b.onclick=()=>capEdit(k)})}
+function capEdit(k){const d=JSON.parse(JSON.stringify(capData(k)));const row=(r,i)=>`<tr data-i="${i}"><td><input data-f="name" value="${esc(r.name)}" style="width:100%"></td><td><input data-f="target" type="number" step="any" value="${r.target}" style="width:110px"></td><td><input data-f="mw" type="number" step="any" value="${r.mw}" style="width:110px"></td><td><input data-f="note" value="${esc(r.note||"")}" style="width:100%"></td><td><button class="btn ghost sm" data-del>✕</button></td></tr>`;
+ openDialog({title:(k==="fit"?"FIT subscribed capacity":"GEA awarded capacity")+" — edit",wide:true,html:`<div class="grid g2"><label class="small">As of<br><input id="cap-asof" value="${esc(d.asof||"")}" style="width:100%"></label><label class="small">Source<br><input id="cap-src" value="${esc(d.src||"")}" style="width:100%"></label></div><div class="tbl" style="margin-top:10px"><table><thead><tr><th>${k==="fit"?"Resource":"Round"}</th><th>Target, MW</th><th>${k==="fit"?"Subscribed":"Awarded"}, MW</th><th>Notes</th><th></th></tr></thead><tbody id="cap-rows">${d.rows.map(row).join("")}</tbody></table></div><button class="btn sm" id="cap-add" style="margin-top:8px">+ Add row</button>`,
+ footer:`<button class="btn pri" id="cap-save">Save</button>`,onMount:(ov,close)=>{const tb=ov.querySelector("#cap-rows");const bind=()=>tb.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>x.closest("tr").remove());bind();
+  ov.querySelector("#cap-add").onclick=()=>{tb.insertAdjacentHTML("beforeend",row({name:"",target:0,mw:0,note:""},tb.children.length));bind()};
+  ov.querySelector("#cap-save").onclick=async()=>{const rows=[...tb.querySelectorAll("tr")].map(tr=>{const g=f=>tr.querySelector(`[data-f="${f}"]`).value;return{name:g("name").trim(),target:+g("target")||0,mw:+g("mw")||0,note:g("note").trim()}}).filter(r=>r.name);
+   const all=Object.assign({fit:capData("fit"),gea:capData("gea")},CAPX||{});delete all.updatedAt;delete all.updatedBy;all[k]={asof:ov.querySelector("#cap-asof").value.trim(),src:ov.querySelector("#cap-src").value.trim(),rows};
+   try{await save("config","capacity",all);toast("Saved");close()}catch(e){toast(e.message||String(e))}}}})}
 function renderFund(){
   if(!$("#fund-kpi"))return;const snaps=fundSnaps();if(!snaps.length){$("#fund-kpi").innerHTML=`<div class="card small">Loading fund data…</div>`;return}
   if(!snaps.find(s=>s.date===fundSel))fundSel=snaps[snaps.length-1].date;
@@ -1377,7 +1407,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function renderAll(){
   const n=(id,x)=>{const e=$(id);if(e)e.textContent=x||""};
   n("#n-pend",S.rules.filter(r=>r.kind==="pending").length);n("#n-prom",S.rules.filter(r=>r.kind==="promulgated").length);n("#n-cons",S.cons.length);n("#n-rc",S.rcs.filter(r=>(r.stage||0)<8).length);n("#n-dash",S.dash.filter(d=>!/^#/.test(d.url||"")).length);
-  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderLWAP();renderDU();renderDuStatus();renderCorr();tcfRender();n("#n-corr",(S.corr||[]).filter(c=>c.state!=="Completed").length);
+  renderOverview();renderReports();renderPRules();renderPending();renderPromulgated();renderCons();renderRC();renderBoard();renderGear();renderDash();renderRem();renderCF();n("#n-cf",CFP.length);renderFund();renderGEA();renderCap();renderLWAP();renderDU();renderDuStatus();renderCorr();tcfRender();n("#n-corr",(S.corr||[]).filter(c=>c.state!=="Completed").length);
   if($("#q").value.trim())runSearch($("#q").value.trim());
   applyWrite();
 }
