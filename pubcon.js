@@ -4,6 +4,7 @@
 "use strict";
 const QR_LIB="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
 const st=document.createElement("style");st.textContent=`
+a.btn{text-decoration:none}
 #pk-frame{width:100%;height:calc(100vh - 130px);min-height:720px;border:1px solid var(--line);border-radius:var(--r);background:#fff;display:block}
 .pkq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}.pkq .card h4{margin:0 0 6px}
 .pkq label{display:block;font-size:12px;font-weight:600;color:#39443d;margin-top:7px}.pkq input{border:1px solid var(--line);border-radius:8px;padding:6px 9px;width:100%;font:inherit;background:var(--panel);color:var(--ink)}
@@ -28,7 +29,7 @@ sec.innerHTML=`<div class="vh"><div><h2>PubCon Desk</h2><p class="lede">Your Pub
 const foot=document.querySelector("main footer.pg");foot?foot.parentNode.insertBefore(sec,foot):document.querySelector("main").appendChild(sec);
 const nav=$("#nav").querySelector('a[data-v="consultations"]');if(nav)nav.insertAdjacentHTML("afterend",`<a href="#pubcon" data-v="pubcon">PubCon Desk</a>`);
 const frame=$("#pk-frame");
-function open(){if(!frame.src)frame.src="pubcon-desk.html?v=1"}
+function open(){if(!frame.src)frame.src="pubcon-desk.html?v=2"}
 window.addEventListener("hashchange",()=>{if(location.hash==="#pubcon")open()});
 window.redOpenPubcon=()=>{location.hash="#pubcon"};
 $("#pk-tools").onclick=()=>{const q=$("#pk-q");q.hidden=!q.hidden;if(!q.hidden&&!$("#pq-d").value)$("#pq-d").value=today()};

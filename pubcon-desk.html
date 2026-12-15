@@ -1592,7 +1592,7 @@ document.getElementById("newBtn").onclick=async()=>{
 (async()=>{
   const fallback=()=>{mode="local";items=localLoad();setSave("Saved in this browser only");
     document.getElementById("banner").innerHTML=`<div class="banner">Shared saving isn't available in this view, so changes stay in this browser.</div>`;render()};
-  const timer=setTimeout(()=>{if(mode==="loading")fallback()},10000);
+  const timer=setTimeout(()=>{if(mode==="loading")fallback()},30000);
   try{
     if(window.claude){window.claude.use("downloads").then(x=>{dl=x;if(tab==="gen")renderMain()}).catch(()=>{})}
     db=window.claude&&await window.claude.use("db");
@@ -1600,7 +1600,7 @@ document.getElementById("newBtn").onclick=async()=>{
     const user=await window.claude.use("user");
     const cw=user?await user.can("data.write"):null;if(cw===false)canWrite=false;
     col=db.collection("pubcons");
-    col.onSnapshot(snap=>{clearTimeout(timer);mode="db";
+    col.onSnapshot(snap=>{clearTimeout(timer);mode="db";document.getElementById("banner").innerHTML="";
       const fresh=snap.docs.map(d=>({id:d.id,...d.data()}));
       // keep the field being typed in: only re-render when the change came from elsewhere
       const focused=document.activeElement&&document.activeElement.closest("#main");
