@@ -739,6 +739,7 @@ async function fileUnzip(f){await loadScript("https://cdnjs.cloudflare.com/ajax/
 const OFFICE_EXT=["docx","doc","xlsx","xls","xlsm","pptx","ppt"];
 const fExt=f=>String(f.name||"").split(".").pop().toLowerCase();
 function fileBtns(f,opt){opt=opt||{};
+  if(f.url&&!f.od&&!f.fileId){return `<a class="btn sm" href="${esc(safeUrl(f.url)?f.url:"#")}" target="_blank" rel="noopener" title="${esc(f.url)}"${opt.stop?' onclick="event.stopPropagation()"':""}>Open link</a>`}
   if(f.od){const st=opt.stop?' onclick="event.stopPropagation()"':"";const rel=String(f.od);const full=rel.startsWith("/personal/")?rel:OD_ROOT+"/"+rel;return `<a class="btn sm" href="${esc(ODHOST+encodeURI(full)+"?web=1")}" target="_blank" rel="noopener" title="Open in OneDrive"${st}>Preview</a><a class="btn sm" href="${esc(ODHOST+"/personal/kamcaagbay_erc_ph/_layouts/15/download.aspx?SourceUrl="+encodeURIComponent(full))}" target="_blank" rel="noopener" title="Download from OneDrive"${st}>Download</a>`}
   const id=f.kind==="sheet"?(f.rawId||""):f.fileId;const pid=f.fileId;
   return `<button class="btn sm" data-fv="${esc(pid)}" data-raw="${esc(f.rawId||"")}" data-nm="${esc(f.name)}" data-kind="${esc(f.kind||fExt(f))}"${opt.stop?' onclick="event.stopPropagation()"':""}>Preview</button>${id?`<button class="btn sm" data-fd="${esc(id)}" data-nm="${esc(f.name)}"${opt.stop?' onclick="event.stopPropagation()"':""}>Download</button>`:""}`}
@@ -1458,7 +1459,7 @@ renderAll();authReady.then(()=>{if(window.redIsAdmin)$$(".adm").forEach(a=>a.hid
 <script src="accomp.js?v=3"></script>
 <script src="team.js?v=2"></script>
 <script src="cnd.js?v=2"></script>
-<script src="ops.js?v=3"></script>
+<script src="ops.js?v=4"></script>
 <script src="imp.js?v=2"></script>
 <script src="ops2.js?v=1"></script>
 <script src="intake.js?v=1"></script>
