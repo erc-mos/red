@@ -21,4 +21,8 @@
   #rr-body table thead tr>:first-child{z-index:2;background:var(--grey)}
   #v-accomp table{display:block;overflow-x:auto;max-width:100%}
   .cnd-chart .lg{gap:10px}
+  .attn a{align-items:center;gap:8px}
+  .attn a>*:not(span:first-child){flex:none;align-self:center;height:auto}
+  .attn a [data-ng]{white-space:nowrap;padding:4px 8px;font-size:12px}
+  #ov-mine .ch{flex-wrap:wrap}
 }
