@@ -80,7 +80,8 @@ let calM=today().slice(0,7);
 function allDated(){const E=[];const add=(d,t,k,h,o)=>{if(d&&/^\d{4}-\d\d-\d\d/.test(d))E.push({d:String(d).slice(0,10),t,k,h,o})};
   S.rules.filter(r=>r.kind==="pending").forEach(r=>add(r.target,"Target: "+r.title,"due","#pending"));
   S.cons.forEach(c=>{add(c.deadline,"Comments due: "+c.title,"due","#consultations");const ks=(c.kit&&c.kit.sessions)||[];if(ks.length)ks.forEach(s=>add(s.date,(s.label||"Public consultation")+": "+c.title+(s.time?" · "+s.time:""),"pub","#pubcon"));else add(c.sessionDate,"Consultation: "+c.title,"pub","#consultations");if(c.kit)add(c.kit.additional_comments_deadline,"Additional comments due: "+c.title,"due","#pubcon")});
-  S.rcs.forEach(r=>add(r.nextDate,(r.nextEvent||"Next step")+": "+r.case+" "+(r.charge||""),"due","#rate-cases"));
+  S.rcs.forEach(r=>{add(r.nextDate,(r.nextEvent||"Next step")+": "+r.case+" "+(r.charge||""),"due","#cases");(r.events||[]).forEach(e=>add(e.date,e.kind+": ERC Case No. "+(r.case||"")+" "+(r.charge||"")+(e.title?" — "+e.title:""),e.kind==="Hearing"?"pub":"ev","#cases"))});
+  (S.meetings||[]).forEach(m=>add(m.date,"Meeting: "+m.title,"ev","#meetings"));
   S.reports.forEach(r=>add(r.nextDue,"Report due: "+r.name,"due","#rr/"+r.id));
   S.tasks.filter(t=>t.status!=="Done").forEach(t=>add(t.due,"Task: "+t.title+(t.assignee?" ("+t.assignee+")":""),"task","#tasks"));
   S.events.forEach(e=>add(e.date,e.title+(e.time?" · "+e.time:""),"ev","",e));return E.sort((a,b)=>a.d.localeCompare(b.d))}
@@ -92,7 +93,7 @@ function renderCal(){const body=$("#cal-body");if(!body)return;const [y,m]=calM.
    if(w<5||new Date(start.getFullYear(),start.getMonth(),start.getDate()+35).getMonth()===m-1)html+=`<tr>${row}</tr>`}
   body.innerHTML=html;$$("#cal-body td").forEach(td=>td.onclick=()=>canWrite&&eventForm(null,td.dataset.d));
   const L=E.filter(e=>e.d.startsWith(calM));$("#cal-lh").textContent=`${first.toLocaleDateString(undefined,{month:"long"})}: ${L.length} item${L.length===1?"":"s"}`;
-  $("#cal-list").innerHTML=L.length?L.map((e,i)=>`<a href="${e.h||"#calendar"}" data-ei="${i}"><span><span class="ev k-${e.k}" style="display:inline-block;margin-right:6px">${{task:"Task",pub:"PubCon",due:"Deadline",ev:"Event"}[e.k]}</span>${esc(e.t)}${e.o&&e.o.place?` <span class="small">· ${esc(e.o.place)}</span>`:""}</span><span class="small" style="white-space:nowrap">${esc(fmtDate(e.d))}</span></a>`).join(""):`<div class="small">Nothing dated this month.</div>`;
+  $("#cal-list").innerHTML=L.length?L.map((e,i)=>`<a href="${e.h||"#calendar"}" data-ei="${i}"><span><span class="ev k-${e.k}" style="display:inline-block;margin-right:6px">${{task:"Task",pub:"PubCon / hearing",due:"Deadline",ev:"Event"}[e.k]}</span>${esc(e.t)}${e.o&&e.o.place?` <span class="small">· ${esc(e.o.place)}</span>`:""}</span><span class="small" style="white-space:nowrap">${esc(fmtDate(e.d))}</span></a>`).join(""):`<div class="small">Nothing dated this month.</div>`;
   $$("#cal-list a").forEach(a=>{const e=L[+a.dataset.ei];if(e.o)a.onclick=x=>{x.preventDefault();canWrite&&eventForm(e.o)}});renderCal.L=L}
 const shift=n=>{const [y,m]=calM.split("-").map(Number);const d=new Date(y,m-1+n,1);calM=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");renderCal()};
 $("#cal-prev").onclick=()=>shift(-1);$("#cal-next").onclick=()=>shift(1);$("#cal-today").onclick=()=>{calM=today().slice(0,7);renderCal()};$("#cal-add").onclick=()=>eventForm(null);
