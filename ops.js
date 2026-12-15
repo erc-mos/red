@@ -218,13 +218,13 @@ function myQueue(){const ov=$("#v-overview");if(!ov)return;let box=$("#ov-mine")
   box.querySelectorAll("[data-rqa]").forEach(a=>a.onclick=()=>{rqAge=a.dataset.rqa;rqRep=""})}
 /* Needs attention: point "not yet reviewed" at the queue and add "Draft notices" to DU items */
 function attnPlus(){const el=$("#ov-attn");if(!el)return;el.querySelectorAll("a").forEach(a=>{const t=a.textContent;if(/not yet reviewed/.test(t))a.setAttribute("href","#review");
-  const m=t.match(/^(.+?) · (.+?): .*(no record yet|deficient, late or noncompliant)/);if(m&&!a.querySelector("[data-ng]")){const r=sortedReports().find(x=>(x.short||x.name)===m[1]);if(!r)return;const b=document.createElement("button");b.className="btn sm";b.dataset.ng="1";b.textContent="Draft notices";b.style.marginLeft="8px";
+  const m=t.match(/^(.+?) · (.+?): .*(no record yet|deficient, late or noncompliant)/);if(m&&!a.querySelector("[data-ng]")){const r=sortedReports().find(x=>(x.short||x.name)===m[1]);if(!r)return;const b=document.createElement("button");b.className="btn sm";b.dataset.ng="1";b.textContent="Draft notices";b.style.cssText="margin-left:auto;margin-right:8px;flex:none";
     b.onclick=e=>{e.preventDefault();e.stopPropagation();noticeGen({rep:r.id,per:m[2],st:/no record/.test(m[3])?"No record":"open"})};const c=a.lastElementChild;a.insertBefore(b,c&&c!==a.firstElementChild?c:null)}})}
 
 /* ======================= 3. DU profile drawer ======================= */
 function openDrawer(code){if(!code)return;code=String(code).trim();const d=(S.dus||[]).find(x=>normCode(x.code)===normCode(code));const c=typeof ducFor==="function"?ducFor(code):null;
   if(!d&&!c){toast("No DU called "+code);return}const C=duContacts(code);const reps=sortedReports().filter(r=>r.entities==="DU");
-  const tl=reps.map(r=>{const pers=(r.periods||[]).slice(0,10);const items=pers.map(p=>{const s=subFor(r,code,p);return{p,s,st:s?s.status:"No record"}});
+  const tl=reps.filter(r=>entitiesFor(r).some(e=>normCode(e.code)===normCode(code))).map(r=>{const pers=(r.periods||[]).slice(0,10);const items=pers.map(p=>{const s=subFor(r,code,p);return{p,s,st:s?s.status:"No record"}});
     return{r,items,n:{comp:items.filter(x=>x.st==="Compliant").length,iss:items.filter(x=>/Deficient|Late|Noncompliant/.test(x.st)).length,miss:items.filter(x=>x.st==="No record").length,rev:items.filter(x=>RQ_ST.includes(x.st)).length}}});
   const tot=tl.reduce((o,x)=>{for(const k in x.n)o[k]=(o[k]||0)+x.n[k];return o},{});
   const nm=duName(code);const re=new RegExp("\\b"+normCode(code).replace(/[^A-Z0-9]/gi,"[^A-Za-z0-9]?")+"\\b","i");

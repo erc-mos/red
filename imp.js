@@ -38,8 +38,8 @@ function matchDU(v,ix,ents){v=String(v||"").trim();if(!v)return null;const tryK=
   return null}
 /* ---------- value normalisers ---------- */
 function normStatus(v){const t=String(v||"").trim().toLowerCase();if(!t)return null;
-  if(/^(n\/?a|exempt|not applicable)/.test(t))return"Exempt";if(/non.?compli|no submission|not submitted|did not submit|^none$|missing/.test(t))return"Noncompliant";
-  if(/late/.test(t))return"Late";if(/defici|incomplete|lacking|insufficient/.test(t))return"Deficient";if(/under review|for review|evaluat/.test(t))return"Under review";
+  if(/^(n\/?a|exempt|not applicable)/.test(t))return"Exempt";if(/defici|incomplete|lacking|insufficient/.test(t))return"Deficient";if(/non.?compli|no submission|not submitted|did not submit|^none$|missing/.test(t))return"Noncompliant";
+  if(/late/.test(t))return"Late";if(/under review|for review|evaluat/.test(t))return"Under review";
   if(/^compli|complied|^complete|^ok$|^yes$|✓|✔/.test(t))return"Compliant";if(/received|submitted|filed/.test(t))return"Received";
   const ex=STATUSES.find(s=>s.toLowerCase()===t);return ex||null}
 const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
@@ -72,7 +72,7 @@ function preview(){const out=$("#bi-out");const r=reps().find(x=>x.id===rep);if(
     const newSt=stt||(cur?cur.status:"Received");let act=err?"skip":!cur?"new":(onlyBlank?"keep":(cur.status!==newSt||(rc&&rc!==cur.received)||(rm&&!String(cur.remarks||"").includes(rm))?"change":"same"));
     return{i,raw,m,p,stt:newSt,rc,rm,cur,act,err}});
   const dups={};plan.filter(x=>x.m&&x.p&&x.act!=="skip").forEach(x=>{const k=x.m.code+"|"+x.p;(dups[k]=dups[k]||[]).push(x)});Object.values(dups).forEach(L=>{if(L.length>1)L.slice(0,-1).forEach(x=>{x.act="skip";x.err="duplicate row (the last one is used)"})});
-  const tr={};plan.filter(x=>x.act==="new"||x.act==="change").forEach(x=>{const k=`${x.cur?x.cur.status:"No record"} → ${x.stt}`;tr[k]=(tr[k]||0)+1});
+  const tr={};plan.filter(x=>x.act==="new"||x.act==="change").forEach(x=>{const k=x.cur&&x.cur.status===x.stt?`${x.stt} (date or remarks only)`:`${x.cur?x.cur.status:"No record"} → ${x.stt}`;tr[k]=(tr[k]||0)+1});
   const n=k=>plan.filter(x=>x.act===k).length;const unk=plan.filter(x=>x.err==="DU not recognised");
   const opts=[...new Set([...(S.dus||[]).map(d=>d.code)])].filter(c=>ents.has(normCode(c))).sort();
   out.innerHTML=`<div class="callout" style="margin-top:12px"><b>${esc(fileName||"Pasted rows")}</b> · ${rows.length} rows · ${esc(r.name)}${cols.period==null?` · period ${esc(per)} for every row`:""}</div>
