@@ -29,7 +29,7 @@ sec.innerHTML=`<div class="vh"><div><h2>PubCon Desk</h2><p class="lede">Your Pub
 const foot=document.querySelector("main footer.pg");foot?foot.parentNode.insertBefore(sec,foot):document.querySelector("main").appendChild(sec);
 const nav=$("#nav").querySelector('a[data-v="consultations"]');if(nav)nav.insertAdjacentHTML("afterend",`<a href="#pubcon" data-v="pubcon">PubCon Desk</a>`);
 const frame=$("#pk-frame");
-function open(){if(!frame.src)frame.src="pubcon-desk.html?v=2"}
+function open(){if(!frame.src)frame.src="pubcon-desk.html?v=3"}
 window.addEventListener("hashchange",()=>{if(location.hash==="#pubcon")open()});
 window.redOpenPubcon=()=>{location.hash="#pubcon"};
 $("#pk-tools").onclick=()=>{const q=$("#pk-q");q.hidden=!q.hidden;if(!q.hidden&&!$("#pq-d").value)$("#pq-d").value=today()};

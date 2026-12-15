@@ -1512,14 +1512,34 @@ function renderReview(p,box,S){
    ${S.rules&&S.comments.length?`<div class="review"><table><thead><tr><th>From</th><th>Their reference</th><th>Comment</th><th style="min-width:280px">Goes under</th></tr></thead><tbody>
    ${S.comments.map((c,i)=>`<tr data-c="${i}" class="${c.row==null?"nomatch":""}"><td><b>${esc(c.short)}</b></td><td>${esc(c.ref||"—")}</td><td><div class="ex">${esc((c.discussion||c.suggestion||"").slice(0,160))}${(c.discussion||c.suggestion||"").length>160?"…":""}</div></td>
      <td><select aria-label="Provision">${opts.replace(`value="${c.row??""}"`,`value="${c.row??""}" selected`)}</select></td></tr>`).join("")}</tbody></table></div>
-   <p style="font-size:12px;color:var(--muted)">Rows in amber had no clear section reference and sit under General / Other Comments. Pick a provision to move them.</p>`:""}`;
+   <p style="font-size:12px;color:var(--muted)">Rows in amber had no clear section reference and sit under General / Other Comments. Pick a provision to move them.</p>
+   <div id="mx"></div>`:""}`;
   box.querySelectorAll("tr[data-s]").forEach(tr=>{const s=S.stakeholders[+tr.dataset.s];
     tr.querySelectorAll("[data-f]").forEach(inp=>inp.onchange=e=>{const f=e.target.dataset.f;const old=s[f];s[f]=e.target.value;
       if(f==="company"||f==="short")S.comments.filter(c=>c.file===s.file).forEach(c=>{c[f]=e.target.value})})});
   box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const s=S.stakeholders.splice(+b.dataset.rm,1)[0];S.comments=S.comments.filter(c=>c.file!==s.file);renderReview(p,box,S);});
   box.querySelectorAll("tr[data-c] select").forEach(sel=>sel.onchange=e=>{const c=S.comments[+e.target.closest("tr").dataset.c];c.row=e.target.value===""?null:+e.target.value;c.match="manual";e.target.closest("tr").classList.toggle("nomatch",c.row==null)});
   const clr=box.querySelector("#clr");clr.onclick=()=>{S.stakeholders=[];S.comments=[];S.out2=[];paneGen(p,box.closest(".pane"))};
+  renderMatrix(p,box,S);
 }
+/* Comment matrix: comments grouped by provision, side by side, with RED's disposition and ERC remarks per provision.
+   Saved with the consultation; written into the ERC Remarks column of the consolidated comments workbook and PDF. */
+const DISP=["Adopted","Partly adopted","Not adopted","Clarified","Noted"];
+const mxKey=(S,row)=>row==null?"general":(()=>{const r=S.rules&&S.rules.rows[row];return r?(r.section+"|"+G.norm(r.text).slice(0,60)):"row"+row})();
+function applyMatrix(p,S){const M=p.matrix||{};const groups=new Map();S.comments.forEach(c=>{const k=mxKey(S,c.row);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(c)});
+  groups.forEach((L,k)=>{const m=M[k];L.forEach((c,i)=>{if(c._ownRemark==null)c._ownRemark=c.remarks||"";c.remarks=m&&(m.d||m.t)&&i===0?[m.d,m.t].filter(Boolean).join(". "):c._ownRemark})});return groups}
+function renderMatrix(p,box,S){const el=box.querySelector("#mx");if(!el||!S.rules||!S.comments.length)return;const groups=applyMatrix(p,S);const M=p.matrix||{};
+  const order=[...groups.keys()].sort((a,b)=>{const ra=groups.get(a)[0].row,rb=groups.get(b)[0].row;return(ra==null?1e9:ra)-(rb==null?1e9:rb)});
+  const done=order.filter(k=>M[k]&&(M[k].d||M[k].t)).length;
+  el.innerHTML=`<h3 style="margin:18px 0 4px">Comment matrix · RED disposition</h3><p style="font-size:12.5px;color:var(--muted)">${order.length} provisions with comments · <b>${done}</b> with a disposition. Comments on the same provision are side by side; write RED's position once per provision. It is saved with this consultation and goes into the ERC Remarks column when you generate the consolidated comments.</p>
+   ${order.map(k=>{const L=groups.get(k);const r=L[0].row==null?null:S.rules.rows[L[0].row];const m=M[k]||{};
+     return`<div class="mxp" data-k="${esc(k)}" style="border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;margin:10px 0">
+      <div style="font-size:12.5px"><b>${esc(r?r.section:"General / Other Comments")}</b> ${r?`<span style="color:var(--muted)">${esc(r.text.slice(0,220))}${r.text.length>220?"…":""}</span>`:""}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:8px 0">${L.map(c=>`<div style="background:rgba(127,127,127,.07);border-radius:8px;padding:8px;font-size:12.5px"><b>${esc(c.short||c.company)}</b>${c.group&&c.group!=="on_time"?` <span style="color:var(--warn)">(${esc(c.group)})</span>`:""}<div>${esc((c.discussion||"").slice(0,400))}</div>${c.suggestion?`<div style="margin-top:4px"><i>Proposed:</i> ${esc(c.suggestion.slice(0,400))}</div>`:""}</div>`).join("")}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start"><select data-d aria-label="Disposition"><option value="">Disposition…</option>${DISP.map(d=>`<option ${m.d===d?"selected":""}>${d}</option>`).join("")}</select>
+      <textarea data-t rows="2" style="flex:1;min-width:240px" placeholder="RED staff recommendation / ERC remarks for this provision">${esc(m.t||"")}</textarea></div></div>`}).join("")}`;
+  el.querySelectorAll(".mxp").forEach(d=>{const k=d.dataset.k;const put=()=>{const v={d:d.querySelector("[data-d]").value,t:d.querySelector("[data-t]").value.trim()};p.matrix=p.matrix||{};p.matrix[k]=v;applyMatrix(p,S);save(p.id,{matrix:{[k]:v}})};
+    d.querySelector("[data-d]").onchange=put;d.querySelector("[data-t]").onchange=put})}
 
 function paneMail(p,el){
   const A=anchors(p),L=p.links||{};const ss=(p.sessions||[]).filter(s=>s.date);
