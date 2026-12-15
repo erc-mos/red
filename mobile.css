@@ -1,0 +1,24 @@
+/* RED portal: phone layout (loaded after the main styles). */
+@media (max-width:640px){
+  header.top{padding:10px 12px;gap:6px 8px}
+  header.top .logo{width:30px;height:30px}
+  header.top h1{font-size:15px}
+  header.top .sub,header.top #me{display:none}
+  header.top .btn.sm{padding:4px 9px;font-size:12px;margin-left:0!important}
+  header.top .search{order:9}
+  .hubtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .hubtabs::-webkit-scrollbar{display:none}
+  .hubtabs a{padding:8px 11px;flex:none}
+  main{padding:12px 10px 70px}
+  .card{padding:12px}
+  .stat .n{font-size:21px;overflow-wrap:anywhere}
+  .kv{grid-template-columns:92px 1fr;font-size:13px}
+  input,select,textarea{font-size:16px}
+  .ov{padding:0;align-items:stretch}
+  .dlg,.dlg.wide{width:100%;min-height:100%;border-radius:0}
+  .tbl th,.tbl td{padding:6px 8px}
+  #rr-body table tr>:first-child{position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:1px 0 0 var(--line)}
+  #rr-body table thead tr>:first-child{z-index:2;background:var(--grey)}
+  #v-accomp table{display:block;overflow-x:auto;max-width:100%}
+  .cnd-chart .lg{gap:10px}
+}
