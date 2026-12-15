@@ -28,6 +28,7 @@ const css=`
 .attn a{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13.5px}
 .attn a:last-child{border:0}.attn a:hover{color:var(--green)}
 .qa{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.qa a{text-decoration:none}
 @media (max-width:900px){.res{flex-direction:column;gap:2px}.res .d{white-space:normal}}
 `;
 const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
@@ -250,7 +251,7 @@ $("#ov-stats").insertAdjacentHTML("afterend",`<div class="card" style="margin-to
 function overviewPlus(){const el=$("#ov-attn");if(!el)return;const it=[];
   const pend=(S.corr||[]).filter(c=>c.state!=="Completed");const dorm=pend.filter(c=>corrCatOf(c)==="Dormant").length,fu=pend.filter(c=>corrCatOf(c)==="For Follow Up").length,nw=pend.filter(c=>corrCatOf(c)==="New").length;
   if(nw)it.push([`${nw} new correspondence${nw===1?"":"s"} this week`,"#corr","blue"]);if(fu)it.push([`${fu} correspondence${fu===1?"":"s"} for follow-up (8–30 days)`,"#corr","sun"]);if(dorm)it.push([`${dorm} correspondence${dorm===1?"":"s"} dormant for over 30 days`,"#corr","red"]);
-  sortedReports().filter(r=>r.entities==="DU").forEach(r=>{const p=curPer(r);if(!p)return;const s=periodStats(r,p);if(s.missing)it.push([`${r.short||r.name} · ${p}: ${s.missing} of ${s.expected} DUs have no filing`,"#rr/"+r.id,"sun"]);if(s.iss)it.push([`${r.short||r.name} · ${p}: ${s.iss} deficient, late or noncompliant`,"#rr/"+r.id,"red"])});
+  sortedReports().filter(r=>r.entities==="DU").forEach(r=>{const p=curPer(r);if(!p)return;const s=periodStats(r,p);const nr=entitiesFor(r).filter(e=>!subFor(r,e.code,p)).length;if(nr)it.push([`${r.short||r.name} · ${p}: ${nr} of ${s.expected} DUs have no record yet`,"#rr/"+r.id,"sun"]);if(s.iss)it.push([`${r.short||r.name} · ${p}: ${s.iss} deficient, late or noncompliant`,"#rr/"+r.id,"red"])});
   const rv=S.subs.filter(s=>s.status==="Received").length;if(rv)it.push([`${rv.toLocaleString()} filings received and not yet reviewed`,"#rr/nm","blue"]);
   S.rules.filter(r=>r.kind==="pending"&&r.target&&r.target<today()).forEach(r=>it.push([`Past target date: ${r.title}`,"#pending","red"]));
   upcoming(30).slice(0,4).forEach(([d,t,h])=>it.push([`${t} — ${fmtDate(d)}`,h,"green"]));

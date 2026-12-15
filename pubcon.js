@@ -119,7 +119,7 @@ $("#pk-sel").onchange=e=>{if(dirty&&!confirmLeave())return draw();pick(e.target.
 const confirmLeave=()=>true;
 $("#pk-save").onclick=()=>saveKit().catch(e=>toast(e.message||String(e)));
 $("#pk-new").onclick=()=>{const before=new Set(S.cons.map(c=>c.id));editCons(null);const t=setInterval(()=>{const n=S.cons.find(c=>!before.has(c.id));if(n){clearInterval(t);pick(n.id)}},800);setTimeout(()=>clearInterval(t),180000)};
-function open(){if(!sel||!cur()){let id="";try{id=localStorage.getItem("red-pk")||""}catch(e){}const L=cons();const up=L.filter(c=>!/concluded/i.test(c.status||"")).at(-1);pick(S.cons.find(c=>c.id===id)?id:(up||L[0]||{}).id||"")}else if(!dirty){K=kitOf(cur());draw()}}
+function open(){if(!sel||!cur()){let id="";try{id=localStorage.getItem("red-pk")||""}catch(e){}const L=cons();const up=L.filter(c=>!/concluded/i.test(c.status||""))[0];pick(S.cons.find(c=>c.id===id)?id:(up||L[0]||{}).id||"")}else if(!dirty){K=kitOf(cur());draw()}}
 window.addEventListener("hashchange",()=>{if(location.hash==="#pubcon")open()});
 window.redOpenPubcon=id=>{if(id)pick(id);location.hash="#pubcon"};
 
