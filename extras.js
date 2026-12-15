@@ -82,6 +82,7 @@ function allDated(){const E=[];const add=(d,t,k,h,o)=>{if(d&&/^\d{4}-\d\d-\d\d/.
   S.cons.forEach(c=>{add(c.deadline,"Comments due: "+c.title,"due","#consultations");const ks=(c.kit&&c.kit.sessions)||[];if(ks.length)ks.forEach(s=>add(s.date,(s.label||"Public consultation")+": "+c.title+(s.time?" · "+s.time:""),"pub","#pubcon"));else add(c.sessionDate,"Consultation: "+c.title,"pub","#consultations");if(c.kit)add(c.kit.additional_comments_deadline,"Additional comments due: "+c.title,"due","#pubcon")});
   S.rcs.forEach(r=>{add(r.nextDate,(r.nextEvent||"Next step")+": "+r.case+" "+(r.charge||""),"due","#cases");(r.events||[]).forEach(e=>add(e.date,e.kind+": ERC Case No. "+(r.case||"")+" "+(r.charge||"")+(e.title?" — "+e.title:""),e.kind==="Hearing"?"pub":"ev","#cases"))});
   (S.meetings||[]).forEach(m=>add(m.date,"Meeting: "+m.title,"ev","#meetings"));
+  (S.pubcons||[]).filter(p=>!p.archived).forEach(p=>{const n=p.short||p.title||"PubCon";add(p.commentDeadline,"Comments due: "+n,"due","#pubcon");add(p.addlDeadline,"Additional comments due: "+n,"due","#pubcon");(p.sessions||[]).forEach(s=>add(s.date,(s.label||"Public consultation")+": "+n+(s.time?" · "+s.time:""),"pub","#pubcon"))});
   S.reports.forEach(r=>add(r.nextDue,"Report due: "+r.name,"due","#rr/"+r.id));
   S.tasks.filter(t=>t.status!=="Done").forEach(t=>add(t.due,"Task: "+t.title+(t.assignee?" ("+t.assignee+")":""),"task","#tasks"));
   S.events.forEach(e=>add(e.date,e.title+(e.time?" · "+e.time:""),"ev","",e));return E.sort((a,b)=>a.d.localeCompare(b.d))}

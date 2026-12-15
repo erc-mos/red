@@ -1,0 +1,1615 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PubCon Desk · RED</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js?v=12"></script>
+<script src="supa.js?v=14"></script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: docket rail (consultations) beside a case file with a date ribbon and tabbed work areas. */
+:root{
+  --bg:#f6f7fa; --panel:#ffffff; --ink:#18213a; --muted:#5b6479; --line:#dfe3ec; --soft:#eef1f7;
+  --accent:#1f4fa8; --accent-ink:#ffffff; --seal:#c8361d;
+  --ok:#1e7a4c; --ok-bg:#e3f3ea; --warn:#9a6200; --warn-bg:#fdf1d8; --bad:#b4261a; --bad-bg:#fbe5e2; --na-bg:#eceef2;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10141f; --panel:#171c2a; --ink:#e6e9f2; --muted:#9aa3b8; --line:#2a3145; --soft:#1e2435;
+  --accent:#7fa6ff; --accent-ink:#0d1220; --seal:#ff7a5c;
+  --ok:#6fd3a0; --ok-bg:#163326; --warn:#f2c46b; --warn-bg:#3a2d12; --bad:#ff8a7a; --bad-bg:#3d1c18; --na-bg:#242a3a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141f; --panel:#171c2a; --ink:#e6e9f2; --muted:#9aa3b8; --line:#2a3145; --soft:#1e2435;
+  --accent:#7fa6ff; --accent-ink:#0d1220; --seal:#ff7a5c;
+  --ok:#6fd3a0; --ok-bg:#163326; --warn:#f2c46b; --warn-bg:#3a2d12; --bad:#ff8a7a; --bad-bg:#3d1c18; --na-bg:#242a3a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid var(--accent);padding-bottom:12px;margin-bottom:18px;position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--seal)}
+.top h1{font-size:30px;letter-spacing:-.01em}
+.top .sub{color:var(--muted);font-size:13px}
+.save{font-size:12px;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{padding:3px 9px;font-size:12px}
+.btn.danger{color:var(--bad)}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.rail{display:flex;flex-direction:column;gap:8px}
+.rail .label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 2px}
+.case{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.case[aria-current="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.case .short{font-family:var(--display);font-size:18px;font-weight:600}
+.case .t{color:var(--muted);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.case .meta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.p-done{background:var(--ok-bg);color:var(--ok)} .p-doing{background:var(--warn-bg);color:var(--warn)}
+.p-late{background:var(--bad-bg);color:var(--bad)} .p-todo{background:var(--soft);color:var(--muted)} .p-na{background:var(--na-bg);color:var(--muted)}
+.main{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0}
+.head{padding:18px 20px 8px}
+.case-no{font-family:var(--mono);font-size:12px;color:var(--seal);letter-spacing:.04em}
+.head h2{font-size:24px;margin:2px 0 6px}
+.head .t{color:var(--muted);max-width:80ch}
+.ribbon{overflow-x:auto;padding:8px 20px 16px}
+.ribbon svg{display:block;min-width:640px;width:100%;height:auto}
+.stats{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 12px;font-size:13px;color:var(--muted)}
+.stats b{color:var(--ink);font-family:var(--mono)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 12px;border-bottom:2px solid transparent;color:var(--muted);font-weight:500;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.pane{padding:16px 20px 22px}
+.phase{margin-bottom:18px}
+.phase h3{font-size:17px;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.phase h3 small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted)}
+.task{display:grid;grid-template-columns:118px minmax(0,1fr) 128px 74px;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+@media (max-width:640px){.task{grid-template-columns:110px minmax(0,1fr)}.task .due,.task .own{grid-column:2}}
+.task select{width:100%;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--panel);font-size:12.5px;font-weight:600}
+.task select.s-done{background:var(--ok-bg);color:var(--ok)} .task select.s-doing{background:var(--warn-bg);color:var(--warn)} .task select.s-na{background:var(--na-bg);color:var(--muted)}
+.task .what{min-width:0}
+.task .what .n{font-weight:500}
+.task .what .h{font-size:12px;color:var(--muted)}
+.task .what input{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;font-size:12.5px;padding:2px 0;color:var(--muted)}
+.task .due{font-family:var(--mono);font-size:12px}
+.task .due input{width:100%;border:1px solid var(--line);border-radius:6px;padding:3px 4px;background:var(--panel);font-family:var(--mono);font-size:12px}
+.task .due .rel{display:block;color:var(--muted);font-size:11px}
+.task .due .rel.late{color:var(--bad);font-weight:600}
+.task .own input{width:100%;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--panel);font-size:12px;text-transform:uppercase}
+.claude{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 16px}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.f input,.f select,.f textarea{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel);min-width:0;width:100%}
+.f textarea{min-height:60px;resize:vertical}
+.sec-title{font-family:var(--display);font-size:17px;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.session{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--soft)}
+.links{display:flex;flex-direction:column;gap:0}
+.link{display:grid;grid-template-columns:220px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+@media (max-width:640px){.link{grid-template-columns:minmax(0,1fr) auto}.link .lab{grid-column:1/-1}}
+.link .lab{font-weight:500}
+.link input{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--panel);width:100%;min-width:0;font-family:var(--mono);font-size:12px}
+.link .acts{display:flex;gap:6px}
+.link a{font-size:12px;color:var(--accent)}
+pre.copy{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12px;margin:6px 0 4px;max-height:420px;overflow:auto}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.card h4{margin:0 0 4px;font-size:14px}
+.card p{margin:0 0 6px;color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:13px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:13px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.gen-step{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.gen-step h3{font-size:18px;margin-bottom:2px}
+.gen-step .lead{color:var(--muted);font-size:13px;margin:0 0 12px}
+.drop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px dashed var(--line);border-radius:8px;padding:12px;background:var(--soft)}
+.drop.over{border-color:var(--accent)}
+.drop input[type=file]{max-width:100%}
+.drop .fname{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.outs{display:flex;flex-direction:column;margin-top:12px}
+.out{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.out .nm{font-family:var(--mono);font-size:12.5px;min-width:0;overflow-wrap:anywhere}
+.out .kind{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:8px}
+.warn-list{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:12.5px}
+.warn-list ul{margin:4px 0 0;padding-left:18px}
+.review{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:8px}
+.review table{border-collapse:collapse;width:100%;min-width:760px;font-size:12.5px}
+.review th{background:var(--soft);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.review td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.review td input,.review td select{width:100%;border:1px solid var(--line);border-radius:5px;padding:3px 5px;background:var(--panel);font-size:12px}
+.review td .ex{color:var(--muted);max-width:42ch}
+.review tr.nomatch td{background:var(--warn-bg)}
+.busy{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.busy::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.busy::before{animation:none}}
+.subtabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+body.embed .top h1,body.embed .top .sub{display:none}body.embed .top{border-bottom-width:2px;padding-bottom:8px;margin-bottom:14px;justify-content:flex-end}body.embed .wrap{padding-top:8px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>PubCon Desk</h1>
+      <div class="sub">Public consultations on draft ERC rules · checklist, links, emails, and the documents themselves</div>
+    </div>
+    <div class="row">
+      <span class="save" id="saveState">Loading…</span>
+      <button class="btn primary" id="newBtn" type="button">New consultation</button>
+    </div>
+  </header>
+  <div id="banner"></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Consultations"></nav>
+    <main class="main" id="main"><div class="empty">Loading consultations…</div></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+
+<script>
+if(window.self!==window.top)document.body.classList.add("embed");
+/* ---------- calendar helpers ---------- */
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const iso=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`:"";
+const erc=s=>{const d=typeof s==="string"?pd(s):s;return d?`${String(d.getDate()).padStart(2,"0")} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`:"—"};
+const ercDow=s=>{const d=pd(s);return d?`${erc(d)} (${DOW[d.getDay()]})`:"—"};
+const shortD=s=>{const d=typeof s==="string"?pd(s):s;return d?`${String(d.getDate()).padStart(2,"0")} ${MONTHS[d.getMonth()].slice(0,3)}`:"—"};
+function addWD(s,n){const d=pd(s);if(!d)return"";let left=Math.abs(n),step=n<0?-1:1;while(left){d.setDate(d.getDate()+step);if(d.getDay()%6)left--}return iso(d)}
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const daysFrom=s=>Math.round((pd(s)-today())/864e5);
+const relText=n=>n===0?"today":n===1?"tomorrow":n===-1?"yesterday":n>0?`in ${n} days`:`${-n} days ago`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ===================== PubCon document generator (runs in the browser) ===================== */
+const NS = {
+  w: "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+  r: "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+  a: "http://schemas.openxmlformats.org/drawingml/2006/main",
+  p: "http://schemas.openxmlformats.org/presentationml/2006/main",
+  pr: "http://schemas.openxmlformats.org/package/2006/relationships",
+  ct: "http://schemas.openxmlformats.org/package/2006/content-types",
+  xml: "http://www.w3.org/XML/1998/namespace",
+};
+const REL_LINK = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink";
+const REL_SLIDE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide";
+const REL_LAYOUT = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout";
+const MIME = {
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  pdf: "application/pdf", zip: "application/zip",
+};
+const G = {}; // generator namespace
+
+/* ---------- small helpers ---------- */
+G.clean = s => String(s ?? "").replace(/ /g, " ").replace(/[­¬]+-?\s?/g, "-").replace(/[ \t]+/g, " ").trim();
+G.xesc = s => String(s ?? "").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+G.fmt = s => { const d = typeof s === "string" ? pd(s) : s; return d ? `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : "__ ________ ____"; };
+G.year = cfg => (pd(cfg.comment_deadline) || new Date()).getFullYear();
+G.safe = s => String(s || "PubCon").replace(/[\\/:*?"<>|]+/g, "").trim();
+const kids = (el, ns, ln) => Array.from(el.childNodes).filter(n => n.nodeType === 1 && n.namespaceURI === ns && (!ln || n.localName === ln));
+const desc = (el, ns, ln) => Array.from(el.getElementsByTagNameNS(ns, ln));
+const parseXml = s => new DOMParser().parseFromString(s, "application/xml");
+const serial = d => { let s = new XMLSerializer().serializeToString(d); if (!s.startsWith("<?xml")) s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + s; return s; };
+
+G.loadTemplate = async name => {
+  // templates ship beside the page as base64 text (office files can't be published directly)
+  const res = await dataFetch("pubcon/" + name + ".b64.txt");
+  if (!res.ok) throw new Error(`Template ${name} could not be loaded (${res.status}).`);
+  const bin = atob((await res.text()).trim());
+  const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+};
+G.zipXml = async (zip, path) => parseXml(await zip.file(path).async("string"));
+G.putXml = (zip, path, doc) => zip.file(path, serial(doc));
+
+/* ---------- Word text + run editing ---------- */
+G.wText = p => {
+  let out = "";
+  const walk = n => {
+    for (const c of n.childNodes) {
+      if (c.nodeType !== 1) continue;
+      const ln = c.localName;
+      if (["drawing", "pict", "AlternateContent", "del", "txbxContent", "instrText"].includes(ln)) continue;
+      if (c.namespaceURI === NS.w && ln === "t") out += c.textContent;
+      else if (c.namespaceURI === NS.w && ln === "tab") out += "\t";
+      else if (c.namespaceURI === NS.w && (ln === "br" || ln === "cr")) out += "\n";
+      else walk(c);
+    }
+  };
+  walk(p);
+  return out;
+};
+const RPR_ORDER = ["rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps", "strike", "dstrike", "outline", "shadow", "emboss", "imprint", "noProof", "snapToGrid", "vanish", "webHidden", "color", "spacing", "w", "kern", "position", "sz", "szCs", "highlight", "u", "effect", "bdr", "shd", "fitText", "vertAlign", "rtl", "cs", "em", "lang", "eastAsianLayout", "specVanish", "oMath"];
+function rprSet(doc, rpr, ln, attrs) {
+  kids(rpr, NS.w, ln).forEach(x => rpr.removeChild(x));
+  if (attrs === null) return;
+  const el = doc.createElementNS(NS.w, "w:" + ln);
+  for (const k in attrs) el.setAttributeNS(NS.w, "w:" + k, attrs[k]);
+  const idx = RPR_ORDER.indexOf(ln);
+  const after = kids(rpr, NS.w).find(c => RPR_ORDER.indexOf(c.localName) > idx);
+  rpr.insertBefore(el, after || null);
+}
+function relsManager(zip, path, doc) {
+  const root = doc.documentElement;
+  return {
+    add(url) {
+      const ids = kids(root, NS.pr, "Relationship").map(r => +(r.getAttribute("Id").replace(/\D/g, "")) || 0);
+      const id = "rId" + (Math.max(0, ...ids) + 1);
+      const el = doc.createElementNS(NS.pr, "Relationship");
+      el.setAttribute("Id", id); el.setAttribute("Type", REL_LINK); el.setAttribute("Target", url); el.setAttribute("TargetMode", "External");
+      root.appendChild(el); return id;
+    },
+    save() { G.putXml(zip, path, doc); },
+  };
+}
+G.setPara = (doc, p, segs, rels) => {
+  const firstR = desc(p, NS.w, "r").find(r => kids(r, NS.w, "rPr").length);
+  const base = firstR ? kids(firstR, NS.w, "rPr")[0].cloneNode(true) : null;
+  for (const c of Array.from(p.childNodes)) {
+    if (c.nodeType === 1 && ["r", "hyperlink", "ins", "del", "proofErr", "bookmarkStart", "bookmarkEnd", "smartTag", "fldSimple", "sdt"].includes(c.localName)) p.removeChild(c);
+  }
+  for (let s of segs) {
+    if (typeof s === "string") s = [s, {}];
+    const [text, st] = s;
+    const r = doc.createElementNS(NS.w, "w:r");
+    const rpr = base ? base.cloneNode(true) : doc.createElementNS(NS.w, "w:rPr");
+    rprSet(doc, rpr, "b", st.bold ? {} : { val: "0" });
+    rprSet(doc, rpr, "bCs", st.bold ? {} : { val: "0" });
+    rprSet(doc, rpr, "i", st.italic ? {} : { val: "0" });
+    rprSet(doc, rpr, "iCs", st.italic ? {} : { val: "0" });
+    if (st.link) { rprSet(doc, rpr, "color", { val: "0563C1" }); rprSet(doc, rpr, "u", { val: "single" }); }
+    r.appendChild(rpr);
+    if (st.br) {
+      const br = doc.createElementNS(NS.w, "w:br"); if (st.br === "page") br.setAttributeNS(NS.w, "w:type", "page"); r.appendChild(br);
+    } else {
+      const t = doc.createElementNS(NS.w, "w:t"); t.setAttributeNS(NS.xml, "xml:space", "preserve"); t.textContent = text; r.appendChild(t);
+    }
+    if (st.link && rels) {
+      const h = doc.createElementNS(NS.w, "w:hyperlink"); h.setAttributeNS(NS.r, "r:id", rels.add(st.link)); h.appendChild(r); p.appendChild(h);
+    } else p.appendChild(r);
+  }
+};
+G.setCell = (doc, tc, text, style = {}) => {
+  const ps = kids(tc, NS.w, "p");
+  const lines = String(text).split("\n");
+  ps.slice(1).forEach(x => tc.removeChild(x));
+  G.setPara(doc, ps[0], [[lines[0], style]]);
+  for (const line of lines.slice(1)) {
+    const np = ps[0].cloneNode(true); tc.appendChild(np); G.setPara(doc, np, [[line, style]]);
+  }
+};
+const dropDrawings = p => desc(p, NS.w, "drawing").concat(desc(p, NS.w, "pict")).forEach(d => {
+  let n = d; while (n && !(n.localName === "r" && n.namespaceURI === NS.w)) n = n.parentNode;
+  if (n && n.parentNode) n.parentNode.removeChild(n);
+});
+
+/* ---------- dates in sentences ---------- */
+G.joinDates = sessions => {
+  const ds = [...new Set(sessions.filter(s => s.date).map(s => s.date))].sort().map(pd);
+  if (!ds.length) return "__";
+  if (ds.length === 1) return G.fmt(ds[0]);
+  if (ds.every(d => d.getMonth() === ds[0].getMonth() && d.getFullYear() === ds[0].getFullYear())) {
+    const days = ds.map(d => String(d.getDate()).padStart(2, "0"));
+    return days.slice(0, -1).join(", ") + " and/or " + days[days.length - 1] + " " + G.fmt(ds[0]).split(" ").slice(1).join(" ");
+  }
+  const parts = ds.map(G.fmt); return parts.slice(0, -1).join(", ") + " and/or " + parts[parts.length - 1];
+};
+const DEFAULT_VENUE = "11th Floor Multi-purpose Hall, Energy Regulatory Commission, Exquadra Tower 1 Jade Drive, Ortigas Center, Brgy. San Antonio, Pasig City";
+const ATTEND_VENUE = "ERC Multipurpose Hall, 11th Floor, Exquadra Tower, 1 Jade Drive, Ortigas Center, Brgy. San Antonio, Pasig City";
+
+/* ===================== Stage 1: posting documents ===================== */
+G.notice = async cfg => {
+  const zip = await JSZip.loadAsync(await G.loadTemplate("notice_template.docx"));
+  const doc = await G.zipXml(zip, "word/document.xml");
+  const relDoc = await G.zipXml(zip, "word/_rels/document.xml.rels");
+  const rels = relsManager(zip, "word/_rels/document.xml.rels", relDoc);
+  const caseNo = cfg.case_no || `${G.year(cfg)}-___RM`;
+  for (const path of Object.keys(zip.files).filter(f => /^word\/header\d+\.xml$/.test(f))) {
+    const h = await G.zipXml(zip, path);
+    desc(h, NS.w, "p").forEach(p => { if (G.wText(p).toUpperCase().startsWith("ERC CASE NO")) G.setPara(h, p, [[`ERC CASE NO. ${caseNo}`, { bold: true }]]); });
+    G.putXml(zip, path, h);
+  }
+  const body = desc(doc, NS.w, "body")[0];
+  const tables = kids(body, NS.w, "tbl");
+  desc(tables[0], NS.w, "p").forEach(p => {
+    const t = G.wText(p);
+    if (t.startsWith("IN RE")) G.setPara(doc, p, [["IN RE: ", { bold: true }], [cfg.title_caps, { bold: true }]]);
+    else if (t.toUpperCase().startsWith("ERC CASE NO")) G.setPara(doc, p, [[`ERC CASE NO. ${caseNo}`, { bold: true }]]);
+  });
+  const deadline = G.fmt(cfg.comment_deadline);
+  const titleSeg = [["draft ", {}], [cfg.title, { italic: true }]];
+  const n = cfg.sessions.length > 1;
+  for (const p of kids(body, NS.w, "p")) {
+    const t = G.wText(p);
+    if (t.startsWith("Notice is hereby given")) G.setPara(doc, p, [[`Notice is hereby given that, on ${G.fmt(cfg.approval_date)}, the Commission approved for posting on its official website and social media platforms the `, {}], ...titleSeg, [", attached as Annex “A.”", {}]]);
+    else if (t.startsWith("All interested parties may submit")) G.setPara(doc, p, [
+      ["All interested parties may submit their comments using the prescribed template for comments, attached as ", {}],
+      [`Annex “B,” on or before ${deadline}. `, { bold: true }],
+      [`Electronic copies must be officially filed at the Commission’s Central Records Division at ${cfg.records_email}, and a copy must be furnished to the ${cfg.division} through ${cfg.division_email}.`, {}]]);
+    else if (t.startsWith("The public consultation on the")) G.setPara(doc, p, [["The public consultation on the ", {}], ...titleSeg, [" will be conducted on the dates indicated below:", {}]]);
+    else if (t.startsWith("All interested stakeholders who intend")) G.setPara(doc, p, [
+      [`All interested stakeholders who intend to join the ${G.joinDates(cfg.sessions)} scheduled public consultation${n ? "s" : ""} must register using this link: `, {}],
+      [cfg.registration_link || "[REGISTRATION LINK]", cfg.registration_link ? { link: cfg.registration_link } : { bold: true }],
+      [" to access the MS Teams link, copies of the recorded videos of the " + (n ? "physical and virtual public consultations" : "public consultation") + ", and the list of submitted comments.", {}]], rels);
+    else if (t.startsWith("All comments received by the Commission")) G.setPara(doc, p, [["All comments received by the Commission within the prescribed period shall form part of the records of this rule-making proceeding and shall be considered in finalizing the ", {}], ...titleSeg, [".", {}]]);
+    else if (/^MOS/.test(t)) G.setPara(doc, p, [[cfg.initials || "MOS-RED: JGC/ SOM", {}]]);
+    dropDrawings(p);
+  }
+  const sched = tables[1];
+  const rows = kids(sched, NS.w, "tr");
+  const proto = rows[1].cloneNode(true);
+  rows.slice(2).forEach(r => sched.removeChild(r));
+  let tcs = kids(rows[1], NS.w, "tc");
+  G.setCell(doc, tcs[0], deadline); G.setCell(doc, tcs[1], "Deadline for submission of Comments");
+  for (const s of cfg.sessions) {
+    const tr = proto.cloneNode(true); sched.appendChild(tr);
+    tcs = kids(tr, NS.w, "tc");
+    let when = `${G.fmt(s.date)}\n(${s.time || "1:30 P.M."}`;
+    when += (s.mode === "physical" || s.mode === "hybrid") ? `, ${s.venue || DEFAULT_VENUE})` : ")";
+    G.setCell(doc, tcs[0], when); G.setCell(doc, tcs[1], s.label || "Public Consultation");
+  }
+  const sigPs = desc(tables[2], NS.w, "p");
+  sigPs.forEach((p, i) => {
+    const t = G.wText(p).trim();
+    if (t && t === t.toUpperCase() && !t.includes("AUTHORITY") && /[A-Z]/.test(t)) {
+      G.setPara(doc, p, [[cfg.signatory_name, { bold: true }]]);
+      const nx = sigPs[i + 1]; if (nx && G.wText(nx).trim()) G.setPara(doc, nx, [[cfg.signatory_title, { italic: true }]]);
+    }
+  });
+  G.putXml(zip, "word/document.xml", doc); rels.save();
+  return { name: `Notice of Posting ${G.year(cfg)} ${G.safe(cfg.short_name)}.docx`, blob: await zip.generateAsync({ type: "blob", mimeType: MIME.docx }) };
+};
+
+G.annexBDocx = async cfg => {
+  const zip = await JSZip.loadAsync(await G.loadTemplate("annex_b_template.docx"));
+  const doc = await G.zipXml(zip, "word/document.xml");
+  const ps = kids(desc(doc, NS.w, "body")[0], NS.w, "p");
+  G.setPara(doc, ps[0], [[cfg.title_caps, { bold: true }]]);
+  if (G.wText(ps[1]).trim() && !G.wText(ps[1]).startsWith("Company")) ps[1].parentNode.removeChild(ps[1]);
+  G.putXml(zip, "word/document.xml", doc);
+  return { name: `Annex B - Template for Comments ${G.safe(cfg.short_name)}.docx`, blob: await zip.generateAsync({ type: "blob", mimeType: MIME.docx }) };
+};
+
+G.annexBXlsx = async (cfg, rules) => {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await G.loadTemplate("annex_b_template.xlsx"));
+  const ws = wb.worksheets[0];
+  ws.name = "Comments";
+  ws.getCell("A3").value = cfg.title_caps;
+  const cp = o => JSON.parse(JSON.stringify(o || {}));
+  const sBold = cp(ws.getCell("A8").style), sNorm = cp(ws.getCell("A10").style), sB = cp(ws.getCell("B10").style);
+  if (ws.rowCount >= 8) ws.spliceRows(8, ws.rowCount - 7);
+  let r = 8;
+  for (const row of rules.rows) {
+    const bold = ["title", "rule", "heading"].includes(row.kind) || row.i === 0;
+    const c = ws.getCell(r, 1); c.value = row.text; c.style = cp(bold ? sBold : sNorm);
+    ws.getCell(r, 2).style = cp(sB); ws.getCell(r, 3).style = cp(sB);
+    const lines = row.text.split("\n").reduce((a, x) => a + Math.max(1, Math.floor(x.length / 95) + 1), 0);
+    ws.getRow(r).height = Math.min(409, Math.max(15, 12.75 * lines));
+    r++;
+  }
+  ws.views = [{ state: "frozen", ySplit: 7 }];
+  ws.pageSetup.printTitlesRow = "7:7";
+  const buf = await wb.xlsx.writeBuffer();
+  return { name: `${G.safe(cfg.short_name)} Template for Comments.xlsx`, blob: new Blob([buf], { type: MIME.xlsx }) };
+};
+
+G.attendance = async cfg => {
+  const zip = await JSZip.loadAsync(await G.loadTemplate("attendance_template.docx"));
+  const doc = await G.zipXml(zip, "word/document.xml");
+  const body = desc(doc, NS.w, "body")[0];
+  const sect = kids(body, NS.w, "sectPr")[0];
+  const blocks = kids(body, NS.w).filter(e => e.localName !== "sectPr");
+  const proto = blocks.slice(0, 5).map(e => e.cloneNode(true));
+  blocks.forEach(e => body.removeChild(e));
+  let sessions = cfg.sessions.filter(s => s.mode === "physical" || s.mode === "hybrid");
+  if (!sessions.length) sessions = cfg.sessions;
+  const words = cfg.title.split(/\s+/); const half = cfg.title.length / 2;
+  let acc = 0, cut = words.length; for (let i = 0; i < words.length; i++) { acc += words[i].length + 1; if (acc >= half) { cut = i + 1; break; } }
+  sessions.forEach((s, k) => {
+    const els = proto.map(e => e.cloneNode(true));
+    els.forEach(e => body.insertBefore(e, sect));
+    G.setPara(doc, els[0], [[words.slice(0, cut).join(" ") + " ", { bold: true }]]);
+    G.setPara(doc, els[1], [[words.slice(cut).join(" "), { bold: true }], ["", { br: true }], [s.attendance_venue || ATTEND_VENUE, {}]]);
+    G.setPara(doc, els[2], [["Date:", { bold: true }], [" " + G.fmt(s.date), {}]]);
+    if (k < sessions.length - 1) G.setPara(doc, els[4], [["", { br: "page" }]]);
+  });
+  G.putXml(zip, "word/document.xml", doc);
+  return { name: `${G.year(cfg)} ${G.safe(cfg.short_name)} attendance.docx`, blob: await zip.generateAsync({ type: "blob", mimeType: MIME.docx }) };
+};
+
+/* ===================== Reading the draft rules ===================== */
+G.extractRules = async (buf, fileName) => {
+  const zip = await JSZip.loadAsync(buf);
+  const doc = await G.zipXml(zip, "word/document.xml");
+  // numbering formats so auto-numbered items keep (a)/(1)/i. labels
+  const fmt = {}; const counters = {};
+  if (zip.file("word/numbering.xml")) {
+    const nx = await G.zipXml(zip, "word/numbering.xml");
+    const abs = {};
+    desc(nx, NS.w, "abstractNum").forEach(an => {
+      const lv = {};
+      kids(an, NS.w, "lvl").forEach(l => {
+        const g = ln => { const e = kids(l, NS.w, ln)[0]; return e ? e.getAttributeNS(NS.w, "val") : null; };
+        lv[+l.getAttributeNS(NS.w, "ilvl")] = [g("numFmt") || "decimal", g("lvlText") ?? "%1.", +(g("start") || 1)];
+      });
+      abs[an.getAttributeNS(NS.w, "abstractNumId")] = lv;
+    });
+    desc(nx, NS.w, "num").forEach(nm => { const a = kids(nm, NS.w, "abstractNumId")[0]; fmt[nm.getAttributeNS(NS.w, "numId")] = abs[a.getAttributeNS(NS.w, "val")] || {}; });
+  }
+  const render = (n, f) => {
+    if (f === "lowerLetter") return String.fromCharCode(97 + (n - 1) % 26);
+    if (f === "upperLetter") return String.fromCharCode(65 + (n - 1) % 26);
+    if (f === "lowerRoman" || f === "upperRoman") { const v = [[10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]]; let o = "", k = n; for (const [a, s] of v) while (k >= a) { o += s; k -= a; } return f === "upperRoman" ? o.toUpperCase() : o; }
+    return String(n);
+  };
+  const label = p => {
+    const ppr = kids(p, NS.w, "pPr")[0]; if (!ppr) return "";
+    const np = kids(ppr, NS.w, "numPr")[0]; if (!np) return "";
+    const idE = kids(np, NS.w, "numId")[0], lvE = kids(np, NS.w, "ilvl")[0];
+    if (!idE) return "";
+    const id = idE.getAttributeNS(NS.w, "val"), il = lvE ? +lvE.getAttributeNS(NS.w, "val") : 0;
+    const lv = fmt[id] || {}; if (!(il in lv) || id === "0") return "";
+    const [f, text, start] = lv[il];
+    const key = id + ":" + il;
+    counters[key] = (counters[key] ?? start - 1) + 1;
+    Object.keys(counters).forEach(k => { const [a, b] = k.split(":"); if (a === id && +b > il) delete counters[k]; });
+    if (f === "bullet") return "• ";
+    let out = text;
+    for (let l = 0; l <= il; l++) if (out.includes("%" + (l + 1))) { const [f2, , s2] = lv[l] || ["decimal", "", 1]; out = out.replace("%" + (l + 1), render(counters[id + ":" + l] ?? s2, f2)); }
+    return out + " ";
+  };
+  const SKIP = [/^republic of the philippines$/i, /^energy regulatory commission$/i, /^pasig city$/i, /^[A-Z]{2,5}(-[A-Z]+)?\s*:\s*[a-z/ ]+$/i, /^\*?deliberated and approved/i, /^x-+x$/i];
+  const SEC = /^["“]?\s*(section|sec\.)\s+(\d+(?:[.-][A-Z0-9]+)*)/i, RULE = /^["“]?\s*(rule|article)\s+([IVXLC\d]+)\b/i;
+  const body = desc(doc, NS.w, "body")[0];
+  const rows = []; let started = false, title = "", section = "Preamble", heading = "";
+  const allBold = p => { const rs = kids(p, NS.w, "r").filter(r => G.wText(r).trim()); return rs.length && rs.every(r => { const rp = kids(r, NS.w, "rPr")[0]; const b = rp && kids(rp, NS.w, "b")[0]; return b && !["0", "false"].includes(b.getAttributeNS(NS.w, "val")); }); };
+  for (const el of kids(body, NS.w)) {
+    if (el.localName === "tbl") {
+      const txt = kids(el, NS.w, "tr").map(tr => kids(tr, NS.w, "tc").map(tc => G.clean(kids(tc, NS.w, "p").map(G.wText).join(" "))).join(" | ")).join("\n");
+      if (!started || /chairperson|commissioner/i.test(txt) || !txt.trim()) continue;
+      rows.push({ text: "[Table]\n" + txt, section, heading, kind: "table" }); continue;
+    }
+    if (el.localName !== "p") continue;
+    const raw = G.clean(G.wText(el)); if (!raw) continue;
+    const low = raw.toLowerCase();
+    if (SKIP.some(rx => rx.test(raw))) continue;
+    if (!started) { if (/^(resolution|erc resolution)\s+no/.test(low) || (allBold(el) && raw === raw.toUpperCase() && /[A-Z]/.test(raw))) started = true; else continue; }
+    const text = label(el) + raw;
+    let k = "para"; const ms = text.match(SEC), mr = text.match(RULE);
+    if (low.startsWith("whereas")) { k = "whereas"; section = heading = "Whereas clauses"; }
+    else if (/^now,? therefore/.test(low)) { k = "resolve"; section = heading = "Resolution proper"; }
+    else if (ms) {
+      k = "section"; section = "Section " + ms[2];
+      const parts = text.split(/(?<=\.)\s(?=[A-Z])/);
+      heading = (parts.length > 1 ? parts.slice(0, 2).join(" ") : text.slice(0, 120)).replace(/^["“]/, "");
+    } else if (mr && text.length < 120) { k = "rule"; section = heading = text.replace(/^["“]/, ""); }
+    else if (rows.length && rows[rows.length - 1].kind === "title" && raw === raw.toUpperCase() && rows.length <= 3) { rows[rows.length - 1].text += " " + raw; continue; }
+    else if (!title && raw === raw.toUpperCase() && /[A-Z]/.test(raw) && raw.length > 25) { k = "title"; title = raw; }
+    else if (raw === raw.toUpperCase() && /[A-Z]/.test(raw) && raw.length < 160) k = "heading";
+    rows.push({ text, section, heading, kind: k });
+  }
+  rows.forEach((r, i) => r.i = i);
+  const t = rows.find(r => r.kind === "title");
+  return { source: fileName, title: t ? t.text : title, rows };
+};
+
+/* ===================== Reading stakeholder comments ===================== */
+const HEAD = { ref: /page|section|provision|draft rules|article/i, discussion: /discussion|question|clarification|issue/i, suggestion: /suggest|recommend|proposed (revision|text|language)/i, link: /link|supporting/i };
+const META = { company: /^(company|name of (company|organization|stakeholder)|organization|stakeholder)\s*:\s*(.*)$/i, address: /^(office address|address)\s*:\s*(.*)$/i, email: /^(e-?mail address|e-?mail)\s*:\s*(.*)$/i, mobile: /^(mobile|contact)( no\.?| number)?\s*:\s*(.*)$/i };
+G.norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+G.shortName = c => { const m = [...String(c || "").matchAll(/\(([A-Z][A-Z0-9 \-–&.]{1,25})\)/g)]; return m.length ? m[m.length - 1][1].trim() : String(c || "").trim().slice(0, 40); };
+function metaLines(lines, info) {
+  for (let ln of lines) { ln = G.clean(ln); for (const k in META) { const m = ln.match(META[k]); if (m && !info[k]) { const v = G.clean(m[m.length - 1]); if (v) info[k] = v; } } }
+  if (!info.email) for (const ln of lines) { const m = String(ln || "").match(/[\w.+-]+@[\w-]+\.[\w.-]+/); if (m) { info.email = m[0]; break; } }
+}
+function headerIdx(cells) {
+  const idx = {};
+  cells.forEach((c, i) => { c = G.clean(c); for (const k of ["discussion", "suggestion", "link", "ref"]) if (!(k in idx) && HEAD[k].test(c)) { idx[k] = i; break; } });
+  return ("discussion" in idx || "suggestion" in idx) ? idx : null;
+}
+function rowsFromTable(rows, info, out) {
+  let h = null;
+  for (const row of rows) {
+    if (!h) { metaLines([row.join(" "), ...row], info); h = headerIdx(row); continue; }
+    const g = k => (k in h && h[k] < row.length) ? G.clean(row[h[k]]) : "";
+    const d = g("discussion"), s = g("suggestion");
+    if (d || s) out.push({ ref: g("ref"), discussion: d, suggestion: s, link: g("link") });
+  }
+  return !!h;
+}
+G.readSubmission = async file => {
+  const info = { file: file.name }, cs = [];
+  const ext = file.name.toLowerCase().split(".").pop();
+  const buf = await file.arrayBuffer();
+  if (ext === "docx") {
+    const zip = await JSZip.loadAsync(buf); const doc = await G.zipXml(zip, "word/document.xml");
+    const body = desc(doc, NS.w, "body")[0];
+    metaLines(kids(body, NS.w, "p").map(G.wText), info);
+    for (const t of desc(doc, NS.w, "tbl")) {
+      const rows = kids(t, NS.w, "tr").map(tr => kids(tr, NS.w, "tc").map(tc => kids(tc, NS.w, "p").map(G.wText).join("\n")));
+      rowsFromTable(rows, info, cs);
+    }
+  } else if (ext === "xlsx" || ext === "xlsm") {
+    for (const rows of await G.readXlsxRows(buf)) {
+      rows.slice(0, 15).forEach(r => { if (r[0] && r[0].trim().endsWith(":") && r[1]) metaLines([r[0] + " " + r[1]], info); else if (r[0]) metaLines([r[0]], info); });
+      rowsFromTable(rows, info, cs);
+    }
+  } else {
+    info.notes = ext === "pdf" ? "PDF not read here: save it as Word (or copy its table into the Annex B template) and add it again." : `.${ext} files are not supported.`;
+  }
+  if (!info.company) { info.company = file.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " "); info.notes = ((info.notes || "") + " Company name not found in the file; taken from the file name.").trim(); }
+  info.short = G.shortName(info.company);
+  return { info, comments: cs };
+};
+// Plain cell values of every sheet, read straight from the file (tolerates images, odd styles, any Excel version).
+G.readXlsxRows = async buf => {
+  const S = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const zip = await JSZip.loadAsync(buf);
+  const shared = [];
+  if (zip.file("xl/sharedStrings.xml")) {
+    const ss = await G.zipXml(zip, "xl/sharedStrings.xml");
+    desc(ss, S, "si").forEach(si => shared.push(desc(si, S, "t").filter(t => !(t.parentNode.localName === "rPh")).map(t => t.textContent).join("")));
+  }
+  const wbx = await G.zipXml(zip, "xl/workbook.xml");
+  const rels = await G.zipXml(zip, "xl/_rels/workbook.xml.rels");
+  const target = {}; kids(rels.documentElement, NS.pr, "Relationship").forEach(r => target[r.getAttribute("Id")] = r.getAttribute("Target"));
+  const colIdx = ref => { const m = ref.match(/^[A-Z]+/)[0]; let n = 0; for (const ch of m) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const out = [];
+  for (const sh of desc(wbx, S, "sheet")) {
+    let t = target[sh.getAttributeNS(NS.r, "id")]; if (!t) continue;
+    t = t.startsWith("/") ? t.slice(1) : "xl/" + t.replace(/^\.\//, "");
+    if (!zip.file(t)) continue;
+    const x = await G.zipXml(zip, t);
+    const rows = [];
+    desc(x, S, "row").forEach(rw => {
+      const ri = (+rw.getAttribute("r") || rows.length + 1) - 1; const arr = [];
+      desc(rw, S, "c").forEach((c, k) => {
+        const ci = c.getAttribute("r") ? colIdx(c.getAttribute("r")) : k; const typ = c.getAttribute("t");
+        const v = desc(c, S, "v")[0];
+        let val = "";
+        if (typ === "s" && v) val = shared[+v.textContent] ?? "";
+        else if (typ === "inlineStr") val = desc(c, S, "t").map(e => e.textContent).join("");
+        else if (v) val = v.textContent;
+        arr[ci] = val;
+      });
+      for (let i = 0; i < Math.max(arr.length, 3); i++) if (arr[i] == null) arr[i] = "";
+      rows[ri] = arr;
+    });
+    for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = ["", "", ""];
+    out.push(rows);
+  }
+  return out;
+};
+/* ---------- draft rules from a PDF (keeps page and line numbers) ---------- */
+G.extractRulesPdf = async (buf, fileName) => {
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+  const pages = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const pg = await pdf.getPage(n); const tc = await pg.getTextContent();
+    const rows = [];
+    for (const it of tc.items) {
+      if (!("str" in it)) continue;
+      const y = it.transform[5], x = it.transform[4];
+      let r = rows.find(r => Math.abs(r.y - y) < 2.5); if (!r) { r = { y, parts: [] }; rows.push(r); }
+      r.parts.push({ x, s: it.str, w: it.width || 0 });
+    }
+    rows.sort((a, b) => b.y - a.y);
+    pages.push(rows.map(r => { r.parts.sort((a, b) => a.x - b.x); let out = "", end = null; for (const p of r.parts) { if (end !== null && p.x - end > 1.5 && !out.endsWith(" ") && !p.s.startsWith(" ")) out += " "; out += p.s; end = p.x + p.w; } return out.replace(/\s+/g, " ").trim(); }).filter(Boolean));
+  }
+  const all = pages.flat();
+  const numbered = all.filter(l => /^\d{1,4}( |$)/.test(l)).length > all.length * 0.5;
+  const counts = {}; pages.forEach(ls => new Set(ls).forEach(l => counts[l] = (counts[l] || 0) + 1));
+  const lines = []; // {t, page, line, brk}
+  pages.forEach((ls, pi) => ls.forEach(l => {
+    if (numbered) { const m = l.match(/^(\d{1,4})(?: (.*))?$/); if (!m) return; lines.push({ t: G.clean(m[2] || ""), page: pi + 1, line: +m[1] }); }
+    else { if (/^page \d+( of \d+)?$/i.test(l) || /^\d+$/.test(l) || (counts[l] >= 3 && pages.length > 3)) return; lines.push({ t: G.clean(l), page: pi + 1, line: null }); }
+  }));
+  const START = /^(WHEREAS|NOW,? THEREFORE|RESOLVED|SO ORDERED|Let copies|This Resolution|(?:Section|SECTION|Sec\.) \d+(?:[.-][A-Z0-9]+)*\.\s|RULE\b|ARTICLE\b|\([a-z]{1,2}\)\s|\([ivx]{1,5}\)\s|\(\d{1,2}\)\s|\d+(\.\d+)+\.?\s|Provided,|Provided further)/;
+  const caps = t => t === t.toUpperCase() && /[A-Z]{3}/.test(t) && t.length < 160;
+  const paras = []; let cur = null, started = false;
+  for (const l of lines) {
+    if (!started) { if (/resolution no\.?/i.test(l.t) || /^(RULE|ARTICLE|Section) /.test(l.t)) started = true; else continue; }
+    if (!l.t) { cur = null; continue; }
+    const ended = cur && (/[.;:—]["”]?$/.test(cur.t) || /\b(and|or)$/.test(cur.t) || caps(cur.t));
+    const newPara = !cur || (START.test(l.t) && ended) || (caps(l.t) !== caps(cur.t)) || (caps(l.t) && /^(RULE|ARTICLE)\b/i.test(l.t));
+    if (newPara) { cur = { t: l.t, page: l.page, from: l.line, to: l.line, pageTo: l.page }; paras.push(cur); continue; }
+    cur.t = /-$/.test(cur.t) ? cur.t + l.t : cur.t + " " + l.t;
+    cur.to = l.line; cur.pageTo = l.page;
+  }
+  const keep = paras.filter(p => !/^(chairperson|commissioner|attested by|certified true copy)/i.test(p.t));
+  const rows = G.rowsFromTexts(keep.map(p => p.t));
+  rows.forEach((r, i) => Object.assign(r, { page: keep[i].page, pageTo: keep[i].pageTo, lineFrom: keep[i].from, lineTo: keep[i].to }));
+  const t = rows.find(r => r.kind === "title");
+  return { source: fileName, title: t ? t.text : "", rows, numbered };
+};
+G.readDraft = async file => {
+  const buf = await file.arrayBuffer();
+  if (/\.pdf$/i.test(file.name)) return await G.extractRulesPdf(buf, file.name);
+  if (/\.docx$/i.test(file.name)) return await G.extractRules(buf, file.name);
+  throw new Error("The draft rules must be a PDF or a Word (.docx) file.");
+};
+
+/* ---------- put the draft text behind a consolidated workbook ---------- */
+// What part of the draft a free-text reference points at: [row indices] or null.
+G.refRows = (ref, draft) => {
+  const rows = draft.rows; const s = String(ref || "");
+  const lm = s.match(/\blines?\s*(\d{1,4})(?:\s*(?:-|–|to|and)\s*(\d{1,4}))?/i);
+  if (lm && draft.numbered) { const a = +lm[1], b = +(lm[2] || lm[1]); const hit = rows.filter(r => r.lineFrom != null && r.lineTo >= a && r.lineFrom <= b); if (hit.length) return { rows: hit.map(r => r.i), how: "lines", label: a === b ? `Line ${a}` : `Lines ${a}–${b}` }; }
+  const bare = s.trim().match(/^(\d+(?:\.\d+)+)\.?$/);   // "9.1" on its own
+  if (bare) { const r = rows.find(r => r.text.startsWith(bare[1] + " ") || r.text.startsWith(bare[1] + ".")); if (r) return { rows: [r.i], how: "section" }; }
+  const [ri, how] = G.matchRow({ ref: s, discussion: "" }, draft);
+  if (ri != null) return { rows: [ri], how };
+  const pm = s.match(/\b(?:page|p\.|pg\.?)\s*(\d{1,3})\b/i);
+  if (pm) { const n = +pm[1]; const hit = rows.filter(r => r.page != null && r.page <= n && (r.pageTo || r.page) >= n); if (hit.length) return { rows: hit.map(r => r.i), how: "page", label: `Page ${n}` }; }
+  return null;
+};
+G.attachDraft = (wb, draft) => {
+  const D = draft.rows.map(r => ({ ...r }));
+  const wRows = wb.rules.rows;
+  const map = {}; const extra = []; const show = {}; let last = -1, found = 0;
+  const commented = new Set(wb.data.comments.map(c => c.row).filter(r => r != null));
+  const norm = s => G.norm(s);
+  for (const w of wRows) {
+    const nw = norm(w.text); let hit = null;
+    if (nw.length > 25) {
+      for (const d of D) { const nd = norm(d.text); if (nd && (nd.startsWith(nw.slice(0, 70)) || nw.startsWith(nd.slice(0, 70)))) { hit = { rows: [d.i], how: "text" }; break; } }
+      if (!hit) { let best = null, sc = 0; for (const d of D) { const q = quickRatio(nw.slice(0, 220), norm(d.text).slice(0, 220)); if (q > sc) { sc = q; best = d.i; } } if (sc > 0.9) hit = { rows: [best], how: "text" }; }
+    }
+    if (!hit && nw.length <= 160) hit = G.refRows(w.text, draft);
+    if (hit) { map[w.i] = hit.rows[0]; if (hit.how === "page" || hit.how === "lines") show[w.i] = hit; last = Math.max(last, hit.rows[0]); found++; }
+    else if (commented.has(w.i)) { extra.push({ ...w, after: last, i: null, section: "Unmatched " + w.i, heading: w.text.slice(0, 110), kind: "para", wi: w.i }); }
+  }
+  // merge draft rows with workbook rows that could not be found, keeping the workbook's order
+  const ordered = D.map(d => ({ ...d, key: d.i })).concat(extra.map((e, k) => ({ ...e, key: e.after + 0.5 + k * 1e-4 }))).sort((a, b) => a.key - b.key);
+  const newIdx = {}; ordered.forEach((r, i) => { if (r.wi != null) newIdx["w" + r.wi] = i; else newIdx["d" + r.i] = i; r.i = i; delete r.key; });
+  const comments = wb.data.comments.map(c => {
+    if (c.row == null) return { ...c };
+    if (map[c.row] != null) { const o = { ...c, row: newIdx["d" + map[c.row]] }; if (show[c.row]) { o.show = show[c.row].rows.map(i => newIdx["d" + i]); o.showLabel = show[c.row].label; } return o; }
+    return { ...c, row: newIdx["w" + c.row] };
+  });
+  return { rules: { ...draft, rows: ordered }, data: { stakeholders: wb.data.stakeholders, comments }, stats: { total: commented.size, found: [...commented].filter(i => map[i] != null).length, unmatched: extra.length, unmatchedText: extra.map(e => e.text) } };
+};
+
+// Classify plain provision texts (column A of a consolidated workbook) into sections, like extractRules does.
+G.rowsFromTexts = texts => {
+  const SEC = /^["“]?\s*(section|sec\.)\s+(\d+(?:[.-][A-Z0-9]+)*)/i, RULE = /^["“]?\s*(rule|article)\s+([IVXLC\d]+)\b/i;
+  let section = "Preamble", heading = "", title = false;
+  return texts.map((raw, i) => {
+    const text = G.clean(raw), low = text.toLowerCase(); let k = "para";
+    const ms = text.match(SEC), mr = text.match(RULE);
+    if (low.startsWith("whereas")) { k = "whereas"; section = heading = "Whereas clauses"; }
+    else if (/^now,? therefore/.test(low)) { k = "resolve"; section = heading = "Resolution proper"; }
+    else if (ms) { k = "section"; section = "Section " + ms[2]; const parts = text.split(/(?<=\.)\s(?=[A-Z])/); heading = (parts.length > 1 ? parts.slice(0, 2).join(" ") : text.slice(0, 120)).replace(/^["“]/, ""); }
+    else if (mr && text.length < 120) { k = "rule"; section = heading = text.replace(/^["“]/, ""); }
+    else if (!title && text === text.toUpperCase() && /[A-Z]/.test(text) && text.length > 25) { k = "title"; title = true; }
+    else if (text === text.toUpperCase() && /[A-Z]/.test(text) && text.length < 160) k = "heading";
+    return { i, text, section, heading, kind: k };
+  });
+};
+// Read a finished Consolidated Comments workbook back into {rules, data} for the presentation.
+G.readConsolidated = async buf => {
+  const sheets = await G.readXlsxRows(buf);
+  const hasHead = (rows, rx) => rows.slice(0, 6).findIndex(r => r.some(c => rx.test(c)));
+  // comments sheet: the one whose header mentions "Discussion"
+  let cs = null, hdr = -1;
+  for (const rows of sheets) { const h = hasHead(rows, /discussion/i); if (h >= 0) { cs = rows; hdr = h; break; } }
+  if (!cs) throw new Error("No sheet with a “Discussion of Comment(s)” column was found. Is this the consolidated comments workbook?");
+  const H = cs[hdr].map(c => G.clean(c));
+  const col = rx => H.findIndex(c => rx.test(c));
+  const cDisc = col(/discussion/i), cSug = col(/suggest|recommend/i), cRem = col(/erc remarks|remarks/i), cLink = col(/link|supporting/i);
+  let cProv = col(/page|section|draft|provision/i); if (cProv < 0 || cProv >= cDisc) cProv = 0;
+  let cCo = col(/^company|stakeholder|^name/i); if (cCo < 0 || cCo === cProv || cCo >= cDisc) cCo = cProv + 1 < cDisc ? cProv + 1 : -1;
+  const texts = [], comments = [];
+  let cur = null, company = "";
+  for (const r of cs.slice(hdr + 1)) {
+    const g = i => { const v = i >= 0 && i < r.length ? G.clean(r[i]) : ""; return /^#(VALUE|REF|N\/A|NAME\?|DIV\/0|NUM|NULL)!?$/i.test(v) ? "" : v; };
+    const a = g(cProv), b = cCo >= 0 ? g(cCo) : "", d = g(cDisc), s = cSug >= 0 ? g(cSug) : "";
+    if (a) { texts.push(a); cur = texts.length - 1; company = ""; }
+    if (!a && b && !d && !s && /general|other comments/i.test(b)) { cur = null; company = ""; continue; }
+    if (/^general\s*\/?\s*(other)?\s*comments?$/i.test(a)) { texts.pop(); cur = null; company = ""; }
+    if (b) company = b;
+    if (d || s) comments.push({ company: company || "Not stated", short: company || "Not stated", discussion: d, suggestion: s, link: g(cLink), remarks: g(cRem), row: cur, match: "workbook" });
+  }
+  const rules = { source: "workbook", title: "", rows: G.rowsFromTexts(texts) };
+  // stakeholder list: a sheet whose header has "Company" or "Name" but no "Discussion"
+  const stakeholders = [];
+  for (const rows of sheets) {
+    if (rows === cs) continue;
+    const h = hasHead(rows, /company|name/i); if (h < 0) continue;
+    const Hs = rows[h].map(c => G.clean(c)); const cN = Hs.findIndex(c => /company|name/i.test(c)), cE = Hs.findIndex(c => /e-?mail/i.test(c)), cA = Hs.findIndex(c => /address/i.test(c));
+    let group = "on_time";
+    for (const r of rows.slice(h + 1)) {
+      const name = G.clean(r[cN]), num = G.clean(r[0]);
+      if (!name) continue;
+      const others = [cE, cA].some(i => i >= 0 && G.clean(r[i]));
+      if (!num && !others && /manifestation/i.test(name)) { group = "manifestation"; continue; }
+      if (!num && !others && /additional|late|after the deadline/i.test(name)) { group = "late"; continue; }
+      stakeholders.push({ company: name, short: G.shortName(name), email: cE >= 0 ? G.clean(r[cE]) : "", address: cA >= 0 ? G.clean(r[cA]) : "", group, file: "" });
+    }
+    break;
+  }
+  if (!stakeholders.length) [...new Set(comments.map(c => c.company))].forEach(n => stakeholders.push({ company: n, short: n, group: "on_time", file: "" }));
+  return { rules, data: { stakeholders, comments } };
+};
+function quickRatio(a, b) {
+  const m = {}; for (const ch of a) m[ch] = (m[ch] || 0) + 1;
+  let hit = 0; for (const ch of b) if (m[ch] > 0) { m[ch]--; hit++; }
+  return a.length + b.length ? 2 * hit / (a.length + b.length) : 0;
+}
+G.matchRow = (c, rules) => {
+  const rows = rules.rows, nref = G.norm(c.ref);
+  if (nref.length > 40) {
+    let best = null, score = 0;
+    for (const r of rows) {
+      const nt = G.norm(r.text);
+      if (nt.startsWith(nref.slice(0, 80)) || nref.startsWith(nt.slice(0, 80))) return [r.i, "text"];
+      const s = quickRatio(nref.slice(0, 200), nt.slice(0, 200)); if (s > score) { score = s; best = r.i; }
+    }
+    if (score > 0.85) return [best, "text"];
+  }
+  const probe = (c.ref || "") + " " + String(c.discussion || "").slice(0, 200);
+  const m = probe.match(/\b(?:section|sec\.?|§)\s*(\d+(?:[.-][A-Z0-9]+)*)(?:\s*\(?([a-z])\))?/i);
+  if (m) {
+    let num = m[1].replace(/\.$/, "");
+    while (num) {
+      if (num.includes(".")) { const sub = rows.find(r => r.text.startsWith(num + " ")); if (sub) return [sub.i, "section"]; }
+      const cands = rows.filter(r => r.section.toLowerCase() === ("section " + num).toLowerCase());
+      if (cands.length) {
+        if (m[2]) { const it = cands.find(r => r.text.startsWith(`(${m[2].toLowerCase()})`)); if (it) return [it.i, "section"]; }
+        return [cands[0].i, "section"];
+      }
+      num = /[.-][A-Z0-9]+$/i.test(num) ? num.replace(/[.-][A-Z0-9]+$/i, "") : "";
+    }
+  }
+  if (/whereas/i.test(probe)) { const w = rows.find(r => r.kind === "whereas"); if (w) return [w.i, "keyword"]; }
+  const mr = String(c.ref || "").match(/\b(rule|article)\s+([IVXLC\d]+)\b/i);
+  if (mr) { const r = rows.find(r => r.kind === "rule" && G.norm(r.text).startsWith(G.norm(mr[0]))); if (r) return [r.i, "keyword"]; }
+  return [null, "none"];
+};
+
+/* ===================== Consolidated comments (Excel + PDF) ===================== */
+G.consolidatedXlsx = async (cfg, rules, data) => {
+  const wb = new ExcelJS.Workbook();
+  const F = "Arial", BOX = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
+  const HDR = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17365D" } }, HIT = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFF2CC" } }, GEN = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9E1F2" } };
+  const setup = ws => { ws.pageSetup = { orientation: "landscape", paperSize: 5, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:1", margins: { left: 0.4, right: 0.4, top: 0.6, bottom: 0.6, header: 0.3, footer: 0.3 } }; };
+  const header = (ws, heads, widths) => { heads.forEach((h, j) => { const c = ws.getCell(1, j + 1); c.value = h; c.font = { name: F, bold: true, color: { argb: "FFFFFFFF" } }; c.fill = HDR; c.border = BOX; c.alignment = { horizontal: "center", vertical: "middle", wrapText: true }; ws.getColumn(j + 1).width = widths[j]; }); ws.getRow(1).height = 32; };
+  const est = (pairs) => { let L = 1; for (const [t, w] of pairs) { let n = 0; for (const part of String(t || "").split("\n")) n += Math.max(1, Math.floor(part.length / Math.max(w * 1.15, 1)) + 1); L = Math.max(L, n); } return Math.min(409, 13 * L + 4); };
+  // stakeholders
+  const s1 = wb.addWorksheet("Stakeholders who submitted comm");
+  header(s1, ["No.", "Company/Name", "Email", "Address", "Mobile Number", "File"], [6, 55, 40, 50, 18, 40]);
+  let r = 2;
+  for (const [g, label] of [["on_time", null], ["manifestation", "Submitted Compliance with Manifestation"], ["late", "Additional Comments (received after the deadline)"]]) {
+    const ppl = data.stakeholders.filter(s => (s.group || "on_time") === g); if (!ppl.length) continue;
+    if (label) { r++; const c = s1.getCell(r, 2); c.value = label; c.font = { name: F, bold: true, color: { argb: "FFC00000" } }; r++; }
+    ppl.forEach((s, n) => { [n + 1, s.company, s.email, s.address, s.mobile, s.file].forEach((v, j) => { const c = s1.getCell(r, j + 1); c.value = v ?? null; c.font = { name: F }; c.alignment = { wrapText: true, vertical: "top" }; c.border = BOX; }); r++; });
+  }
+  s1.views = [{ state: "frozen", ySplit: 1 }]; setup(s1);
+  // comments
+  const ws = wb.addWorksheet("Comments");
+  const widths = [60, 18, 55, 55, 22, 40];
+  header(ws, ["Page/ Section Number (Draft Rules)", "Company", "Discussion of Comment(s) and/or Questions for Clarification", "Comment/s and Suggestion/s", "Link to Supporting Documents", "ERC Remarks"], widths);
+  const byRow = new Map(); for (const c of data.comments) { const k = c.row ?? null; if (!byRow.has(k)) byRow.set(k, []); byRow.get(k).push(c); }
+  r = 2;
+  const put = (cs, prov) => {
+    const start = r; let prev = null, cStart = r;
+    cs.forEach((c, k) => {
+      const vals = [k === 0 ? prov : null, c.short || c.company, c.discussion, c.suggestion, c.link, c.remarks];
+      vals.forEach((v, j) => { const cell = ws.getCell(r, j + 1); cell.value = v || null; cell.font = { name: F, bold: j === 1, color: j === 1 ? { argb: "FFC00000" } : undefined }; cell.alignment = { wrapText: true, vertical: "top", horizontal: j === 1 ? "center" : undefined }; cell.border = BOX; if (j === 0) cell.fill = HIT; });
+      ws.getRow(r).height = est([[c.discussion, widths[2]], [c.suggestion, widths[3]], [k === 0 && cs.length === 1 ? prov : "", widths[0]]]);
+      const name = vals[1];
+      if (name !== prev) { if (prev !== null && r - 1 > cStart) ws.mergeCells(cStart, 2, r - 1, 2); prev = name; cStart = r; }
+      r++;
+    });
+    if (r - 1 > cStart) ws.mergeCells(cStart, 2, r - 1, 2);
+    if (r - 1 > start) ws.mergeCells(start, 1, r - 1, 1);
+  };
+  for (const row of rules.rows) {
+    const cs = byRow.get(row.i) || [];
+    if (cs.length) { put(cs, row.text); continue; }
+    const c = ws.getCell(r, 1); c.value = row.text; c.font = { name: F, bold: ["title", "rule", "heading"].includes(row.kind) }; c.alignment = { wrapText: true, vertical: "top" };
+    for (let j = 1; j <= 6; j++) ws.getCell(r, j).border = BOX;
+    ws.getRow(r).height = est([[row.text, widths[0]]]); r++;
+  }
+  const gen = byRow.get(null) || [];
+  if (gen.length) { const c = ws.getCell(r, 1); c.value = "GENERAL / OTHER COMMENTS"; c.font = { name: F, bold: true }; for (let j = 1; j <= 6; j++) { ws.getCell(r, j).fill = GEN; ws.getCell(r, j).border = BOX; } r++; put(gen, "General / Other Comments"); }
+  ws.views = [{ state: "frozen", xSplit: 1, ySplit: 1 }]; setup(ws);
+  const buf = await wb.xlsx.writeBuffer();
+  return { name: `Consolidated Comments ${G.safe(cfg.short_name)}.xlsx`, blob: new Blob([buf], { type: MIME.xlsx }) };
+};
+
+G.pdfText = s => String(s || "").replace(/[≤]/g, "<=").replace(/[≥]/g, ">=").replace(/₱/g, "PHP ").replace(/[‐-‒]/g, "-").replace(/•/g, "-").replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ–—‘’“”…]/g, "");
+G.consolidatedPdf = async (cfg, rules, data) => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "legal" });
+  const W = doc.internal.pageSize.getWidth();
+  const head = (t, y) => { doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(23, 54, 93); doc.text(doc.splitTextToSize(G.pdfText(t), W - 72), 36, y); };
+  head(`Consolidated Comments — ${cfg.title}`, 40);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(80);
+  doc.text(G.pdfText(`ERC Case No. ${cfg.case_no || "____"} · Deadline for comments: ${G.fmt(cfg.comment_deadline)}`), 36, 72);
+  const stRows = [];
+  for (const [g, label] of [["on_time", "Stakeholders who submitted comments on or before the deadline"], ["manifestation", "Submitted Compliance with Manifestation"], ["late", "Additional comments (received after the deadline)"]]) {
+    const ppl = data.stakeholders.filter(s => (s.group || "on_time") === g); if (!ppl.length) continue;
+    stRows.push([{ content: label, colSpan: 3, styles: { fontStyle: "bold", textColor: [192, 0, 0], fillColor: [255, 255, 255] } }]);
+    ppl.forEach((s, n) => stRows.push([String(n + 1), G.pdfText(s.company), G.pdfText(s.email || "")]));
+  }
+  doc.autoTable({ startY: 86, head: [["No.", "Company / Name", "Email"]], body: stRows, theme: "grid", styles: { font: "helvetica", fontSize: 9, cellPadding: 4, lineColor: [0, 0, 0], lineWidth: 0.5 }, headStyles: { fillColor: [23, 54, 93], textColor: 255 }, columnStyles: { 0: { cellWidth: 36 } } });
+  doc.addPage();
+  head("Comments by provision", 40);
+  const body = [];
+  const byRow = new Map(); for (const c of data.comments) { const k = c.row ?? null; if (!byRow.has(k)) byRow.set(k, []); byRow.get(k).push(c); }
+  // no row spans: a merged cell taller than a page cannot be drawn, so the provision sits in its first row only
+  const add = (cs, prov) => cs.forEach((c, k) => {
+    const pt = G.pdfText(prov);
+    const row = [{ content: k === 0 ? (pt.length > 1800 ? pt.slice(0, 1800) + " […]" : pt) : "", styles: { fillColor: [255, 242, 204] } }];
+    row.push({ content: G.pdfText(c.short || c.company), styles: { textColor: [192, 0, 0], fontStyle: "bold", halign: "center" } }, G.pdfText(c.discussion), G.pdfText(c.suggestion), G.pdfText(c.remarks || ""));
+    body.push(row);
+  });
+  for (const r of rules.rows) { const cs = byRow.get(r.i); if (cs) add(cs, r.text); }
+  if (byRow.get(null)) add(byRow.get(null), "General / Other Comments");
+  doc.autoTable({ startY: 56, head: [["Draft provision", "Company", "Discussion of Comment(s) and/or Questions for Clarification", "Comment/s and Suggestion/s", "ERC Remarks"]], body, theme: "grid",
+    styles: { font: "helvetica", fontSize: 8, cellPadding: 4, valign: "top", lineColor: [0, 0, 0], lineWidth: 0.5, overflow: "linebreak" }, headStyles: { fillColor: [23, 54, 93], textColor: 255, valign: "middle", halign: "center" },
+    columnStyles: { 0: { cellWidth: 250 }, 1: { cellWidth: 80 }, 2: { cellWidth: 250 }, 3: { cellWidth: 250 }, 4: { cellWidth: "auto" } }, rowPageBreak: "auto" });
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`ERC Case No. ${cfg.case_no || "____"} · Page ${i} of ${n}`, W - 36, doc.internal.pageSize.getHeight() - 18, { align: "right" }); }
+  return { name: `Consolidated Comments ${G.safe(cfg.short_name)}.pdf`, blob: doc.output("blob") };
+};
+
+/* ===================== Presentation ===================== */
+const EMU = 914400;
+G.qrPng = async (url, label) => {
+  const cv = document.createElement("canvas"); const size = 600; cv.width = cv.height = size;
+  const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+  if (url) {
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    const n = q.getModuleCount(), m = 2, cell = Math.floor(size / (n + 2 * m)), off = Math.floor((size - cell * n) / 2);
+    ctx.fillStyle = "#000"; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
+  } else {
+    ctx.strokeStyle = "#c00000"; ctx.lineWidth = 6; ctx.setLineDash([18, 12]); ctx.strokeRect(20, 20, size - 40, size - 40);
+    ctx.fillStyle = "#c00000"; ctx.font = "bold 40px Georgia, serif"; ctx.textAlign = "center"; ctx.fillText("Add the " + label, size / 2, size / 2 - 10); ctx.fillText("link in PubCon Desk", size / 2, size / 2 + 45);
+  }
+  return await new Promise(res => cv.toBlob(b => b.arrayBuffer().then(res), "image/png"));
+};
+const cpl = (wEmu, pt) => Math.max(10, Math.floor((wEmu - 91440) / EMU * 72 / (pt * 0.56)));
+G.splitText = (text, maxLines, wEmu, pt) => {
+  const per = cpl(wEmu, pt), lines = [];
+  for (const para of String(text || "").split("\n")) {
+    let buf = "", first = true;
+    for (const w of para.split(" ")) { if (buf && buf.length + w.length + 1 > per) { lines.push([buf, first]); buf = w; first = false; } else buf = buf ? buf + " " + w : w; }
+    lines.push([buf, first]);
+  }
+  const out = [];
+  for (let k = 0; k < lines.length; k += Math.max(1, maxLines)) out.push(lines.slice(k, k + maxLines).map(([l, np], j) => (j ? (np ? "\n" : " ") : "") + l).join(""));
+  return out.length ? out : [""];
+};
+const estLines = (t, w, pt) => String(t || "").split("\n").reduce((a, p) => a + Math.max(1, Math.ceil(p.length / cpl(w, pt))), 0);
+const estH = (t, w, pt) => Math.round(estLines(t, w, pt) * pt * 1.2 * 12700 + 70000);
+
+const X = G.xesc;
+const rPr = (sz, { b = false, i = false, color = "000000" } = {}) => `<a:rPr lang="en-US" sz="${Math.round(sz * 100)}" b="${b ? 1 : 0}" i="${i ? 1 : 0}" dirty="0"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:latin typeface="Georgia"/></a:rPr>`;
+const aPara = (runs, algn = "l", after = 0) => `<a:p><a:pPr algn="${algn}">${after ? `<a:spcAft><a:spcPts val="${after * 100}"/></a:spcAft>` : ""}</a:pPr>${runs.map(([t, sz, o]) => t ? `<a:r>${rPr(sz, o)}<a:t>${X(t)}</a:t></a:r>` : "").join("")}<a:endParaRPr lang="en-US" sz="${Math.round((runs[0] ? runs[0][1] : 10) * 100)}"/></a:p>`;
+const lines2paras = (text, sz, o, algn) => String(text || "").split("\n").map(l => aPara([[l, sz, o]], algn)).join("");
+const border = ["lnL", "lnR", "lnT", "lnB"].map(t => `<a:${t} w="12700"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:${t}>`).join("");
+const tcell = (paras, fill) => `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>${paras}</a:txBody><a:tcPr marL="45720" marR="45720" marT="22860" marB="22860" anchor="t">${border}${fill ? `<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>` : "<a:noFill/>"}</a:tcPr></a:tc>`;
+let SPID = 10;
+const tableFrame = (x, y, widths, rows) => {
+  const h = rows.reduce((a, r) => a + r.h, 0);
+  return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${++SPID}" name="Table ${SPID}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${widths.reduce((a, b) => a + b, 0)}" cy="${h}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr/><a:tblGrid>${widths.map(w => `<a:gridCol w="${w}"/>`).join("")}</a:tblGrid>${rows.map(r => `<a:tr h="${r.h}">${r.cells.join("")}</a:tr>`).join("")}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+};
+const textBox = (x, y, w, h, paras) => `<p:sp><p:nvSpPr><p:cNvPr id="${++SPID}" name="TextBox ${SPID}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square"><a:spAutoFit/></a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
+const titleSp = (text, small) => `<p:sp><p:nvSpPr><p:cNvPr id="2" name="Title 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr>${small ? `<a:xfrm><a:off x="457200" y="280443"/><a:ext cx="7315200" cy="625475"/></a:xfrm>` : `<a:xfrm><a:off x="457200" y="274638"/><a:ext cx="7300000" cy="562000"/></a:xfrm>`}</p:spPr><p:txBody><a:bodyPr><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="${small ? 1200 : 2400}" b="${small ? 1 : 0}" dirty="0"><a:latin typeface="Georgia"/></a:rPr><a:t>${X(text)}</a:t></a:r></a:p></p:txBody></p:sp>`;
+const footerSps = footer => `<p:sp><p:nvSpPr><p:cNvPr id="3" name="Footer Placeholder"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="ftr" sz="quarter" idx="10"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>${X(footer)}</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:cNvPr id="4" name="Slide Number Placeholder"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="sldNum" sz="quarter" idx="11"/></p:nvPr></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:fld id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}" type="slidenum"><a:rPr lang="en-US"/><a:t>‹#›</a:t></a:fld><a:endParaRPr lang="en-US"/></a:p></p:txBody></p:sp>`;
+const slideXml = shapes => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<p:sld xmlns:a="${NS.a}" xmlns:r="${NS.r}" xmlns:p="${NS.p}"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+
+G.presentation = async (cfg, rules, data, opts = {}) => {
+  const zip = await JSZip.loadAsync(await G.loadTemplate("presentation_template.pptx"));
+  const caseLabel = `ERC Case No. ${cfg.case_no || "____"}`, title = cfg.title;
+  const tOf = sp => desc(sp, NS.a, "t");
+  const spText = sp => tOf(sp).map(t => t.textContent).join("");
+  const isFtr = sp => desc(sp, NS.p, "ph").some(ph => ph.getAttribute("type") === "ftr");
+  const fixFooter = d => desc(d, NS.p, "sp").filter(isFtr).forEach(sp => { const ts = tOf(sp); if (ts[0]) { ts[0].textContent = caseLabel; ts.slice(1).forEach(t => t.textContent = ""); } });
+  const spName = sp => { const c = desc(sp, NS.p, "cNvPr")[0]; return c ? c.getAttribute("name") : ""; };
+  const setTitle5 = d => desc(d, NS.p, "sp").filter(sp => spName(sp).startsWith("Title 5")).forEach(sp => { const ts = tOf(sp); ts[0].textContent = title; ts.slice(1).forEach(t => t.textContent = ""); });
+  // 1 title slide
+  let d = await G.zipXml(zip, "ppt/slides/slide1.xml");
+  for (const sp of desc(d, NS.p, "sp")) {
+    if (isFtr(sp) || !spText(sp).includes("Case No")) continue;
+    const ts = tOf(sp); const vals = [caseLabel, title, G.fmt(cfg.presentation_date || (cfg.sessions[0] || {}).date)];
+    ts.forEach((t, i) => t.textContent = vals[i] ?? "");
+    if (title.length > 170 && ts[1]) { const rp = ts[1].parentNode.getElementsByTagNameNS(NS.a, "rPr")[0]; if (rp) rp.setAttribute("sz", "2400"); }
+  }
+  fixFooter(d); G.putXml(zip, "ppt/slides/slide1.xml", d);
+  // 2 QR codes
+  d = await G.zipXml(zip, "ppt/slides/slide2.xml"); setTitle5(d); fixFooter(d); G.putXml(zip, "ppt/slides/slide2.xml", d);
+  zip.file("ppt/media/image3.png", await G.qrPng(cfg.registration_link, "registration"));
+  zip.file("ppt/media/image4.png", await G.qrPng(cfg.consolidated_comments_link, "consolidated comments"));
+  // 3 stakeholders
+  d = await G.zipXml(zip, "ppt/slides/slide3.xml"); setTitle5(d); fixFooter(d);
+  const sub = desc(d, NS.p, "sp").find(sp => spName(sp) === "Subtitle");
+  if (sub) {
+    const tx = desc(sub, NS.p, "txBody")[0]; const ps = kids(tx, NS.a, "p");
+    const headP = ps[0].cloneNode(true), itemP = ps[1].cloneNode(true), blankP = ps[ps.length - 1].cloneNode(true), plainP = ps[ps.length - 2].cloneNode(true);
+    ps.forEach(p => tx.removeChild(p));
+    let first = true, total = 0;
+    for (const [g, label, auto] of [["on_time", "Stakeholders submitted comments on or before the deadline:", true], ["manifestation", "Submitted Compliance with Manifestation", false], ["late", "Additional comments received after the deadline:", false]]) {
+      const ppl = data.stakeholders.filter(s => (s.group || "on_time") === g); if (!ppl.length) continue;
+      if (!first) tx.appendChild(blankP.cloneNode(true)); first = false;
+      const hp = headP.cloneNode(true); desc(hp, NS.a, "t")[0].textContent = label; tx.appendChild(hp);
+      ppl.forEach((s, n) => { const ip = (auto ? itemP : plainP).cloneNode(true); const ts = desc(ip, NS.a, "t"); ts[0].textContent = auto ? s.company : `${n + 1}. ${s.company}`; ts.slice(1).forEach(t => t.textContent = ""); tx.appendChild(ip); total++; });
+    }
+    if (total > 14) { const sz = Math.max(9, 14 - Math.floor((total - 14) / 3)) * 100; desc(sub, NS.a, "rPr").forEach(r => { if (r.getAttribute("sz") === "1400") r.setAttribute("sz", String(sz)); }); }
+  }
+  G.putXml(zip, "ppt/slides/slide3.xml", d);
+  // 30 deadline, 31 thank you
+  d = await G.zipXml(zip, "ppt/slides/slide30.xml"); setTitle5(d); fixFooter(d);
+  for (const sp of desc(d, NS.p, "sp")) {
+    const t = spText(sp);
+    if (t.startsWith("Submission deadline")) { const ts = tOf(sp); ts[0].textContent = "Submission deadline for additional comments:"; ts.slice(1).forEach(x => x.textContent = ""); if (ts[1]) ts[1].textContent = " " + G.fmt(cfg.additional_comments_deadline); }
+    if (t.includes("Mail to")) { const ps = desc(sp, NS.a, "p"); const set = (p, a) => { const ts = desc(p, NS.a, "t"); ts.forEach((x, i) => x.textContent = a[i] ?? ""); }; set(ps[0], ["Mail to:\t", cfg.records_email]); if (ps[1]) set(ps[1], ["Cc: \t\t", cfg.division_email]); }
+  }
+  G.putXml(zip, "ppt/slides/slide30.xml", d);
+  d = await G.zipXml(zip, "ppt/slides/slide31.xml"); fixFooter(d); G.putXml(zip, "ppt/slides/slide31.xml", d);
+
+  // content slides
+  const LEFT = 457200, WIDTH = 8229600, BOTTOM = 6250000;
+  const slides = [];
+  const byRow = new Map(); for (const c of data.comments) { const k = c.row ?? null; if (!byRow.has(k)) byRow.set(k, []); byRow.get(k).push(c); }
+  const cap = grp => {
+    const ps = grp.filter(r => r.page != null); if (!ps.length) return "";
+    const p0 = Math.min(...ps.map(r => r.page)), p1 = Math.max(...ps.map(r => r.pageTo || r.page));
+    const ls = grp.filter(r => r.lineFrom != null);
+    let t = "Draft rules · " + (p0 === p1 ? `page ${p0}` : `pages ${p0}–${p1}`);
+    if (ls.length) { const a = Math.min(...ls.map(r => r.lineFrom)), b = Math.max(...ls.map(r => r.lineTo)); t += a === b ? ` · line ${a}` : ` · lines ${a}–${b}`; }
+    return t;
+  };
+  const MAXH = 4400000;
+  const provisionSlides = (grp, label) => {
+    const caption = label ? (cap(grp) ? cap(grp) + " · " + label : label) : cap(grp);
+    // break any single paragraph too long for one slide
+    const maxLines = Math.floor((MAXH - 200000) / (10 * 1.2 * 12700));
+    const paras = grp.flatMap(r => G.splitText(r.text, maxLines, WIDTH, 10).map((t, k, arr) => k < arr.length - 1 ? t + " (cont.)" : t));
+    const text = paras.join("\n");
+    let size = 10, chunks = null;
+    for (const s of [14, 13, 12, 11, 10]) if (estH(text, WIDTH, s) < MAXH) { size = s; chunks = [text]; break; }
+    if (!chunks) { chunks = []; let cur = ""; for (const p of paras) { if (cur && estH(cur + "\n" + p, WIDTH, 10) > MAXH) { chunks.push(cur); cur = p; } else cur = cur ? cur + "\n" + p : p; } chunks.push(cur); }
+    chunks.forEach((ch, ci) => {
+      SPID = 10;
+      const capP = caption ? aPara([[caption + (chunks.length > 1 ? ` · ${ci + 1} of ${chunks.length}` : ""), 9, { i: true, color: "7F7F7F" }]], "r", 4) : "";
+      const body = ch.split("\n").map(line => {
+        const m = line.match(/^(Section [\w.-]+\.)\s+(.*?\.)(\s.*)?$/);
+        if (m && m[1].length < 22) return aPara([[m[1] + " " + m[2], size, { b: true }], [m[3] || "", size, {}]], "just", 6);
+        return aPara([[line, size, { b: line === line.toUpperCase() && /[A-Z]/.test(line) }]], "just", 6);
+      }).join("");
+      const h = estH(ch, WIDTH, size) + (caption ? 200000 : 0);
+      slides.push(slideXml(titleSp(title, true) + footerSps(caseLabel) + tableFrame(LEFT, 1100000, [WIDTH], [{ h, cells: [tcell(capP + body, null)] }])));
+    });
+  };
+  const commentSlides = (heading, cs, ttl = "Comments") => {
+    const colw = [1100000, 3700000, 3429600], size = 10, top = 1400000, avail = BOTTOM - top - 300000;
+    const maxLines = Math.floor((avail - 500000) / (size * 1.2 * 12700));
+    const parts = [];
+    for (const c of cs) {
+      const d1 = G.splitText(c.discussion, maxLines, colw[1], size), s1 = G.splitText(c.suggestion, maxLines, colw[2], size);
+      for (let k = 0; k < Math.max(d1.length, s1.length); k++) parts.push({ ...c, discussion: (d1[k] || "") + (k < d1.length - 1 ? " (cont.)" : ""), suggestion: (s1[k] || "") + (k < s1.length - 1 ? " (cont.)" : "") });
+    }
+    const pages = []; let cur = [], used = 0;
+    for (const c of parts) { const h = Math.max(estH(c.discussion, colw[1], size), estH(c.suggestion, colw[2], size)); if (cur.length && used + h > avail) { pages.push(cur); cur = []; used = 0; } cur.push([c, Math.min(h, avail)]); used += h; }
+    if (cur.length) pages.push(cur);
+    for (const pg of pages) {
+      SPID = 10;
+      const hdr = { h: 420000, cells: ["Company", "Discussion of Comment(s) and/or Questions for Clarification", "Comment/s and Suggestion/s"].map(t => tcell(aPara([[t, 10.5, { b: true }]], "ctr"), "A6A6A6")) };
+      let prev = null;
+      const rows = pg.map(([c, h], i) => { const name = c.short || c.company; const r = { h, cells: [tcell(aPara([[name === prev && i > 0 ? "" : name, 10.5, { b: true, color: "FF0000" }]], "ctr")), tcell(lines2paras(c.discussion, size, {})), tcell(lines2paras(c.suggestion, size, {}))] }; prev = name; return r; });
+      const hb = heading ? textBox(LEFT, 880000, WIDTH, 420000, aPara([[heading, heading.length < 70 ? 14 : 12, { b: true }]])) : "";
+      slides.push(slideXml(titleSp(ttl, false) + footerSps(caseLabel) + hb + tableFrame(LEFT, top, colw, [hdr, ...rows])));
+    }
+  };
+  // one block per commented part of the draft: its text first, then its comments
+  const INTRO = new Set(["Whereas clauses", "Preamble", "Resolution proper"]);
+  const R = rules.rows;
+  const sectionRun = i => { const key = R[i].section; let a = i, b = i; while (a > 0 && R[a - 1].section === key) a--; while (b < R.length - 1 && R[b + 1].section === key) b++; return R.slice(a, b + 1).filter(r => r.kind !== "title" && r.i !== 0 || r.i === i); };
+  const blocks = new Map();
+  const blockFor = c => {
+    if (c.show && c.show.length) return ["show:" + c.show.join(","), () => c.show.map(i => R[i]), c.showLabel];
+    const r = R[c.row];
+    if (INTRO.has(r.section) || r.section.startsWith("Unmatched") || r.kind === "title" || r.i === 0) return ["row:" + r.i, () => [r], null];
+    return ["sec:" + r.section + ":" + sectionRun(r.i)[0].i, () => sectionRun(r.i), null];
+  };
+  for (const c of data.comments) {
+    if (c.row == null || !R[c.row]) continue;
+    const [key, rowsFn, label] = blockFor(c);
+    if (!blocks.has(key)) blocks.set(key, { rows: rowsFn(), label, cs: [] });
+    blocks.get(key).cs.push(c);
+  }
+  if (opts.all) {
+    for (const r of R) {
+      if (r.kind === "title" || r.i === 0) continue;
+      const key = INTRO.has(r.section) ? "row:" + r.i : "sec:" + r.section + ":" + sectionRun(r.i)[0].i;
+      if (!blocks.has(key)) blocks.set(key, { rows: INTRO.has(r.section) ? [r] : sectionRun(r.i), label: null, cs: [] });
+    }
+  }
+  const ordered = [...blocks.values()].sort((a, b) => Math.min(...a.rows.map(r => r.i)) - Math.min(...b.rows.map(r => r.i)));
+  for (const bl of ordered) {
+    let grp = bl.rows;
+    if (!opts.full && grp.length > 1 && grp.reduce((a, r) => a + r.text.length, 0) > 2200) { const hit = new Set(bl.cs.map(c => c.row)); grp = [grp[0], ...grp.slice(1).filter(r => hit.has(r.i))]; }
+    provisionSlides(grp, bl.label);
+    if (bl.cs.length) commentSlides(bl.label ? `${bl.label}${grp[0].heading ? " · " + grp[0].heading : ""}` : (grp[0].heading || grp[0].section), bl.cs);
+  }
+  if (byRow.get(null)) commentSlides(null, byRow.get(null), "General / Other Comments");
+  // register new slides before the deadline slide
+  const ct = await G.zipXml(zip, "[Content_Types].xml");
+  const prel = await G.zipXml(zip, "ppt/_rels/presentation.xml.rels");
+  const pres = await G.zipXml(zip, "ppt/presentation.xml");
+  let layout = "slideLayout6.xml";
+  for (const f of Object.keys(zip.files).filter(f => /^ppt\/slideLayouts\/slideLayout\d+\.xml$/.test(f))) { if ((await zip.file(f).async("string")).includes('name="Title Only"')) layout = f.split("/").pop(); }
+  const relRoot = prel.documentElement; let ridN = Math.max(...kids(relRoot, NS.pr, "Relationship").map(r => +r.getAttribute("Id").replace(/\D/g, "") || 0));
+  const lst = desc(pres, NS.p, "sldIdLst")[0]; const ids = kids(lst, NS.p, "sldId"); let sid = Math.max(...ids.map(s => +s.getAttribute("id")));
+  const deadlineRid = kids(relRoot, NS.pr, "Relationship").find(r => r.getAttribute("Target") === "slides/slide30.xml").getAttribute("Id");
+  const before = ids.find(s => s.getAttributeNS(NS.r, "id") === deadlineRid);
+  slides.forEach((xml, k) => {
+    const n = 100 + k, path = `ppt/slides/slide${n}.xml`;
+    zip.file(path, xml);
+    zip.file(`ppt/slides/_rels/slide${n}.xml.rels`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="${NS.pr}"><Relationship Id="rId1" Type="${REL_LAYOUT}" Target="../slideLayouts/${layout}"/></Relationships>`);
+    const o = ct.createElementNS(NS.ct, "Override"); o.setAttribute("PartName", "/" + path); o.setAttribute("ContentType", "application/vnd.openxmlformats-officedocument.presentationml.slide+xml"); ct.documentElement.appendChild(o);
+    const rel = prel.createElementNS(NS.pr, "Relationship"); const rid = "rId" + (++ridN); rel.setAttribute("Id", rid); rel.setAttribute("Type", REL_SLIDE); rel.setAttribute("Target", `slides/slide${n}.xml`); relRoot.appendChild(rel);
+    const s = pres.createElementNS(NS.p, "p:sldId"); s.setAttribute("id", String(++sid)); s.setAttributeNS(NS.r, "r:id", rid); lst.insertBefore(s, before);
+  });
+  G.putXml(zip, "[Content_Types].xml", ct); G.putXml(zip, "ppt/_rels/presentation.xml.rels", prel); G.putXml(zip, "ppt/presentation.xml", pres);
+  return { name: `PubCon Presentation ${G.safe(cfg.short_name)}.pptx`, blob: await zip.generateAsync({ type: "blob", mimeType: MIME.pptx }), slides: slides.length + 5 };
+};
+
+/* ===================== Checklist (Word) ===================== */
+G.checklistDocx = async (list, buildRows) => {
+  const zip = await JSZip.loadAsync(await G.loadTemplate("attendance_template.docx"));
+  const doc = await G.zipXml(zip, "word/document.xml");
+  const body = desc(doc, NS.w, "body")[0];
+  const sect = kids(body, NS.w, "sectPr")[0];
+  kids(body, NS.w).filter(e => e.localName !== "sectPr").forEach(e => body.removeChild(e));
+  const pg = kids(sect, NS.w, "pgSz")[0], mar = kids(sect, NS.w, "pgMar")[0];
+  const usable = (+pg.getAttributeNS(NS.w, "w") || 15840) - (+mar.getAttributeNS(NS.w, "left") || 1440) - (+mar.getAttributeNS(NS.w, "right") || 1440);
+  const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? "<w:b/>" : ""}${o.i ? "<w:i/>" : ""}${o.color ? `<w:color w:val="${o.color}"/>` : ""}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ""}${o.u ? '<w:u w:val="single"/>' : ""}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+  const para = (runs, o = {}) => `<w:p><w:pPr>${o.keep ? "<w:keepNext/>" : ""}<w:spacing w:before="${o.before ?? 0}" w:after="${o.after ?? 60}"/>${o.jc ? `<w:jc w:val="${o.jc}"/>` : ""}</w:pPr>${runs}</w:p>`;
+  const cell = (w, content, fill) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ""}</w:tcPr>${content || para("")}</w:tc>`;
+  const table = (widths, rows, headFill = "17365D") => `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(b => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="808080"/>`).join("")}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.map((r, i) => `<w:tr>${i === 0 ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${r.map((c, j) => cell(widths[j], typeof c === "string" ? String(c).split("\n").map(l => para(run(l, i === 0 ? { b: true, color: "FFFFFF", sz: 19 } : { sz: 19 }), { after: 0 })).join("") : c.xml, i === 0 ? headFill : c.fill)).join("")}</w:tr>`).join("")}</w:tbl>`;
+  let xml = "";
+  list.forEach((p, k) => {
+    const R = buildRows(p);
+    if (k) xml += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
+    xml += para(run("PUBCON CHECKLIST", { b: true, color: "C8361D", sz: 18 }), { after: 0 });
+    xml += para(run(R.short, { b: true, sz: 32 }), { after: 0 });
+    xml += para(run(R.title, { i: true, sz: 22 }), { after: 40 });
+    xml += para(run(`ERC Case No. ${R.caseNo}`, { sz: 20, color: "1F4FA8" }) + run(`   ·   Printed ${G.fmt(new Date())}`, { sz: 18, color: "666666" }), { after: 160 });
+    xml += para(run("Key dates and sessions", { b: true, sz: 24 }), { keep: true, before: 120 });
+    xml += table([Math.round(usable * 0.28), usable - Math.round(usable * 0.28)], [["Item", "Details"], ...R.details]);
+    xml += para(run("Links", { b: true, sz: 24 }), { keep: true, before: 200 });
+    xml += table([Math.round(usable * 0.28), usable - Math.round(usable * 0.28)], [["Link purpose", "Full URL — copy and share"], ...R.links]);
+    for (const ph of R.phases) {
+      xml += para(run(ph.name, { b: true, sz: 24 }), { keep: true, before: 200 });
+      const ws = [0.42, 0.12, 0.14, 0.08, 0.24].map(f => Math.round(usable * f));
+      xml += table(ws, [["Task", "Status", "Target date", "Owner", "Notes"], ...ph.rows.map(r => [r.task, { xml: para(run(r.status, { b: true, sz: 19, color: r.color }), { after: 0 }), fill: r.fill }, r.due, r.owner, r.note])]);
+    }
+    xml += para(run("Target dates count working days from the key dates. “Overdue” means the target date has passed and the task is not marked Done or N/A.", { i: true, sz: 16, color: "666666" }), { before: 160 });
+  });
+  const frag = parseXml(`<w:root xmlns:w="${NS.w}">${xml}</w:root>`);
+  if (frag.getElementsByTagName("parsererror").length) throw new Error("Could not build the checklist document.");
+  Array.from(frag.documentElement.childNodes).forEach(n => body.insertBefore(doc.importNode(n, true), sect));
+  G.putXml(zip, "word/document.xml", doc);
+  const name = list.length === 1 ? `PubCon Checklist ${G.safe(list[0].short)}.docx` : `PubCon Checklist (all active).docx`;
+  return { name, blob: await zip.generateAsync({ type: "blob", mimeType: MIME.docx }) };
+};
+
+/* ---------- the standard PubCon workflow ---------- */
+const PHASES=[
+ {k:"prep",name:"Before posting",hint:"set up once the Commission approves the draft for posting"},
+ {k:"post",name:"Posting",hint:"Notice + Annex A (draft) + Annex B (template) go online"},
+ {k:"comm",name:"Comment period → PubCon prep",hint:"from posting to the day before the consultation"},
+ {k:"day",name:"Consultation day",hint:""},
+ {k:"after",name:"After the consultation",hint:"wrap-up and filing"}];
+// anchor: which key date the target is counted from; off: working days
+const TASKS=[
+ {id:"p1",ph:"prep",n:"Draft rules approved for posting by the Commission",a:"approval",o:0},
+ {id:"p2",ph:"prep",n:"Prepare Notice of Posting, Annex B template (Word + Excel) and attendance sheet",a:"approval",o:0,claude:"stage1"},
+ {id:"p3",ph:"prep",n:"Create registration link (MS Forms) and short link",a:"posting",o:-1},
+ {id:"p4",ph:"prep",n:"Create meeting link(s) in MS Teams",a:"posting",o:-1,when:"virtual"},
+ {id:"p5",ph:"prep",n:"Book 11F Multi-purpose Hall and AV / tech support",a:"posting",o:0,when:"physical"},
+ {id:"p6",ph:"prep",n:"Set up the comments folder and the consolidation sheet in SharePoint",a:"posting",o:-1},
+ {id:"q1",ph:"post",n:"Send Notice + Annexes for posting on the ERC website and social media",a:"posting",o:0},
+ {id:"q2",ph:"post",n:"Check the posted page: files open, registration link works",a:"posting",o:1},
+ {id:"c1",ph:"comm",n:"File every submission from records@erc.ph and the division inbox into the comments folder",a:"deadline",o:0},
+ {id:"c2",ph:"comm",n:"Download and consolidate comments; list stakeholders who submitted comments",a:"deadline",o:1,claude:"stage2"},
+ {id:"c3",ph:"comm",n:"Save consolidated comments as PDF, upload, and add its link below",a:"deadline",o:2,claude:"stage2"},
+ {id:"c4",ph:"comm",n:"Send consolidated comments (PDF) to registrants",a:"deadline",o:3,mail:"consolidated"},
+ {id:"c5",ph:"comm",n:"Prepare presentation (QR codes, stakeholder list, comments per section)",a:"first",o:-2,claude:"stage2"},
+ {id:"c6",ph:"comm",n:"Send reminder with venue / meeting link to registrants",a:"first",o:-1,mail:"reminder"},
+ {id:"c7",ph:"comm",n:"Print attendance sheets",a:"first",o:-1,when:"physical"},
+ {id:"d1",ph:"day",n:"Run attendance sign-in at the registration desk",a:"first",o:0,when:"physical"},
+ {id:"d2",ph:"day",n:"Record the session; note speakers and commitments made",a:"first",o:0},
+ {id:"d3",ph:"day",n:"Announce the deadline for additional comments",a:"first",o:0},
+ {id:"a1",ph:"after",n:"Upload recording; send recording link to registrants",a:"last",o:2,mail:"recording"},
+ {id:"a2",ph:"after",n:"Receive additional comments",a:"addl",o:0},
+ {id:"a3",ph:"after",n:"Add additional comments and ERC remarks to the consolidated file",a:"addl",o:2,claude:"stage3"},
+ {id:"a4",ph:"after",n:"File attendance, recording and final consolidated comments in the case folder",a:"addl",o:5}];
+const LINKS=[
+ ["registration","Registration link (public)"],["manageReg","Manage registration (form admin)"],["viewReg","View registration responses"],
+ ["uploadFolder","Upload stakeholder comments (folder)"],["consolidated","Consolidated comments (Excel)"],["consolidatedPdf","Consolidated comments (PDF)"],
+ ["presentation","Presentation"],["recording","Recording"]];
+const STATUS=[["todo","To do"],["doing","In progress"],["done","Done"],["na","N/A"]];
+
+function anchors(p){
+  const s=(p.sessions||[]).filter(x=>x.date).map(x=>x.date).sort();
+  const posting=p.postingDate||(p.approvalDate?addWD(p.approvalDate,1):"");
+  const last=s[s.length-1]||"";
+  return {approval:p.approvalDate||"",posting,deadline:p.commentDeadline||"",first:s[0]||"",last,addl:p.addlDeadline||(last?addWD(last,1):"")};
+}
+const modes=p=>new Set((p.sessions||[]).map(s=>(s.mode||"").toLowerCase()));
+function applies(t,p){if(!t.when)return true;const m=modes(p);
+  if(t.when==="virtual")return m.has("virtual")||m.has("hybrid");
+  if(t.when==="physical")return m.has("physical")||m.has("hybrid");return true}
+function taskDue(t,p,A){const st=(p.tasks||{})[t.id]||{};if(st.due)return st.due;const base=A[t.a];return base?addWD(base,t.o):""}
+function taskState(t,p,A){const st=((p.tasks||{})[t.id]||{}).status||"todo";if(st!=="todo"&&st!=="doing")return st;
+  const d=taskDue(t,p,A);if(d&&daysFrom(d)<0)return "late";return st}
+function progress(p){const A=anchors(p);const ts=TASKS.filter(t=>applies(t,p));let done=0,late=0,next=null;
+  for(const t of ts){const s=taskState(t,p,A);if(s==="done"||s==="na")done++;else{if(s==="late")late++;const d=taskDue(t,p,A);if(!next||(d&&d<next.d))next={t,d}}}
+  return {done,total:ts.length,late,next}}
+
+/* ---------- store: shared db when available, this browser otherwise ---------- */
+let db=null,col=null,canWrite=true,mode="loading";
+let items=[];let sel=null;let tab="tasks";
+try{tab=localStorage.getItem("pcd.tab")||"tasks"}catch(e){}
+const LKEY="pcd.local.v1";
+function localLoad(){try{return JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){return[]}}
+function localSave(){try{localStorage.setItem(LKEY,JSON.stringify(items))}catch(e){}}
+const writeQ={};
+async function save(id,patch){
+  const it=items.find(x=>x.id===id);if(!it)return;
+  deepMerge(it,patch);it.updatedAt=new Date().toISOString();
+  if(mode!=="db"){localSave();setSave("Saved in this browser");return}
+  setSave("Saving…");
+  const prev=writeQ[id]||Promise.resolve();
+  writeQ[id]=prev.then(()=>col.doc(id).set((({id:_i,...d})=>d)(it))).then(()=>setSave("Saved · shared with your team"))
+   .catch(e=>{setSave(e&&e.code==="invalid_argument"?"You can view but not edit":"Not saved — "+(e&&e.message||"try again"));if(e&&e.code==="invalid_argument"){canWrite=false;render()}});
+}
+function deepMerge(a,b){for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])){a[k]=a[k]&&typeof a[k]==="object"?a[k]:{};deepMerge(a[k],b[k])}else a[k]=b[k]}}
+function setSave(t){document.getElementById("saveState").textContent=t}
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),1800)}
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);toast("Copied")}catch(e){const pre=btn&&btn.closest(".card,.link")?.querySelector("pre,input");if(pre){const r=document.createRange();if(pre.select)pre.select();else{r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r)}}toast("Selected — press Ctrl+C to copy")}}
+
+/* ---------- rendering ---------- */
+const sorted=()=>items.filter(x=>!x.archived).sort((a,b)=>(anchors(a).first||"9999").localeCompare(anchors(b).first||"9999"));
+function renderRail(){
+  const rail=document.getElementById("rail");
+  const list=sorted();const arch=items.filter(x=>x.archived);
+  let h=`<div class="label">Active · ${list.length}</div>`;
+  if(!list.length)h+=`<div class="case"><div class="t">No consultations yet. Use “New consultation” to start one.</div></div>`;
+  for(const p of [...list,...arch]){
+    if(p===arch[0])h+=`<div class="label">Archived · ${arch.length}</div>`;
+    const pr=progress(p),A=anchors(p);const nx=A.first?daysFrom(A.first):null;
+    h+=`<button class="case" type="button" data-id="${p.id}" aria-current="${p.id===sel}">
+      <div class="short">${esc(p.short||"Untitled")}</div><div class="t">${esc(p.title)}</div>
+      <div class="meta"><span class="mono">${A.first?shortD(A.first)+" · "+(nx>=0?relText(nx):"held"):"date not set"}</span>
+      ${pr.late?`<span class="pill p-late">${pr.late} overdue</span>`:`<span class="pill ${pr.done===pr.total?"p-done":"p-todo"}">${pr.done}/${pr.total}</span>`}</div></button>`}
+  rail.innerHTML=h;
+  rail.querySelectorAll(".case[data-id]").forEach(b=>b.onclick=()=>{sel=b.dataset.id;render()});
+}
+function ribbon(p){
+  const A=anchors(p);
+  const pts=[["approval","Approved"],["posting","Posted"],["deadline","Comments due"],["first","PubCon"],["last","PubCon"],["addl","Add'l comments"]]
+    .filter(([k])=>A[k]).filter(([k],i,arr)=>!(k==="last"&&A.last===A.first)).map(([k,l])=>({k,l,d:pd(A[k])}));
+  if(pts.length<2)return `<p class="h" style="color:var(--muted);margin:0">Add the approval date, comment deadline and session dates under Details to see the timeline.</p>`;
+  const t0=Math.min(...pts.map(x=>x.d),today())-2*864e5, t1=Math.max(...pts.map(x=>x.d),today())+2*864e5;
+  const W=1000,X=d=>30+(W-60)*(d-t0)/(t1-t0);
+  // stack labels on up to four tiers so close dates never overlap
+  const tiers=[[-1e9,"up",0],[-1e9,"down",0],[-1e9,"up",1],[-1e9,"down",1]];
+  let s=`<svg viewBox="0 -14 ${W} 150" role="img" aria-label="Key dates timeline"><line x1="30" x2="${W-30}" y1="62" y2="62" stroke="var(--line)" stroke-width="2"/>`;
+  pts.forEach(p=>{const x=X(p.d),past=p.d<today();
+    const t=tiers.find(t=>x-t[0]>120)||tiers.reduce((a,b)=>a[0]<b[0]?a:b);t[0]=x;
+    const up=t[1]==="up",lv=t[2];const ly=up?44-lv*30:84+lv*30,dy=up?ly-13:ly+13;
+    s+=`<line x1="${x}" x2="${x}" y1="62" y2="${up?ly+4:ly-12}" stroke="var(--line)" stroke-width="1"/><circle cx="${x}" cy="62" r="6" fill="${past?"var(--accent)":"var(--panel)"}" stroke="var(--accent)" stroke-width="2"/>
+    <text x="${x}" y="${ly}" text-anchor="middle" font-size="12" font-family="IBM Plex Sans, sans-serif" fill="var(--ink)" font-weight="600">${p.l}</text>
+    <text x="${x}" y="${dy}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono, monospace" fill="var(--muted)">${shortD(p.d)}</text>`});
+  const tx=X(today());s+=`<line x1="${tx}" x2="${tx}" y1="50" y2="74" stroke="var(--seal)" stroke-width="2"/><text x="${tx+5}" y="76" font-size="10.5" font-family="IBM Plex Sans, sans-serif" fill="var(--seal)" font-weight="600">today</text></svg>`;
+  return s;
+}
+function renderMain(){
+  const m=document.getElementById("main");const p=items.find(x=>x.id===sel);
+  if(!p){m.innerHTML=`<div class="empty">Pick a consultation on the left, or start a new one.</div>`;return}
+  const A=anchors(p),pr=progress(p);
+  m.innerHTML=`<div class="head"><div class="case-no">ERC CASE NO. ${esc(p.caseNo||"2026-___RM")}</div>
+    <h2>${esc(p.short||"Untitled")}</h2><div class="t">${esc(p.title||"Add the title of the draft rules under Details.")}</div></div>
+    <div class="ribbon">${ribbon(p)}</div>
+    <div class="stats"><span><b>${pr.done}/${pr.total}</b> tasks closed</span>${pr.late?`<span style="color:var(--bad)"><b style="color:var(--bad)">${pr.late}</b> overdue</span>`:""}
+      ${pr.next?`<span>Next: <b>${esc(pr.next.t.n)}</b> · <span class="mono">${pr.next.d?erc(pr.next.d):"no date"}</span></span>`:""}</div>
+    <div class="tabs" role="tablist">${[["tasks","Checklist"],["gen","Generate documents"],["details","Details & sessions"],["links","Links"],["mail","Emails"]]
+      .map(([k,l])=>`<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>
+    <div class="pane" id="pane"></div>`;
+  m.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;try{localStorage.setItem("pcd.tab",tab)}catch(e){}renderMain()});
+  if(tab==="claude")tab="gen";
+  ({tasks:paneTasks,gen:paneGen,details:paneDetails,links:paneLinks,mail:paneMail})[tab](p,document.getElementById("pane"),A);
+}
+function paneTasks(p,el,A){
+  const ro=!canWrite?"disabled":"";
+  let h=`<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn small" type="button" id="ckOne">Download checklist (Word)</button><button class="btn small" type="button" id="ckAll">All active consultations (Word)</button></div>`;
+  for(const ph of PHASES){
+    const ts=TASKS.filter(t=>t.ph===ph.k&&applies(t,p));if(!ts.length)continue;
+    h+=`<section class="phase"><h3>${ph.name}<small>${ph.hint}</small></h3>`;
+    for(const t of ts){
+      const st=(p.tasks||{})[t.id]||{};const s=st.status||"todo";const due=taskDue(t,p,A);const state=taskState(t,p,A);
+      const n=due?daysFrom(due):null;
+      h+=`<div class="task" data-t="${t.id}">
+        <select class="s-${s}" aria-label="Status" ${ro}>${STATUS.map(([v,l])=>`<option value="${v}" ${v===s?"selected":""}>${l}</option>`).join("")}</select>
+        <div class="what"><div class="n">${esc(t.n)}${t.claude?`<span class="claude" title="Claude can produce this from your files">Claude</span>`:""}</div>
+          <input type="text" aria-label="Note" placeholder="Add a note" value="${esc(st.note||"")}" ${ro}></div>
+        <div class="due"><input type="date" aria-label="Target date" value="${due}" ${ro}>
+          <span class="rel ${state==="late"?"late":""}">${due?(st.due?"set by hand · ":"auto · ")+(s==="done"||s==="na"?"":relText(n)):"needs key dates"}</span></div>
+        <div class="own"><input type="text" aria-label="Owner initials" placeholder="Owner" maxlength="6" value="${esc(st.owner||"")}" ${ro}></div></div>`}
+    h+=`</section>`}
+  h+=`<p class="h" style="font-size:12px;color:var(--muted)">Target dates are counted in working days from the key dates under Details. Change a date here to fix it by hand; clear it to go back to the automatic date.</p>`;
+  el.innerHTML=h;
+  el.querySelector("#ckOne").onclick=e=>makeChecklist([p],e.target);
+  el.querySelector("#ckAll").onclick=e=>makeChecklist(sorted(),e.target);
+  el.querySelectorAll(".task").forEach(row=>{const id=row.dataset.t;
+    row.querySelector("select").onchange=e=>{save(p.id,{tasks:{[id]:{status:e.target.value}}});render()};
+    row.querySelector(".what input").onchange=e=>save(p.id,{tasks:{[id]:{note:e.target.value}}});
+    row.querySelector(".due input").onchange=e=>{const t=TASKS.find(x=>x.id===id);const auto=A[t.a]?addWD(A[t.a],t.o):"";
+      save(p.id,{tasks:{[id]:{due:e.target.value===auto?"":e.target.value}}});render()};
+    row.querySelector(".own input").onchange=e=>save(p.id,{tasks:{[id]:{owner:e.target.value.toUpperCase()}}})});
+}
+function field(label,key,val,type="text",wide=false,extra=""){return `<div class="f ${wide?"wide":""}"><label for="f-${key}">${label}</label>${type==="textarea"?`<textarea id="f-${key}" data-k="${key}" ${extra}>${esc(val)}</textarea>`:`<input id="f-${key}" data-k="${key}" type="${type}" value="${esc(val)}" ${extra}>`}</div>`}
+function paneDetails(p,el){
+  const ro=!canWrite?"disabled":"";
+  let h=`<div class="form">
+   ${field("Short name","short",p.short,"text",false,ro)}${field("ERC Case No.","caseNo",p.caseNo,"text",false,ro+' placeholder="2026-___RM"')}
+   ${field("Title (as it reads in the Notice, title case)","title",p.title,"textarea",true,ro)}
+   ${field("Title in caps (Annex B / caption)","titleCaps",p.titleCaps,"textarea",true,ro)}
+   ${field("Approved for posting","approvalDate",p.approvalDate,"date",false,ro)}${field("Posting date","postingDate",p.postingDate,"date",false,ro)}
+   ${field("Deadline for comments","commentDeadline",p.commentDeadline,"date",false,ro)}${field("Deadline for additional comments","addlDeadline",p.addlDeadline,"date",false,ro)}
+   ${field("Division handling","division",p.division,"text",false,ro)}${field("Division email","divisionEmail",p.divisionEmail,"text",false,ro)}
+   ${field("Initials line","initials",p.initials,"text",false,ro+' placeholder="MOS-RED: JGC/ SOM"')}
+   ${field("Notes","notes",p.notes,"textarea",true,ro)}</div>
+   <div class="sec-title">Sessions <button class="btn small" type="button" id="addSess" ${ro}>Add session</button></div><div id="sess">`;
+  (p.sessions||[]).forEach((s,i)=>{h+=`<div class="session" data-i="${i}"><div class="form">
+    <div class="f wide"><label>Label (as in the Notice)</label><input data-s="label" value="${esc(s.label)}" ${ro}></div>
+    <div class="f"><label>Date</label><input type="date" data-s="date" value="${esc(s.date)}" ${ro}></div>
+    <div class="f"><label>Time</label><input data-s="time" value="${esc(s.time||"1:30 P.M.")}" ${ro}></div>
+    <div class="f"><label>Mode</label><select data-s="mode" ${ro}>${["physical","virtual","hybrid"].map(m=>`<option ${m===s.mode?"selected":""}>${m}</option>`).join("")}</select></div>
+    <div class="f wide"><label>Venue</label><input data-s="venue" value="${esc(s.venue||"")}" placeholder="11th Floor, ERC Multi-Purpose Hall, Exquadra Tower, Pasig City" ${ro}></div>
+    <div class="f wide"><label>Meeting link</label><input data-s="meetingLink" value="${esc(s.meetingLink||"")}" ${ro}></div>
+    <div class="f"><label>Meeting ID</label><input class="mono" data-s="meetingId" value="${esc(s.meetingId||"")}" ${ro}></div>
+    <div class="f"><label>Passcode</label><input class="mono" data-s="passcode" value="${esc(s.passcode||"")}" ${ro}></div>
+    <div class="f" style="justify-content:flex-end"><button class="btn small danger" type="button" data-del="${i}" ${ro}>Remove session</button></div></div></div>`});
+  h+=`</div><div class="sec-title">Archive</div><div class="row"><button class="btn" type="button" id="arch" ${ro}>${p.archived?"Move back to active":"Archive this consultation"}</button>
+     <button class="btn danger" type="button" id="del" ${ro}>Delete…</button></div><div id="delbox"></div>`;
+  el.innerHTML=h;
+  el.querySelectorAll(".form [data-k]").forEach(i=>i.onchange=e=>{save(p.id,{[e.target.dataset.k]:e.target.value});renderRail();if(["short","title","caseNo"].includes(e.target.dataset.k)||e.target.type==="date")renderHeadOnly()});
+  const sessSave=()=>{save(p.id,{sessions:p.sessions});renderRail();renderHeadOnly()};
+  el.querySelectorAll(".session").forEach(box=>{const i=+box.dataset.i;box.querySelectorAll("[data-s]").forEach(inp=>inp.onchange=e=>{p.sessions[i][e.target.dataset.s]=e.target.value;sessSave()})});
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{p.sessions.splice(+b.dataset.del,1);sessSave();renderMain()});
+  const add=el.querySelector("#addSess");if(add)add.onclick=()=>{p.sessions=p.sessions||[];p.sessions.push({label:"Public Consultation",date:"",time:"1:30 P.M.",mode:"physical"});sessSave();renderMain()};
+  el.querySelector("#arch").onclick=()=>{save(p.id,{archived:!p.archived});render()};
+  el.querySelector("#del").onclick=()=>{el.querySelector("#delbox").innerHTML=`<div class="confirm">Delete ${esc(p.short)} for everyone? This cannot be undone. <button class="btn small danger" type="button" id="delYes">Delete</button><button class="btn small" type="button" id="delNo">Keep it</button></div>`;
+    el.querySelector("#delNo").onclick=()=>el.querySelector("#delbox").innerHTML="";
+    el.querySelector("#delYes").onclick=async()=>{items=items.filter(x=>x.id!==p.id);if(mode==="db"){try{await col.doc(p.id).delete()}catch(e){toast("Could not delete")}}else localSave();sel=sorted()[0]?.id||null;render()}};
+}
+function renderHeadOnly(){const keep=tab;renderMain();tab=keep}
+function paneLinks(p,el){
+  const ro=!canWrite?"disabled":"";
+  let h=`<div class="links">`;
+  for(const [k,l] of LINKS){const v=(p.links||{})[k]||"";
+    h+=`<div class="link" data-k="${k}"><div class="lab">${l}</div><input type="url" value="${esc(v)}" placeholder="Paste link" aria-label="${l}" ${ro}>
+      <div class="acts">${v?`<a href="${esc(v)}" target="_blank" rel="noopener">Open</a><button class="btn small" type="button" data-copy>Copy</button>`:""}</div></div>`}
+  (p.sessions||[]).forEach(s=>{if(s.meetingLink)h+=`<div class="link"><div class="lab">Meeting · ${esc(shortD(s.date))} ${esc(s.mode)}</div><input value="${esc(s.meetingLink)}" readonly aria-label="Meeting link">
+      <div class="acts"><a href="${esc(s.meetingLink)}" target="_blank" rel="noopener">Open</a><button class="btn small" type="button" data-copy>Copy</button></div></div>`});
+  h+=`</div><p style="font-size:12px;color:var(--muted)">Meeting links, IDs and passcodes are edited per session under Details.</p>`;
+  el.innerHTML=h;
+  el.querySelectorAll(".link[data-k] input").forEach(i=>i.onchange=e=>{save(p.id,{links:{[e.target.closest(".link").dataset.k]:e.target.value.trim()}});paneLinks(p,el)});
+  el.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.closest(".link").querySelector("input").value,b));
+}
+function config(p){const A=anchors(p);return {title:p.title||"",title_caps:p.titleCaps||(p.title||"").toUpperCase(),short_name:p.short||"",case_no:p.caseNo||"",
+  approval_date:p.approvalDate||"",posting_date:A.posting,comment_deadline:p.commentDeadline||"",
+  sessions:(p.sessions||[]).map(s=>({date:s.date,time:s.time||"1:30 P.M.",mode:s.mode,label:s.label,...(s.venue?{venue:s.venue}:{})})),
+  presentation_date:A.first,additional_comments_deadline:A.addl,registration_link:(p.links||{}).registration||"",
+  consolidated_comments_link:(p.links||{}).consolidatedPdf||(p.links||{}).consolidated||"",records_email:"records@erc.ph",
+  division:p.division||"Market Operations Service – Renewable Energy Division (MOS-RED)",division_email:p.divisionEmail||"mos.red@erc.ph",
+  initials:p.initials||"MOS-RED: JGC/ SOM",signatory_name:"FRANCIS SATURNINO C. JUAN",signatory_title:"Chairperson and CEO"}}
+/* ---------- downloads ---------- */
+let dl=null;
+async function offer(file,btn){
+  if(!dl){toast("Downloads aren't available in this view. Reload the page and try again.");return}
+  if(btn)btn.disabled=true;
+  try{await dl.save({filename:file.name,data:file.blob});toast("Saved "+file.name)}
+  catch(e){const c=e&&e.code;toast(c==="declined"?"Download cancelled":c==="rate_limited"?"Another download is waiting for you to confirm":"Couldn't download: "+(e&&e.message||c||"unknown error"))}
+  finally{if(btn)btn.disabled=false}
+}
+async function offerZip(files,name,btn){
+  const z=new JSZip();files.forEach(f=>z.file(f.name,f.blob));
+  offer({name,blob:await z.generateAsync({type:"blob",mimeType:MIME.zip})},btn);
+}
+function checklistRows(p){
+  const A=anchors(p),L=p.links||{};
+  const details=[["Approved for posting",p.approvalDate?erc(p.approvalDate):"Not set"],["Posting date",A.posting?erc(A.posting):"Not set"],
+    ["Deadline for comments",p.commentDeadline?erc(p.commentDeadline):"Not set"]];
+  (p.sessions||[]).forEach(s=>{let t=`${s.date?ercDow(s.date):"Date not set"} at ${s.time||"1:30 P.M."} · ${s.mode||""}`;
+    if(s.mode!=="virtual")t+=`\nVenue: ${s.venue||"11th Floor, ERC Multi-Purpose Hall, Exquadra Tower, Pasig City"}`;
+    if(s.meetingLink)t+=`\nMeeting link: ${s.meetingLink}`;if(s.meetingId)t+=`\nMeeting ID: ${s.meetingId}   Passcode: ${s.passcode||""}`;
+    details.push([s.label||"Public Consultation",t])});
+  details.push(["Deadline for additional comments",A.addl?erc(A.addl):"Not set"]);
+  const links=LINKS.map(([k,l])=>[l,L[k]||"—"]);
+  const phases=PHASES.map(ph=>({name:ph.name,rows:TASKS.filter(t=>t.ph===ph.k&&applies(t,p)).map(t=>{
+    const st=(p.tasks||{})[t.id]||{},s=taskState(t,p,A),d=taskDue(t,p,A);
+    const lab={done:"Done",doing:"In progress",na:"N/A",late:"Overdue",todo:"To do"}[s];
+    return {task:t.n,status:lab,due:d?erc(d):"Not set",owner:st.owner||"",note:st.note||"",
+      color:{done:"1E7A4C",doing:"9A6200",late:"B4261A"}[s]||"444444",fill:{done:"E3F3EA",doing:"FDF1D8",late:"FBE5E2"}[s]}})})).filter(ph=>ph.rows.length);
+  return {short:p.short||"Untitled",title:p.title||"",caseNo:p.caseNo||"2026-___RM",details,links,phases};
+}
+// multi-line cells: split "\n" into separate paragraphs inside the Word table
+async function makeChecklist(list,btn){
+  if(!list.length)return toast("No consultations to export");
+  try{btn.disabled=true;const f=await G.checklistDocx(list,checklistRows);await offer(f)}catch(e){toast("Couldn't build the checklist: "+e.message)}finally{btn.disabled=false}
+}
+
+/* ---------- Generate documents pane ---------- */
+const GEN={}; // per consultation, kept for this visit: {rules, draftName, stakeholders, comments, out1, out2}
+function genState(id){return GEN[id]||(GEN[id]={stakeholders:[],comments:[],out1:[],out2:[]})}
+function missingFor(cfg,stage){
+  const m=[];
+  if(!cfg.title)m.push("title (Details)");if(!cfg.comment_deadline)m.push("deadline for comments (Details)");
+  if(!cfg.sessions.length||cfg.sessions.some(s=>!s.date))m.push("session date(s) (Details)");
+  if(stage===1){if(!cfg.approval_date)m.push("approval date — the Notice will show blanks");if(!cfg.registration_link)m.push("registration link (Links) — the Notice will show [REGISTRATION LINK]");if(!cfg.case_no||/_/.test(cfg.case_no))m.push("case number — left as blanks");}
+  if(stage===2){if(!cfg.registration_link)m.push("registration link (Links) — QR code slide will show a placeholder");if(!cfg.consolidated_comments_link)m.push("consolidated comments link (Links) — QR code slide will show a placeholder");}
+  return m;
+}
+function outList(files){
+  if(!files.length)return"";
+  return `<div class="outs">${files.map((f,i)=>`<div class="out"><span class="nm"><span class="kind">${f.name.split(".").pop()}</span>${esc(f.name)}</span><button class="btn small" type="button" data-dl="${i}">Download</button></div>`).join("")}
+    ${files.length>1?`<div class="out"><span class="nm" style="color:var(--muted)">All ${files.length} files in one .zip</span><button class="btn small primary" type="button" data-zip>Download all</button></div>`:""}</div>`;
+}
+function wireOuts(box,files,zipName){
+  box.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>offer(files[+b.dataset.dl],b));
+  const z=box.querySelector("[data-zip]");if(z)z.onclick=()=>offerZip(files,zipName,z);
+}
+function modeSwitch(S){return `<div class="subtabs" role="tablist" aria-label="How to start">
+  <button class="btn small ${S.mode==="wb"?"primary":""}" type="button" role="tab" aria-selected="${S.mode==="wb"}" data-mode="wb">Presentation from consolidated comments</button>
+  <button class="btn small ${S.mode!=="wb"?"primary":""}" type="button" role="tab" aria-selected="${S.mode!=="wb"}" data-mode="files">All documents from draft + comment files</button></div>`}
+function wireMode(p,el,S){el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;try{localStorage.setItem("pcd.genmode",S.mode)}catch(e){}paneGen(p,el)})}
+function matchNote(S){
+  const st=G.attachDraft(S.wb,S.draft).stats;
+  if(!st.total)return "";
+  return `<div class="${st.unmatched?"warn-list":"banner"}" style="${st.unmatched?"":"background:var(--ok-bg);color:var(--ok)"}">Found ${st.found} of ${st.total} commented provisions in the draft.${st.unmatched?` Not found, so shown as written in the workbook:<ul>${st.unmatchedText.slice(0,8).map(t=>`<li>${esc(t.slice(0,140))}</li>`).join("")}</ul>`:""}</div>`;
+}
+function paneDeck(p,el,S){
+  const cfg=config(p),W=S.wb,m=missingFor(cfg,2);
+  if(!cfg.presentation_date)m.push("session date (Details) — the title slide shows the first session date");
+  let summary="";
+  if(W){
+    const byRow=new Map();W.data.comments.forEach(c=>{const k=c.row??null;byRow.set(k,(byRow.get(k)||0)+1)});
+    const gen=byRow.get(null)||0;
+    const groups=[];W.rules.rows.forEach(r=>{if(!byRow.get(r.i))return;const g=groups[groups.length-1];if(g&&g.key===r.section)g.n+=byRow.get(r.i);else groups.push({key:r.section,head:r.heading||r.section,n:byRow.get(r.i)})});
+    summary=`<p style="margin:10px 0 6px;font-size:13px"><b>${W.data.comments.length}</b> comments on <b>${groups.length}</b> parts of the draft${gen?` · <b>${gen}</b> under General / Other Comments`:""} · <b>${W.data.stakeholders.length}</b> stakeholders</p>
+    <div class="review"><table style="min-width:520px"><thead><tr><th>Stakeholder</th><th>Shown as filed</th></tr></thead><tbody>
+    ${W.data.stakeholders.map((s,i)=>`<tr data-s="${i}"><td><input data-f="company" value="${esc(s.company)}" aria-label="Stakeholder name"></td><td style="width:180px"><select data-f="group" aria-label="Filed"><option value="on_time" ${s.group==="on_time"?"selected":""}>On time</option><option value="late" ${s.group==="late"?"selected":""}>Late (additional)</option><option value="manifestation" ${s.group==="manifestation"?"selected":""}>Manifestation</option></select></td></tr>`).join("")}</tbody></table></div>
+    <div class="review"><table style="min-width:520px"><thead><tr><th>Slide order: provision with comments</th><th style="width:110px">Comments</th></tr></thead><tbody>
+    ${groups.map(g=>`<tr><td>${esc(g.head.slice(0,110))}</td><td class="mono">${g.n}</td></tr>`).join("")}${gen?`<tr><td>General / Other Comments</td><td class="mono">${gen}</td></tr>`:""}</tbody></table></div>`;
+  }
+  el.innerHTML=`${modeSwitch(S)}${dl?"":`<div class="banner">Downloads aren't available in this view, so the file can be built but not saved. Reload the page and try again.</div>`}
+  <section class="gen-step"><h3>Presentation from your consolidated comments</h3>
+   <p class="lead">Upload the finished Consolidated Comments workbook (.xlsx). Each provision that received comments gets a slide with its text, followed by the comments table. The title slide, QR codes and deadline slide use this consultation's Details and Links.</p>
+   <label class="drop" id="dropWb"><input type="file" id="fWb" accept=".xlsx,.xlsm"><span class="fname">${W?`Loaded: ${esc(S.wbName)}`:"No file yet. Choose or drop the consolidated comments .xlsx here."}</span></label>
+   ${summary}
+   <h3 style="font-size:16px;margin-top:16px">Draft rules (Annex “A”)</h3>
+   <p class="lead">PDF or Word. Each part that got comments is shown in full from the draft (the whole section, or the page or lines cited), with page and line numbers, before its comments.</p>
+   <label class="drop" id="dropDr"><input type="file" id="fDr" accept=".pdf,.docx"><span class="fname">${S.draft?`Loaded: ${esc(S.draftName2)} · ${S.draft.rows.length} paragraphs${S.draft.numbered?", line-numbered":""}`:"No draft yet. Without it, the slides show the provision text as written in the workbook."}</span></label>
+   ${W&&S.draft?matchNote(S):""}
+   <div class="row" style="margin-top:10px;gap:18px">
+     <label style="font-size:12.5px"><input type="checkbox" id="optFull" ${S.optFull!==false?"checked":""}> Show the whole section before its comments</label>
+     <label style="font-size:12.5px"><input type="checkbox" id="optAll" ${S.optAll?"checked":""}> Also show sections with no comments (full walk-through of the draft)</label></div>
+   ${m.length?`<div class="warn-list">Check before generating:<ul>${m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+   <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="g3" ${W&&W.data.comments.length?"":"disabled"}>Generate presentation</button><span id="b3"></span></div>
+   <div id="o3">${outList(S.out3||[])}</div></section>`;
+  wireMode(p,el,S);
+  wireOuts(el.querySelector("#o3"),S.out3||[],`${p.short||"PubCon"} presentation.zip`);
+  const load=async files=>{const f=files[0];if(!f)return;if(!/\.xls[xm]$/i.test(f.name))return toast("Upload the consolidated comments as an .xlsx file");
+    try{S.wb=await G.readConsolidated(await f.arrayBuffer());S.wbName=f.name;S.out3=[];toast(`Read ${S.wb.data.comments.length} comments`)}catch(e){console.error(e);toast("Couldn't read it: "+e.message)}paneDeck(p,el,S)};
+  el.querySelector("#fWb").onchange=e=>load(Array.from(e.target.files));
+  const loadDr=async files=>{const f=files[0];if(!f)return;
+    try{S.draft=await G.readDraft(f);S.draftName2=f.name;S.out3=[];toast(`Read ${S.draft.rows.length} paragraphs of the draft`)}catch(e){console.error(e);toast("Couldn't read the draft: "+e.message)}paneDeck(p,el,S)};
+  el.querySelector("#fDr").onchange=e=>loadDr(Array.from(e.target.files));
+  const zd=el.querySelector("#dropDr");zd.addEventListener("dragover",e=>{e.preventDefault();zd.classList.add("over")});zd.addEventListener("dragleave",()=>zd.classList.remove("over"));zd.addEventListener("drop",e=>{e.preventDefault();zd.classList.remove("over");loadDr(Array.from(e.dataTransfer.files))});
+  el.querySelector("#optFull").onchange=e=>{S.optFull=e.target.checked};
+  el.querySelector("#optAll").onchange=e=>{S.optAll=e.target.checked};
+  const z=el.querySelector("#dropWb");z.addEventListener("dragover",e=>{e.preventDefault();z.classList.add("over")});z.addEventListener("dragleave",()=>z.classList.remove("over"));z.addEventListener("drop",e=>{e.preventDefault();z.classList.remove("over");load(Array.from(e.dataTransfer.files))});
+  el.querySelectorAll("tr[data-s] [data-f]").forEach(inp=>inp.onchange=e=>{W.data.stakeholders[+e.target.closest("tr").dataset.s][e.target.dataset.f]=e.target.value});
+  el.querySelector("#g3").onclick=async()=>{const b=el.querySelector("#b3");b.innerHTML=`<span class="busy">Building…</span>`;
+    try{const src=S.draft?G.attachDraft(W,S.draft):W;const deck=await G.presentation(config(p),src.rules,src.data,{full:S.optFull!==false,all:!!S.optAll});S.out3=[deck];paneDeck(p,el,S);toast(`Presentation ready · ${deck.slides} slides`);
+      if(((p.tasks||{}).c5||{}).status!=="done")save(p.id,{tasks:{c5:{status:"done"}}})}
+    catch(e){console.error(e);b.textContent="Couldn't build: "+e.message}};
+}
+function paneGen(p,el){
+  const S=genState(p.id),cfg=config(p);
+  if(!S.mode){try{S.mode=localStorage.getItem("pcd.genmode")||"wb"}catch(e){S.mode="wb"}}
+  if(S.mode==="wb")return paneDeck(p,el,S);
+  const libsOk=window.JSZip&&window.ExcelJS&&window.jspdf&&window.qrcode;
+  const m1=missingFor(cfg,1),m2=missingFor(cfg,2);
+  const short=esc(p.short||"PubCon");
+  el.innerHTML=`${modeSwitch(S)}${libsOk?"":`<div class="banner">The document tools are still loading. If this stays, reload the page.</div>`}
+  ${dl?"":`<div class="banner">Downloads aren't available in this view, so files can be built but not saved. Reload the page and try again.</div>`}
+  <section class="gen-step"><h3>1 · Draft rules</h3><p class="lead">The draft resolution (Word or PDF) that goes out as Annex “A”. Everything below is built from it and from this consultation's Details and Links.</p>
+    <label class="drop" id="dropDraft"><input type="file" id="fDraft" accept=".docx,.pdf"><span class="fname">${S.draftName?`Loaded: ${esc(S.draftName)} · ${S.rules.rows.length} paragraphs, ${new Set(S.rules.rows.map(r=>r.section)).size} sections`:"No file yet. Choose or drop the draft (.docx or .pdf) here."}</span></label></section>
+  <section class="gen-step"><h3>2 · Posting documents</h3><p class="lead">Notice of Posting, Annex B template (Word, and Excel with every provision already listed), and the attendance sheet for each physical or hybrid session.</p>
+    ${m1.length?`<div class="warn-list">Check before generating:<ul>${m1.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="g1" ${S.rules?"":"disabled"}>Generate posting documents</button><span id="b1"></span></div>
+    <div id="o1">${outList(S.out1)}</div></section>
+  <section class="gen-step"><h3>3 · Consolidate comments + presentation</h3><p class="lead">Add every comment file (Annex B in Word or Excel). Mark late or manifestation filings as you add them. Check the matches, then generate.</p>
+    <div class="drop" id="dropSubs"><input type="file" id="fSubs" accept=".docx,.xlsx,.xlsm,.pdf" multiple>
+      <label style="font-size:12.5px">These files are <select id="grp"><option value="on_time">on or before the deadline</option><option value="late">late (after the deadline)</option><option value="manifestation">compliance / manifestation</option></select></label>
+      <span class="fname">${S.stakeholders.length?`${S.stakeholders.length} files · ${S.comments.length} comments`:"No comment files yet."}</span></div>
+    <div id="rev"></div>
+    ${m2.length?`<div class="warn-list">Check before generating:<ul>${m2.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="g2" ${S.rules&&S.comments.length?"":"disabled"}>Generate consolidated comments + presentation</button>
+      <label style="font-size:12.5px"><input type="checkbox" id="cOnly" checked> PDF lists only provisions with comments</label><span id="b2"></span></div>
+    ${!S.rules&&S.stakeholders.length?`<p style="color:var(--bad);font-size:12.5px">Load the draft rules in step 1 first. Comments are matched against it.</p>`:""}
+    <div id="o2">${outList(S.out2)}</div></section>`;
+  wireMode(p,el,S);
+  wireOuts(el.querySelector("#o1"),S.out1,`${p.short||"PubCon"} posting documents.zip`);
+  wireOuts(el.querySelector("#o2"),S.out2,`${p.short||"PubCon"} consolidated comments and presentation.zip`);
+  const dropify=(id,input)=>{const z=el.querySelector(id);z.addEventListener("dragover",e=>{e.preventDefault();z.classList.add("over")});z.addEventListener("dragleave",()=>z.classList.remove("over"));
+    z.addEventListener("drop",e=>{e.preventDefault();z.classList.remove("over");input(Array.from(e.dataTransfer.files))})};
+  const loadDraft=async files=>{const f=files[0];if(!f)return;if(!/\.(docx|pdf)$/i.test(f.name))return toast("The draft must be a Word (.docx) or PDF file");
+    try{S.rules=await G.readDraft(f);S.draftName=f.name;
+      for(const c of S.comments){if(c.match!=="manual"){const[r,how]=G.matchRow(c,S.rules);c.row=r;c.match=how}}
+      toast(`Read ${S.rules.rows.length} paragraphs`)}catch(e){toast("Couldn't read the draft: "+e.message)}paneGen(p,el)};
+  el.querySelector("#fDraft").onchange=e=>loadDraft(Array.from(e.target.files));dropify("#dropDraft",loadDraft);
+  const addSubs=async files=>{const g=el.querySelector("#grp").value;let n=0;
+    for(const f of files){try{const{info,comments}=await G.readSubmission(f);info.group=g;info.n=comments.length;S.stakeholders.push(info);
+      comments.forEach(c=>{const[r,how]=S.rules?G.matchRow(c,S.rules):[null,"none"];S.comments.push({...c,company:info.company,short:info.short,file:info.file,row:r,match:how})});n+=comments.length}
+      catch(e){toast(`Couldn't read ${f.name}: ${e.message}`)}}
+    toast(`Added ${files.length} file${files.length>1?"s":""} · ${n} comments`);paneGen(p,el)};
+  el.querySelector("#fSubs").onchange=e=>addSubs(Array.from(e.target.files));dropify("#dropSubs",addSubs);
+  renderReview(p,el.querySelector("#rev"),S);
+  el.querySelector("#g1").onclick=async()=>{const b=el.querySelector("#b1");b.innerHTML=`<span class="busy">Building…</span>`;
+    try{const c=config(p);S.out1=[await G.notice(c),await G.annexBDocx(c),await G.annexBXlsx(c,S.rules),await G.attendance(c)];
+      if(((p.tasks||{}).p2||{}).status!=="done")save(p.id,{tasks:{p2:{status:"done"}}});paneGen(p,el);toast("Posting documents ready")}
+    catch(e){console.error(e);b.textContent="Couldn't build: "+e.message}};
+  el.querySelector("#g2").onclick=async()=>{const b=el.querySelector("#b2");b.innerHTML=`<span class="busy">Building…</span>`;
+    try{const c=config(p);const data={stakeholders:S.stakeholders,comments:S.comments};
+      const only=el.querySelector("#cOnly").checked;
+      const xl=await G.consolidatedXlsx(c,S.rules,data);const pdf=await G.consolidatedPdf(c,only?S.rules:S.rules,data);const deck=await G.presentation(c,S.rules,data,{full:true});
+      S.out2=[xl,pdf,deck];paneGen(p,el);toast(`Built: ${data.comments.length} comments, ${deck.slides} slides`)}
+    catch(e){console.error(e);b.textContent="Couldn't build: "+e.message}};
+}
+function renderReview(p,box,S){
+  if(!S.stakeholders.length){box.innerHTML="";return}
+  const opts=S.rules?[`<option value="">General / Other Comments</option>`].concat(S.rules.rows.map(r=>`<option value="${r.i}">${esc((r.section+" · "+r.text).slice(0,90))}</option>`)).join(""):"";
+  const unmatched=S.comments.filter(c=>c.row==null).length;
+  box.innerHTML=`<div class="subtabs"><span style="font-size:13px"><b>${S.stakeholders.length}</b> stakeholders · <b>${S.comments.length}</b> comments · <b style="color:${unmatched?"var(--warn)":"inherit"}">${unmatched}</b> under General</span>
+    <button class="btn small danger" type="button" id="clr">Clear comment files</button></div>
+   <div class="review"><table><thead><tr><th>Stakeholder (as listed)</th><th>Short name on slides</th><th>Email</th><th>Filed</th><th>Comments</th><th></th></tr></thead><tbody>
+   ${S.stakeholders.map((s,i)=>`<tr data-s="${i}"><td><input data-f="company" value="${esc(s.company)}" aria-label="Company"><div class="ex">${esc(s.file)}${s.notes?` · ${esc(s.notes)}`:""}</div></td>
+     <td><input data-f="short" value="${esc(s.short)}" aria-label="Short name"></td><td><input data-f="email" value="${esc(s.email||"")}" aria-label="Email"></td>
+     <td><select data-f="group" aria-label="Filed"><option value="on_time" ${s.group==="on_time"?"selected":""}>On time</option><option value="late" ${s.group==="late"?"selected":""}>Late</option><option value="manifestation" ${s.group==="manifestation"?"selected":""}>Manifestation</option></select></td>
+     <td class="mono">${S.comments.filter(c=>c.file===s.file).length}</td><td><button class="btn small danger" type="button" data-rm="${i}">Remove</button></td></tr>`).join("")}</tbody></table></div>
+   ${S.rules&&S.comments.length?`<div class="review"><table><thead><tr><th>From</th><th>Their reference</th><th>Comment</th><th style="min-width:280px">Goes under</th></tr></thead><tbody>
+   ${S.comments.map((c,i)=>`<tr data-c="${i}" class="${c.row==null?"nomatch":""}"><td><b>${esc(c.short)}</b></td><td>${esc(c.ref||"—")}</td><td><div class="ex">${esc((c.discussion||c.suggestion||"").slice(0,160))}${(c.discussion||c.suggestion||"").length>160?"…":""}</div></td>
+     <td><select aria-label="Provision">${opts.replace(`value="${c.row??""}"`,`value="${c.row??""}" selected`)}</select></td></tr>`).join("")}</tbody></table></div>
+   <p style="font-size:12px;color:var(--muted)">Rows in amber had no clear section reference and sit under General / Other Comments. Pick a provision to move them.</p>`:""}`;
+  box.querySelectorAll("tr[data-s]").forEach(tr=>{const s=S.stakeholders[+tr.dataset.s];
+    tr.querySelectorAll("[data-f]").forEach(inp=>inp.onchange=e=>{const f=e.target.dataset.f;const old=s[f];s[f]=e.target.value;
+      if(f==="company"||f==="short")S.comments.filter(c=>c.file===s.file).forEach(c=>{c[f]=e.target.value})})});
+  box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const s=S.stakeholders.splice(+b.dataset.rm,1)[0];S.comments=S.comments.filter(c=>c.file!==s.file);renderReview(p,box,S);});
+  box.querySelectorAll("tr[data-c] select").forEach(sel=>sel.onchange=e=>{const c=S.comments[+e.target.closest("tr").dataset.c];c.row=e.target.value===""?null:+e.target.value;c.match="manual";e.target.closest("tr").classList.toggle("nomatch",c.row==null)});
+  const clr=box.querySelector("#clr");clr.onclick=()=>{S.stakeholders=[];S.comments=[];S.out2=[];paneGen(p,box.closest(".pane"))};
+}
+
+function paneMail(p,el){
+  const A=anchors(p),L=p.links||{};const ss=(p.sessions||[]).filter(s=>s.date);
+  const sessLines=ss.map(s=>`• ${ercDow(s.date)}, ${s.time||"1:30 P.M."} — ${s.label||"Public Consultation"}`+
+    (s.mode!=="virtual"?`\n  Venue: ${s.venue||"11th Floor, ERC Multi-Purpose Hall, Exquadra Tower, Pasig City"}`:"")+
+    (s.meetingLink?`\n  MS Teams: ${s.meetingLink}${s.meetingId?`\n  Meeting ID: ${s.meetingId}   Passcode: ${s.passcode||""}`:""}`:"")).join("\n");
+  const T=p.title||"[title of the draft rules]";
+  const mails=[
+   ["consolidated",`Consolidated Comments — ${p.short||""} Public Consultation`,
+`Dear Stakeholders,
+
+Thank you for registering for the public consultation on the draft ${T}.
+
+Please find the consolidated comments submitted on or before ${erc(p.commentDeadline)} here:
+${L.consolidatedPdf||"[link to consolidated comments PDF]"}
+
+The public consultation will be held on:
+${sessLines||"[session details]"}
+
+Thank you.
+
+${p.division||"Market Operations Service – Renewable Energy Division (MOS-RED)"}
+Energy Regulatory Commission`],
+   ["reminder",`Reminder: ${p.short||""} Public Consultation`,
+`Dear Stakeholders,
+
+This is a reminder of the public consultation on the draft ${T}:
+
+${sessLines||"[session details]"}
+
+The consolidated comments are available here: ${L.consolidatedPdf||"[link]"}
+
+Thank you.
+
+${p.division||"Market Operations Service – Renewable Energy Division (MOS-RED)"}
+Energy Regulatory Commission`],
+   ["recording",`Recording — ${p.short||""} Public Consultation`,
+`Dear Stakeholders,
+
+Thank you for joining the public consultation on the draft ${T}.
+
+The recording is available here:
+${L.recording||"[link to recording]"}
+
+Additional comments may be sent on or before ${erc(A.addl)} to records@erc.ph, copy furnished ${p.divisionEmail||"mos.red@erc.ph"}.
+
+Thank you.
+
+${p.division||"Market Operations Service – Renewable Energy Division (MOS-RED)"}
+Energy Regulatory Commission`]];
+  el.innerHTML=`<p style="margin-top:0;color:var(--muted)">Ready-to-send texts filled from Details and Links. Send to registrants as BCC.</p>`+
+   mails.map(([k,s,b])=>`<div class="card"><h4>${esc(s)}</h4><pre class="copy">${esc(b)}</pre><div class="row"><button class="btn small" type="button" data-s="${k}">Copy subject</button><button class="btn small primary" type="button" data-b="${k}">Copy message</button></div></div>`).join("");
+  el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>copyText(mails.find(x=>x[0]===b.dataset.s)[1],b));
+  el.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>copyText(mails.find(x=>x[0]===b.dataset.b)[2],b));
+}
+function render(){if(!sel||!items.find(x=>x.id===sel))sel=sorted()[0]?.id||items[0]?.id||null;renderRail();renderMain()}
+
+/* ---------- new consultation ---------- */
+function blank(){return {short:"New PubCon",title:"",titleCaps:"",caseNo:"",approvalDate:"",postingDate:"",commentDeadline:"",addlDeadline:"",
+  division:"Market Operations Service – Renewable Energy Division (MOS-RED)",divisionEmail:"mos.red@erc.ph",initials:"",notes:"",
+  sessions:[{label:"Luzon Public Consultation (Physical)",date:"",time:"1:30 P.M.",mode:"physical",venue:""}],links:{},tasks:{},archived:false,createdAt:new Date().toISOString()}}
+document.getElementById("newBtn").onclick=async()=>{
+  if(!canWrite)return toast("You can view but not edit");
+  const data=blank();let id="pc"+Date.now().toString(36);
+  if(mode==="db"){try{await col.doc(id).set(data)}catch(e){return toast("Could not create — "+(e.message||e.code))}}
+  items.push({id,...data});if(mode!=="db")localSave();sel=id;tab="details";render();
+};
+
+/* ---------- boot ---------- */
+(async()=>{
+  const fallback=()=>{mode="local";items=localLoad();setSave("Saved in this browser only");
+    document.getElementById("banner").innerHTML=`<div class="banner">Shared saving isn't available in this view, so changes stay in this browser.</div>`;render()};
+  const timer=setTimeout(()=>{if(mode==="loading")fallback()},10000);
+  try{
+    if(window.claude){window.claude.use("downloads").then(x=>{dl=x;if(tab==="gen")renderMain()}).catch(()=>{})}
+    db=window.claude&&await window.claude.use("db");
+    if(!db){clearTimeout(timer);return fallback()}
+    const user=await window.claude.use("user");
+    const cw=user?await user.can("data.write"):null;if(cw===false)canWrite=false;
+    col=db.collection("pubcons");
+    col.onSnapshot(snap=>{clearTimeout(timer);mode="db";
+      const fresh=snap.docs.map(d=>({id:d.id,...d.data()}));
+      // keep the field being typed in: only re-render when the change came from elsewhere
+      const focused=document.activeElement&&document.activeElement.closest("#main");
+      items=fresh;if(!snap.metadata.hasPendingWrites&&!focused)render();else renderRail();
+      setSave(canWrite?"Saved · shared with your team":"View only");
+      if(!items.length){document.getElementById("main").innerHTML=`<div class="empty">No consultations yet. Click “New consultation” to add the first one, </div>`}
+    },e=>{clearTimeout(timer);if(mode!=="db")fallback();else setSave("Lost connection — reload to see the latest")});
+  }catch(e){clearTimeout(timer);fallback()}
+})();
+</script>
+
+</body></html>
