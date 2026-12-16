@@ -7,6 +7,19 @@ function sync(){var src;try{src=embed?window.parent.document.documentElement:nul
  if(!src){try{var p=JSON.parse(localStorage.getItem("red-theme")||"{}");if(p.accent&&p.theme==="custom")root.style.setProperty("--green",p.accent)}catch(e){}return}
  var cs=getComputedStyle(src);KEYS.forEach(function(k){var v=cs.getPropertyValue(k).trim();if(v)root.style.setProperty(k,v)});
  var dark=src.hasAttribute("data-dark");if(document.getElementById("dark-mode-toggle")){root.classList.toggle("dark",dark)}else{root.classList.toggle("red-dark",dark)}}
+
+
+/* inside the portal: grow the frame to the page's full height (no inner scrollbar), and keep pop-ups in the visible part of the screen */
+if(embed){var fe=window.frameElement,P=window.parent;
+ var fit=function(){var h=document.body?document.body.scrollHeight:0;if(h&&Math.abs(fe.offsetHeight-h)>2)fe.style.height=h+"px"};
+ var vp=function(){var r=fe.getBoundingClientRect();root.style.setProperty("--red-vt",Math.max(0,-r.top)+"px");root.style.setProperty("--red-vh",P.innerHeight+"px")};
+ P.addEventListener("scroll",vp,{passive:true});P.addEventListener("resize",vp);
+ document.addEventListener("DOMContentLoaded",function(){vp();fit();try{new ResizeObserver(fit).observe(document.body)}catch(e){setInterval(fit,1000)}});
+ window.addEventListener("load",function(){vp();fit();setTimeout(fit,800)})}
+/* Leaflet: re-fit maps once the layout settles (the frame and Tailwind resize the map box after it is created) */
+if(window.L&&L.map&&!L.__red){L.__red=1;var _m=L.map;L.map=function(){var m=_m.apply(this,arguments);(window.__redMaps=window.__redMaps||[]).push(m);
+ try{new ResizeObserver(function(){m.invalidateSize()}).observe(m.getContainer())}catch(e){}return m};
+ window.addEventListener("load",function(){setTimeout(function(){(window.__redMaps||[]).forEach(function(m){m.invalidateSize();m.setView([12.3,122.2],m.getContainer().clientWidth<520?5:6)})},400)})}
 sync();if(embed){try{new MutationObserver(sync).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["style","data-dark"]})}catch(e){}}
 document.addEventListener("DOMContentLoaded",function(){
  if(!embed){var b=document.createElement("div");b.id="red-bar";b.innerHTML='<a href="../#'+(document.body.getAttribute("data-red-back")||"overview")+'">&larr; RED portal</a><span class="t">'+document.title+'</span>';document.body.insertBefore(b,document.body.firstChild)}

@@ -39,3 +39,20 @@ html.red-embed .brand-block{display:none!important}
 html.red-embed .header-container{justify-content:flex-start!important}
 .p-credit{font-size:12px!important;color:var(--muted)!important}
 @media print{#red-bar{display:none}}
+
+/* inside the portal frame: use the full width and keep the KPI cards readable */
+html.red-embed body>.container,html.red-embed main.container{max-width:none!important}
+html.red-embed .container.mx-auto{padding-left:14px!important;padding-right:14px!important}
+html.red-embed .grid .p-6{padding:14px 16px!important}
+html.red-embed .text-2xl{font-size:1.3rem!important}
+html.red-embed .gap-6{gap:14px!important}
+.grid .p-6 .space-x-4>:not(:first-child){margin-left:.7rem!important}
+
+/* embedded: page scrolls with the portal, pop-ups sit where the reader is looking */
+html.red-embed,html.red-embed body{overflow:hidden!important;background:transparent!important}
+html.red-embed body{padding-bottom:0!important}
+html.red-embed .fixed.inset-0{position:absolute!important;top:var(--red-vt,0px)!important;bottom:auto!important;height:var(--red-vh,100vh)!important}
+html.red-embed .max-h-\[90vh\]{max-height:calc(var(--red-vh,100vh) * .9)!important}
+html.red-embed .dashboard-cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
+html.red-embed .simulator-grid{grid-template-columns:minmax(240px,280px) minmax(0,1fr)!important}
+@media (max-width:820px){html.red-embed .simulator-grid{grid-template-columns:1fr!important}}
