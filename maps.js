@@ -21,12 +21,12 @@ const T=[
   note:"Data: the latest GSMD list of QEs shared on the portal (the same list as the Installations dashboard). Upload a newer list there and this map follows."},
  {id:"viz-gea",hub:"gear",tab:"winners",label:"GEA winners map",file:"tools/gea-winners.html",icon:"wind",title:"GEA winners and projects",
   lede:"Every winning project from GEA-1 to GEA-4 and the Special GEA-WTE round on a map and in a sortable table: developer, technology, capacity, location and status. Click a project for details, or a developer for their whole portfolio.",
-  note:"Project list: DOE GEA notices, RESources COC (31 Aug 2026) and TransCo GEA-All update (7 Sep 2026), the latest plant-level list available. Round totals above come from the portal. Locations are approximate."}];
+  note:"Project list: DOE GEA notices, RESources COC (31 Aug 2026) and the Special GEA-WTE Notice of Award (3 Nov 2026). Round totals above come from the portal. Locations are approximate."}];
 const foot=document.querySelector("main footer.pg");
 const add=s=>{foot?foot.parentNode.insertBefore(s,foot):document.querySelector("main").appendChild(s)};
 T.forEach(t=>{const s=document.createElement("section");s.className="view";s.id="v-"+t.id;
  s.innerHTML=`<div class="vh" style="margin-top:4px"><div><p class="lede" style="max-width:900px">${t.lede}</p></div></div>
- ${t.id==="viz-gea"?`<div class="card" id="viz-gea-strip" style="margin-bottom:10px"></div>`:""}<iframe class="viz-frame" data-src="${t.file}?v=8" title="${t.title}" loading="lazy"></iframe><p class="viz-note">${t.note}</p>`;
+ ${t.id==="viz-gea"?`<div class="card" id="viz-gea-strip" style="margin-bottom:10px"></div>`:""}<iframe class="viz-frame" data-src="${t.file}?v=9" title="${t.title}" loading="lazy"></iframe><p class="viz-note">${t.note}</p>`;
  add(s);VIEWS.push(t.id);
  const H=HUBS[t.hub];if(H&&!H.tabs.some(x=>x[0]===t.tab)){const i=H.tabs.findIndex(x=>x[0]==="rules");H.tabs.splice(i<0?H.tabs.length:i,0,[t.tab,t.label,t.id])}});
 /* landing page with the three tools */
