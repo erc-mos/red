@@ -1,3 +1,2 @@
-
-The pages nm-map.html, gea-winners.html and der-simulator.html are adapted from
-https://github.com/polyphase123/NMmap, /gea_status and /der30 (GNU GPL v3, see LICENSE.txt).
+The pages nm-map.html and gea-winners.html are adapted from
+https://github.com/polyphase123/NMmap and /gea_status (GNU GPL v3, see LICENSE.txt).

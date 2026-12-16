@@ -194,7 +194,7 @@
         <header class="text-center mb-8 relative">
             <h1 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">Philippine Net-Metering Dashboard
             </h1>
-            <p class="text-gray-500 mt-2 text-lg">Annual Implementation with COC as of 31 August 2026</p>
+            <p class="text-gray-500 mt-2 text-lg" id="nm-asof">Annual Implementation with COC as of 31 August 2026</p>
             <div class="absolute top-0 right-0 no-print">
                 <button id="aboutBtn" class="p-2 rounded-full hover:bg-gray-200" title="About this data">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none"
@@ -463,8 +463,7 @@
             <div class="space-y-4 text-gray-600">
                 <p>This dashboard provides a visualization of Net-Metering data for on-grid Distribution Utilities in
                     the Philippines.</p>
-                <p><strong>Data Source:</strong> The data is based on the "Annual Implementation with COC as of 31
-                    December 2025" report.</p>
+                <p><strong>Data Source:</strong> The data is the <span id="nm-asof-about">Annual Implementation with COC as of 31 August 2026</span>, the same list used on the Installations dashboard.</p>
                 <p><strong>Disclaimer:</strong> All geographical coordinates for Distribution Utilities are approximate
                     and intended for visualization purposes only. The yearly forecast is a simple linear projection and
                     should not be used for financial decisions.</p>
@@ -623,6 +622,18 @@
                     { du: "SURNECO", fullName: "Surigao del Norte Electric Cooperative, Inc.", users: 2, capacity: 12.5, coords: [9.7853, 125.495] }
                 ]
             };
+
+            /* RED portal: use the latest GSMD list shared on the portal (same figures as the Installations dashboard) */
+            const __A = (() => { try { const p = window.top !== window && window.parent.__redNmAgg; return p || JSON.parse(localStorage.getItem("nmder.v1.agg") || "null"); } catch (e) { return null; } })();
+            if (__A && __A.nm && __A.nm.du) {
+                const m = {}; Object.values(__A.nm.du).forEach(list => list.forEach(([d, n, k]) => { m[d] = [n, k]; }));
+                ['luzon', 'visayas', 'mindanao'].forEach(g => duDataSource[g].forEach(x => { const v = m[x.du]; x.users = v ? v[0] : 0; x.capacity = v ? Math.round(v[1] * 100) / 100 : 0; }));
+                if (__A.nm.year) { annualData.length = 0; __A.nm.year.forEach(([y, n, k]) => annualData.push({ year: y, users: n, capacity: Math.round(k * 100) / 100 })); }
+                const G = __A.nm.grid || {}; [['luzon', 'Luzon'], ['visayas', 'Visayas'], ['mindanao', 'Mindanao']].forEach(([a, b]) => { if (G[b]) gridData[a] = { users: G[b].n, capacity: Math.round(G[b].k * 100) / 100 }; });
+                if (__A.asOf) { const d = new Date(__A.asOf + "T00:00:00"); const t = isNaN(d) ? __A.asOf : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+                    const s = document.getElementById('nm-asof'); if (s) s.textContent = 'With COC as of ' + t + ' · GSMD list of QEs';
+                    const s2 = document.getElementById('nm-asof-about'); if (s2) s2.textContent = 'GSMD list of QEs and DER with COC as of ' + t + (__A.fileName ? ' (' + __A.fileName + ')' : ''); }
+            }
 
             const processDuData = (data, gridName) => data.map(d => ({ ...d, grid: gridName, avgCap: d.users > 0 ? d.capacity / d.users : 0 }));
 
