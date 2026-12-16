@@ -158,13 +158,13 @@
             <div class="inline-flex flex-wrap items-center justify-center gap-2 mt-3 text-xs">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 font-medium shadow-sm">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <strong>Latest Data Update:</strong> September 07, 2026
+                    <strong>Latest Data Update:</strong> November 03, 2026
                 </span>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60 text-gray-700 dark:text-gray-300">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <strong>Source Files:</strong> RESources COC (31-Aug-2026) &bull; TransCo GEA-All Update (07-Sep-2026)
+                    <strong>Source Files:</strong> RESources COC (31-Aug-2026) &bull; TransCo GEA-All Update (07-Sep-2026) &bull; DOE Special GEA-WTE Notice of Award (03-Nov-2026)
                 </span>
             </div>
             <div class="absolute top-0 right-0">
@@ -410,7 +410,7 @@
                         <option value="3">GEA-3</option>
                         <option value="4">GEA-4</option>
                         <option value="5">GEA-5</option>
-                        <option value="6">GEA-6</option>
+                        <option value="6">Special GEA-WTE</option>
                     </select>
                 </div>
                 <div>
@@ -759,7 +759,7 @@
                         </div>
                         <ul class="text-sm space-y-1.5">
                             <li class="flex justify-between"><span>Offshore Wind (GEA-5):</span> <span class="font-bold font-mono text-indigo-600 dark:text-indigo-400">₱11.0000</span></li>
-                            <li class="flex justify-between"><span>Waste-to-Energy (GEA-6):</span> <span class="font-bold font-mono">₱8.0167</span></li>
+                            <li class="flex justify-between"><span>Waste-to-Energy (Special GEA-WTE):</span> <span class="font-bold font-mono">₱9.2959</span></li>
                             <li class="flex justify-between"><span>Impounding Hydro:</span> <span class="font-bold font-mono">₱5.8705</span></li>
                             <li class="flex justify-between"><span>Deep Geothermal:</span> <span class="font-bold font-mono">₱6.5000</span></li>
                         </ul>
@@ -939,16 +939,29 @@
             return 'ongoing';
         }
 
+        const geaLabel = n => (+n === 6 ? 'Special GEA-WTE' : 'GEA-' + n);
         const geaTargets = {
             1: { total: 1866.13 }, // Match image results precisely
             2: { total: 3440.756, byYear: { 2024: 1000, 2025: 1200, 2026: 1240.756 } }, // Adjusted breakdown to match image total
             3: { total: 6677.2, byTech: { "GEOTHERMAL": 27.218, "IMPOUNDING HYDROPOWER": 300, "PUMPED-STORAGE HYDROPOWER": 6350 } }, // Match image results
             4: { total: 10195.5, byYear: { 2026: 3000, 2027: 3500, 2028: 2500, 2029: 1195.5 } }, // Match image results
             5: { total: 3300 }, // GEA-5 Offshore wind target
-            6: { total: 230 }   // GEA-6 Biomass WTE target
+            6: { total: 400 }   // Special GEA-WTE: target raised from 230 MW to 400 MW (DOE, Jun 2026)
         };
 
         const projects = [
+            { id: 6001.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "Cavite Waste-to-Energy Project", developer: "Pan Pacific Renewable Power Philippines Corp.", capacity: 34.0, lat: 14.4, lon: 120.9, price: null, isCod: false, approxLoc: true },
+            { id: 6002.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "Navotas Waste-to-Energy Project", developer: "Pan Pacific Renewable Power Philippines Corp.", capacity: 80.0, lat: 14.67, lon: 120.94, price: null, isCod: false, approxLoc: true },
+            { id: 6003.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "12-MW Pangasinan Waste-to-Energy Power Plant Project", developer: "North Maharlika Energy Corporation", capacity: 10.2, lat: 15.9, lon: 120.35, price: null, isCod: false, approxLoc: true },
+            { id: 6004.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "50-MW San Mateo Waste-to-Energy Power Plant Project", developer: "San Mateo Sanitary Landfill and Development Corporation", capacity: 42.0, lat: 14.7, lon: 121.13, price: null, isCod: false, approxLoc: true },
+            { id: 6005.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "50.000-MW San Mateo 2 Waste-to-Energy Power Plant Project", developer: "San Mateo Sanitary Landfill and Development Corporation", capacity: 42.0, lat: 14.71, lon: 121.14, price: null, isCod: false, approxLoc: true },
+            { id: 6006.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "50-MW Montalban-2 Waste-to-Energy Power Plant Project", developer: "International Solid Waste Integrated Management Specialist, Inc.", capacity: 42.0, lat: 14.74, lon: 121.16, price: null, isCod: false, approxLoc: true },
+            { id: 6007.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "50-MW Montalban-1 Waste-to-Energy Power Plant Project", developer: "International Solid Waste Integrated Management Specialist, Inc.", capacity: 42.0, lat: 14.73, lon: 121.15, price: null, isCod: false, approxLoc: true },
+            { id: 6008.0, gea: 6, year: 2028, grid: "Visayas", type: "WASTE-TO-ENERGY", facilityName: "15-MW Bacolod City Waste-to-Energy Power Plant Project", developer: "Forza Development Corporation", capacity: 12.0, lat: 10.68, lon: 122.95, price: null, isCod: false, approxLoc: true },
+            { id: 6009.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "25-MW PIWSI Waste-to-Energy Project", developer: "Prime Integrated Waste Solutions, Inc.", capacity: 23.0, lat: 14.65, lon: 121.05, price: null, isCod: false, approxLoc: true },
+            { id: 6010.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "15.000-MW Integrated Waste Management and Recovery Facility Project", developer: "LECRA Eco Sustain Philippines, Inc.", capacity: 13.8, lat: 14.55, lon: 121.02, price: null, isCod: false, approxLoc: true },
+            { id: 6011.0, gea: 6, year: 2028, grid: "Mindanao", type: "WASTE-TO-ENERGY", facilityName: "Davao City Waste-to-Energy Facility Project", developer: "City Government of Davao", capacity: 11.0, lat: 7.07, lon: 125.61, price: null, isCod: false, approxLoc: true },
+            { id: 6012.0, gea: 6, year: 2028, grid: "Luzon", type: "WASTE-TO-ENERGY", facilityName: "100.000-MW Manila Waste-to-Energy Facility Project", developer: "Manila Integrated Environment Corporation", capacity: 76.0, lat: 14.6, lon: 120.98, price: null, isCod: false, approxLoc: true },
             { id: 1018.0, gea: 1, year: 2023, grid: "Mindanao", type: "BIOMASS", facilityName: "10-MW Biomass Cogeneration Plant", developer: "Cotabato Sugar Central Company, Inc.", capacity: 3.4, lat: 7.0167, lon: 124.4833, price: 5.07, isCod: false },
             { id: 1001.0, gea: 1, year: 2025, grid: "Luzon", type: "HYDRO", facilityName: "Kapangan Hydroelectric Power Project", developer: "Cordillera Hydroelectric Power Corporation", capacity: 60.0, lat: 16.5333, lon: 120.7833, price: 5.3876, isCod: false },
             { id: 1002.0, gea: 1, year: 2025, grid: "Luzon", type: "HYDRO", facilityName: "Sablan 1 Hydroelectric Power Project", developer: "Hedcor, Inc.", capacity: 20.0, lat: 16.45, lon: 120.5167, price: 5.4714, isCod: false },
@@ -1320,7 +1333,7 @@
                     const status = getProjectStatus(project);
                     const statusText = status === 'terminated' ? 'Terminated' : status === 'delayed' ? 'Delayed' : (status === 'operation' ? 'IN OPERATION' : 'On-going');
                     const statusColor = status === 'terminated' ? 'text-red-600' : status === 'delayed' ? 'text-amber-500' : (status === 'operation' ? 'text-green-600' : 'text-blue-600');
-                    const popupContent = `<div class="font-sans"><div class="font-bold text-base mb-1">${project.facilityName} (GEA-${project.gea})</div><div class="text-sm text-gray-600">${project.developer}</div><hr class="my-2"><div class="text-xs"><strong>Capacity:</strong> ${formatNumber(project.capacity, 3)} MW<br><strong>Technology:</strong> ${project.type}<br><strong>Price:</strong> ${project.price ? formatNumber(project.price, 4) + ' PhP/kWh' : 'N/A'}<br><strong>Status:</strong> <span class="${statusColor} font-bold uppercase">${statusText}</span></div></div>`;
+                    const popupContent = `<div class="font-sans"><div class="font-bold text-base mb-1">${project.facilityName} (${geaLabel(project.gea)})</div><div class="text-sm text-gray-600">${project.developer}</div><hr class="my-2"><div class="text-xs"><strong>Capacity:</strong> ${formatNumber(project.capacity, 3)} MW<br><strong>Technology:</strong> ${project.type}<br><strong>Price:</strong> ${project.price ? formatNumber(project.price, 4) + ' PhP/kWh' : 'N/A'}<br><strong>Status:</strong> <span class="${statusColor} font-bold uppercase">${statusText}</span></div></div>`;
                     const marker = L.marker([project.lat, project.lon], { icon: customIcon }).bindPopup(popupContent);
                     markerLayer.addLayer(marker);
                 }
@@ -1340,7 +1353,7 @@
             const status = getProjectStatus(project);
             const mStatusText = status === 'terminated' ? 'Terminated' : status === 'delayed' ? 'Delayed' : (status === 'operation' ? 'IN OPERATION' : 'On-going');
             const mStatusColor = status === 'terminated' ? 'text-red-600' : status === 'delayed' ? 'text-amber-500' : (status === 'operation' ? 'text-green-600' : 'text-blue-600');
-            modalBody.innerHTML = `<div class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm"><div><dt class="text-gray-500 dark:text-gray-400">GEA Round</dt><dd class="text-gray-900 dark:text-gray-100 font-bold">GEA-${project.gea}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Target Year</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${project.year}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Developer</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${project.developer}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Grid</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${project.grid}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Technology</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${project.type}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Awarded Capacity</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${formatNumber(project.capacity)} MW</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Winning Price</dt><dd class="text-gray-900 dark:text-gray-100 font-bold text-indigo-600">${project.price ? formatNumber(project.price, 4) + ' PhP/kWh' : 'N/A'}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Status</dt><dd class="font-bold ${mStatusColor}">${mStatusText}</dd></div></div>`;
+            modalBody.innerHTML = `<div class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm"><div><dt class="text-gray-500 dark:text-gray-400">GEA Round</dt><dd class="text-gray-900 dark:text-gray-100 font-bold">${geaLabel(project.gea)}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Target Year</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${project.year}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Developer</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${project.developer}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Grid</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${project.grid}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Technology</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${project.type}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Awarded Capacity</dt><dd class="text-gray-900 dark:text-gray-100 font-medium">${formatNumber(project.capacity)} MW</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Winning Price</dt><dd class="text-gray-900 dark:text-gray-100 font-bold text-indigo-600">${project.price ? formatNumber(project.price, 4) + ' PhP/kWh' : 'N/A'}</dd></div><div><dt class="text-gray-500 dark:text-gray-400">Status</dt><dd class="font-bold ${mStatusColor}">${mStatusText}</dd></div></div>`;
             projectModal.classList.remove('opacity-0', 'pointer-events-none');
             projectModalContent.classList.remove('scale-95');
         }
@@ -1364,7 +1377,7 @@
             let projectListHtml = devProjects.map(p => `
                 <div class="grid grid-cols-5 gap-4 text-sm py-2 border-b border-gray-200 dark:border-gray-700">
                     <span class="font-medium col-span-2">${p.facilityName}</span>
-                    <span>GEA-${p.gea}</span>
+                    <span>${geaLabel(p.gea)}</span>
                     <span>${p.grid}</span>
                     <span class="text-right font-semibold">${formatNumber(p.capacity, 2)} MW</span>
                 </div>
@@ -1506,7 +1519,7 @@
                 } else if (status === 'delayed') {
                     statusHtml = '<span class="px-2 py-1 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">DELAYED</span>';
                 }
-                row.innerHTML = `<td class="px-2 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">GEA-${project.gea}</td><td class="px-2 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">${project.year}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${project.grid}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 truncate" title="${project.type}">${project.type}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300 truncate" title="${project.facilityName}">${project.facilityName}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 truncate" title="${project.developer}">${project.developer}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100 font-medium text-right">${formatNumber(project.capacity)}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100 font-medium text-right">${project.price ? formatNumber(project.price, 4) : 'N/A'}</td><td class="px-2 py-4 whitespace-nowrap text-center text-sm">${statusHtml}</td>`;
+                row.innerHTML = `<td class="px-2 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">${geaLabel(project.gea)}</td><td class="px-2 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-gray-100">${project.year}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${project.grid}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 truncate" title="${project.type}">${project.type}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300 truncate" title="${project.facilityName}">${project.facilityName}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 truncate" title="${project.developer}">${project.developer}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100 font-medium text-right">${formatNumber(project.capacity)}</td><td class="px-2 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100 font-medium text-right">${project.price ? formatNumber(project.price, 4) : 'N/A'}</td><td class="px-2 py-4 whitespace-nowrap text-center text-sm">${statusHtml}</td>`;
                 tableBody.appendChild(row);
             });
         }
@@ -1753,7 +1766,7 @@
                 const terminated = dueProjects.filter(p => getProjectStatus(p) === 'terminated').length;
                 const totalDue = dueProjects.length;
 
-                labels.push(`GEA-${round}`);
+                labels.push(`${geaLabel(round)}`);
                 if (totalDue > 0) {
                     timelyData.push((operation / totalDue) * 100);
                     delayedData.push((delayed / totalDue) * 100);
@@ -1834,7 +1847,7 @@
                         html += `
                             <div class="flex flex-col bg-gray-50 dark:bg-gray-800/40 p-3 rounded-xl border border-gray-100 dark:border-gray-700 space-y-2 shadow-sm">
                                 <div class="flex justify-between items-center border-b border-gray-100 dark:border-gray-700 pb-1.5">
-                                    <span class="font-black text-gray-800 dark:text-gray-100 font-mono text-sm">GEA-${round}</span>
+                                    <span class="font-black text-gray-800 dark:text-gray-100 font-mono text-sm">${geaLabel(round)}</span>
                                     <span class="text-[10px] text-gray-400 font-medium">${formatNumber(totalCap, 0)} MW Total</span>
                                 </div>
                                 <div class="grid grid-cols-5 gap-1.5 text-center text-[10px]">
@@ -1863,7 +1876,7 @@
             const delayedTechEl = document.getElementById('delayed-tech-list');
             if (delayedTechEl) {
                 const roundsData = { 'Overall': {} };
-                [1, 2, 3, 4, 5, 6].forEach(r => roundsData[`GEA-${r}`] = {});
+                [1, 2, 3, 4, 5, 6].forEach(r => roundsData[`${geaLabel(r)}`] = {});
 
                 projectList.forEach(p => {
                     const status = getProjectStatus(p);
@@ -1877,7 +1890,7 @@
                     else if(techGroup.includes('GEOTHERMAL')) techGroup = 'Geothermal';
                     else techGroup = 'Other';
 
-                    const geaKey = `GEA-${p.gea}`;
+                    const geaKey = `${geaLabel(p.gea)}`;
 
                     // Update both Overall and the specific round
                     [roundsData['Overall'], roundsData[geaKey]].forEach(target => {
@@ -2010,7 +2023,7 @@
             if (scaleChart) scaleChart.destroy();
             scaleChart = new Chart(ctx1, {
                  type: 'bar',
-                 data: { labels: rounds.map(r => `GEA-${r}`), datasets: [{ label: 'Average Size (MW)', data: avgSizeData, backgroundColor: '#10B981', borderRadius: 8 }] },
+                 data: { labels: rounds.map(r => `${geaLabel(r)}`), datasets: [{ label: 'Average Size (MW)', data: avgSizeData, backgroundColor: '#10B981', borderRadius: 8 }] },
                  options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: isDarkMode ? '#374151' : '#f3f4f6' } } } }
             });
             
@@ -2081,7 +2094,7 @@
             if (priceTrendChart) priceTrendChart.destroy();
             priceTrendChart = new Chart(document.getElementById('price-trend-chart').getContext('2d'), {
                 type: 'line',
-                data: { labels: ['GEA-1', 'GEA-2', 'GEA-4', 'GEA-5', 'GEA-6'], datasets: trendDatasets },
+                data: { labels: ['GEA-1', 'GEA-2', 'GEA-4', 'GEA-5', 'Special GEA-WTE'], datasets: trendDatasets },
                 options: { responsive: true, scales: { y: { title: { display: true, text: 'PhP/kWh' } } } }
             });
 
@@ -2110,7 +2123,7 @@
             if (geaRoundChart) geaRoundChart.destroy();
             geaRoundChart = new Chart(document.getElementById('gea-round-chart').getContext('2d'), {
                 type: 'bar',
-                data: { labels: ['GEA-1', 'GEA-2', 'GEA-3', 'GEA-4', 'GEA-5', 'GEA-6'], datasets: geaDatasets },
+                data: { labels: ['GEA-1', 'GEA-2', 'GEA-3', 'GEA-4', 'GEA-5', 'Special GEA-WTE'], datasets: geaDatasets },
                 options: {
                     responsive: true,
                     plugins: { legend: { display: false } },
@@ -2126,7 +2139,7 @@
             targetChart = new Chart(document.getElementById('target-chart').getContext('2d'), {
                 type: 'bar',
                 data: {
-                    labels: ['GEA-1', 'GEA-2', 'GEA-3', 'GEA-4', 'GEA-5', 'GEA-6'],
+                    labels: ['GEA-1', 'GEA-2', 'GEA-3', 'GEA-4', 'GEA-5', 'Special GEA-WTE'],
                     datasets: [
                         { label: 'Awarded (MW)', data: awardedByGea, backgroundColor: '#4ade80' },
                         { label: 'Goal (MW)', data: targets, backgroundColor: '#f87171' }
@@ -2192,7 +2205,7 @@
             if (gridFilter.value !== 'all') filters.push(`in ${gridFilter.value}`);
             if (typeFilter.value !== 'all') filters.push(`for ${typeFilter.value}`);
             if (yearFilter.value !== 'all') filters.push(`in ${yearFilter.value}`);
-            if (geaFilter.value !== 'all') filters.push(`in GEA-${geaFilter.value}`);
+            if (geaFilter.value !== 'all') filters.push(`in ${geaLabel(geaFilter.value)}`);
 
             if (filters.length > 0) {
                 title += ` ${filters.join(' ')}`;
