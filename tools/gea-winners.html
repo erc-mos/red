@@ -1118,6 +1118,29 @@
             { id: 110.0, gea: 4, year: 2025, grid: "Mindanao", type: "ONSHORE WIND", facilityName: "Caraga Wind Power Project Phase 1", developer: "Caraga Wind Energy Corporation", capacity: 101.0, lat: 9.7833, lon: 125.4833, price: 6.0859, isCod: false },
             { id: 111.0, gea: 4, year: 2025, grid: "Mindanao", type: "ONSHORE WIND", facilityName: "Caraga Wind Power Project Phase 2", developer: "Caraga Wind Energy Corporation", capacity: 50.0, lat: 9.35, lon: 125.5167, price: 6.0859, isCod: false },
         ];
+        /* RED portal: use the latest RESources COC Database uploaded on the portal (GEA Plants sheet) */
+        (function () {
+            let C = null; try { C = (window.top !== window && window.parent.__redCoc) || null; } catch (e) { }
+            if (!C || !C.gea || !C.gea.length) return;
+            const nk = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const PROV = { "Metro Manila": [14.60, 121.00], "Laguna": [14.25, 121.35], "Negros Occidental": [10.40, 123.00], "Batangas": [13.85, 121.05], "Quezon": [14.00, 121.80], "Pagbilao": [13.97, 121.69], "Iloilo": [10.90, 122.55], "Nueva Vizcaya": [16.35, 121.10], "Pampanga": [15.05, 120.65], "Tarlac": [15.50, 120.55], "Isabela": [16.95, 121.80], "Pangasinan": [15.90, 120.35], "Benguet": [16.45, 120.65], "Camarines Sur": [13.55, 123.30], "Camarines Norte": [14.10, 122.80], "Nueva Ecija": [15.60, 121.00], "Leyte": [11.00, 124.85], "Bulacan": [14.95, 121.00], "Ilocos Norte": [18.15, 120.70], "Ilocos Region": [17.50, 120.50], "Cebu": [10.35, 123.80], "Sorsogon": [12.85, 124.00], "Bohol": [9.85, 124.15], "Davao Occidental": [6.10, 125.60], "South Cotabato": [6.30, 124.85], "Zambales": [15.30, 120.10], "Agusan del Norte": [9.00, 125.50], "Bukidnon": [8.05, 125.00], "Surigao del Norte": [9.60, 125.60], "Surigao del Sur": [8.70, 126.10], "Aklan": [11.60, 122.35], "Rizal": [14.60, 121.30], "Wawa": [14.73, 121.20], "Samar": [11.80, 125.00], "Northern Samar": [12.40, 124.70], "Cavite": [14.30, 120.90], "Negros Oriental": [9.60, 123.10], "Cotabato": [7.15, 124.85], "North Cotabato": [7.15, 124.85], "Misamis Occidental": [8.30, 123.70], "Misamis Oriental": [8.50, 124.65], "Apayao": [18.00, 121.20], "Lanao del Norte": [8.00, 124.00], "Bataan": [14.65, 120.45], "Sarangani": [5.95, 125.20], "Sultan Kudarat": [6.55, 124.40], "Capiz": [11.40, 122.65], "Albay": [13.20, 123.60], "Cagayan": [18.00, 121.80], "La Union": [16.55, 120.40], "Ilocos Sur": [17.30, 120.50], "Aurora": [15.80, 121.55], "Antique": [11.20, 122.05], "Guimaras": [10.60, 122.60], "Davao del Sur": [6.80, 125.35], "Davao del Norte": [7.45, 125.70], "Davao Oriental": [7.30, 126.30], "Davao de Oro": [7.50, 126.00], "Zamboanga del Norte": [8.20, 123.20], "Zamboanga del Sur": [7.80, 123.30], "Zamboanga Sibugay": [7.70, 122.75], "Masbate": [12.20, 123.50], "Southern Leyte": [10.30, 125.10], "Eastern Samar": [11.50, 125.40], "Biliran": [11.58, 124.47], "Mindoro": [13.00, 121.10], "Occidental Mindoro": [13.10, 120.80], "Oriental Mindoro": [13.05, 121.40], "Palawan": [9.80, 118.70], "Kalinga": [17.45, 121.30], "Ifugao": [16.85, 121.15], "Mountain Province": [17.05, 121.00], "Abra": [17.60, 120.70], "Quirino": [16.30, 121.55], "Agusan del Sur": [8.50, 125.85], "Camiguin": [9.17, 124.72], "Lanao del Sur": [7.85, 124.30], "Maguindanao": [7.00, 124.40] };
+            const GRIDC = { Luzon: [15.2, 120.9], Visayas: [10.6, 123.4], Mindanao: [7.6, 125.0] };
+            const T = { 'GROUND MOUNTED SOLAR': 'GROUND-MOUNTED SOLAR', 'ROOF MOUNTED SOLAR': 'ROOF-MOUNTED SOLAR' };
+            const old = projects.slice(); projects.length = 0;
+            C.gea.forEach((r, i) => {
+                const o = old.find(p => nk(p.facilityName) === nk(r.name)) || old.find(p => nk(p.developer) === nk(r.dev) && Math.abs(p.capacity - (r.mw || 0)) < 0.01);
+                const pc = PROV[r.prov] || PROV[Object.keys(PROV).find(k => (r.prov || '').toLowerCase().includes(k.toLowerCase()))] || GRIDC[r.grid] || [12.5, 122.5];
+                const jit = () => (Math.sin(i * 12.9898) * 0.12);
+                const y = parseInt(String(r.dcd || r.ecod || '').slice(0, 4)) || (o && o.year) || null;
+                const term = /withdraw|terminat/i.test(r.rem || '');
+                const cod = !!r.cod || /^(coc|pao)$/i.test(r.coc || '') || (o && o.isCod === true);
+                const tech = String(r.tech || '').toUpperCase();
+                projects.push({ id: o ? o.id : 9000 + i, gea: r.gea, year: y, grid: r.grid || (o && o.grid), type: T[tech] || tech, facilityName: r.name, developer: r.dev, capacity: r.mw || 0, lat: o ? o.lat : pc[0] + jit(), lon: o ? o.lon : pc[1] + jit() * 0.8, price: r.bid || (o && o.price) || null, isCod: term ? 'terminated' : cod });
+            });
+            window.__redCocAsOf = C.asOf || '';
+            document.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('strong').forEach(s => { if (/Latest Data Update:/.test(s.textContent) && s.nextSibling) s.nextSibling.textContent = ' ' + (C.asOf || '') + ' (RESources COC Database)'; }); });
+        })();
+
 
         // --- DOM ELEMENTS ---
         const searchFilter = document.getElementById('search-filter');
