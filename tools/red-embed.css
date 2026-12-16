@@ -56,3 +56,6 @@ html.red-embed .max-h-\[90vh\]{max-height:calc(var(--red-vh,100vh) * .9)!importa
 html.red-embed .dashboard-cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
 html.red-embed .simulator-grid{grid-template-columns:minmax(240px,280px) minmax(0,1fr)!important}
 @media (max-width:820px){html.red-embed .simulator-grid{grid-template-columns:1fr!important}}
+/* maps: a fixed, comfortable height so the whole country fits */
+html.red-embed #map{height:620px!important;min-height:0!important;flex-grow:0!important}
+@media (max-width:820px){html.red-embed #map{height:460px!important}}
