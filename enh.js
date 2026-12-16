@@ -101,12 +101,12 @@ function rpsButton(){if(curHub!=="rps"||curTab!=="filings")return;const vh=$("#v
 window.redRpsReminders=rpsReminders;
 
 /* ===================== 6. rate history ===================== */
-const rateOf=r=>{if(r.rate!=null&&r.rate!=="")return +r.rate;const m=String(r.note||"").match(/(?:GEA-All|FIT-All)[^.]*?(?:approved at|at)\s*PhP\s*([0-9]*\.[0-9]+)\s*\/kWh/i)||String(r.note||"").match(/approved at PhP\s*([0-9]*\.[0-9]+)\s*\/kWh/i);return m?+m[1]:null};
+const rateOf=r=>{if(r.rate!=null&&r.rate!=="")return +r.rate;const m=String(r.note||"").match(/(?:GEA-All|FIT-All)[^.]*?(?:approved at|at)\s*PhP\s*([0-9]*\.[0-9]+)\s*\/kWh/i);return m?+m[1]:null};
 const yearOf=r=>{const m=String(r.period||"").match(/(20\d\d)(?:\s*[–-]\s*(20\d\d))?/);return m?(m[2]||m[1]):""};
 function rateCard(charge,viewId){const v=document.getElementById(viewId);if(!v)return;let box=document.getElementById("rh-"+charge);
   if(!box){const kpi=v.querySelector(".grid.g4")||v.querySelector(".vh");kpi.insertAdjacentHTML("afterend",`<div class="card" id="rh-${charge}" style="margin-top:14px"></div>`);box=document.getElementById("rh-"+charge)}
-  const L=S.rcs.filter(r=>r.charge===charge&&(r.stage||0)>=8).map(r=>({r,y:yearOf(r),v:rateOf(r)})).filter(x=>x.y).sort((a,b)=>a.y.localeCompare(b.y));
-  const byY={};L.forEach(x=>{if(x.v!=null||!byY[x.y])byY[x.y]=x});const Y=Object.values(byY);const have=Y.filter(x=>x.v!=null);const max=Math.max(0.01,...have.map(x=>x.v));
+  const L=S.rcs.filter(r=>r.charge===charge&&(r.stage||0)>=8).map(r=>({r,y:yearOf(r),v:rateOf(r)})).filter(x=>x.y).sort((a,b)=>a.y.localeCompare(b.y)||String(a.r.decisionDate||"").localeCompare(String(b.r.decisionDate||"")));
+  const byY={};L.forEach(x=>{if(!byY[x.y]||(byY[x.y].v==null&&x.v!=null))byY[x.y]=x});const Y=Object.values(byY);const have=Y.filter(x=>x.v!=null);const max=Math.max(0.01,...have.map(x=>x.v));
   const W=Math.max(320,Y.length*56),H=180,P=28;const bw=Math.min(34,(W-P*2)/Math.max(1,Y.length)-10);
   const bars=Y.map((x,i)=>{const cx=P+i*((W-P*2)/Math.max(1,Y.length))+((W-P*2)/Math.max(1,Y.length))/2;const h=x.v!=null?(x.v/max)*(H-50):0;
     return`<g><title>${esc(x.r.case)} · ${esc(x.r.period||"")}${x.v!=null?` · PhP${x.v}/kWh`:" · rate not entered"}</title>${x.v!=null?`<rect x="${cx-bw/2}" y="${H-24-h}" width="${bw}" height="${h}" rx="3" fill="var(--green2)"/><text x="${cx}" y="${H-28-h}" text-anchor="middle" font-size="10.5" fill="var(--ink)">${x.v}</text>`:`<text x="${cx}" y="${H-30}" text-anchor="middle" font-size="10" fill="var(--muted)">?</text>`}<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${x.y}</text></g>`}).join("");
