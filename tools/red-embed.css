@@ -1,0 +1,41 @@
+/* RED portal skin for the Maps & simulators pages (NM map, GEA winners, DER export-cap simulator).
+   Applies the portal's colours, font and quiet card style; the page's own logic is untouched. */
+:root{--bg:#f5f6f2;--panel:#fff;--ink:#17201b;--muted:#5d6a62;--line:#dfe3dc;--green:#14532d;--green2:#1f7a45;--leaf:#e6f2ea;--sun:#b45309;--r:10px;
+ --primary:var(--green);--primary-dark:var(--green);--bg-main:var(--bg);--glass-bg:var(--panel);--glass-border:var(--line);
+ --bg-body:var(--bg);--bg-card:var(--panel);--text-primary:var(--ink);--text-secondary:var(--muted);--border-color:var(--line);
+ --orange-primary:var(--sun);--font-headers:"IBM Plex Sans",system-ui,sans-serif;--font-body:"IBM Plex Sans",system-ui,sans-serif;
+ --bg-color:var(--bg);--card-bg-color:var(--panel);--text-color:var(--ink);--text-muted-color:var(--muted)}
+html body{font-family:"IBM Plex Sans",system-ui,"Segoe UI",Arial,sans-serif!important;background:var(--bg)!important;color:var(--ink)}
+h1,h2,h3,h4{font-family:"IBM Plex Sans",system-ui,sans-serif!important;letter-spacing:0!important}
+/* quiet cards: thin border, no heavy shadow, portal radius */
+.rounded-2xl,.rounded-xl{border-radius:calc(var(--r) + 2px)!important}
+.shadow-lg,.shadow-xl,.shadow-md,.glass-card,.card,.sidebar,.tabs-container,.briefing-box{box-shadow:none!important}
+.glass-card:hover,.card:hover{transform:none!important}
+.border-gray-200,.border-gray-100,.border-white{border-color:var(--line)!important}
+html:not(.dark) .bg-white{background-color:var(--panel)!important}
+html:not(.dark) .bg-gray-50,html:not(.dark) .bg-gray-100{background-color:var(--bg)!important}
+html:not(.dark) .text-gray-900,html:not(.dark) .text-gray-800{color:var(--ink)!important}
+html:not(.dark) .text-gray-500,html:not(.dark) .text-gray-600{color:var(--muted)!important}
+/* one accent colour: the portal green */
+.bg-indigo-600,.bg-blue-600,.bg-indigo-500,.bg-blue-500,.tab-active{background-color:var(--green)!important;color:#fff!important}
+.hover\:bg-indigo-700:hover,.hover\:bg-blue-700:hover{background-color:var(--green2)!important}
+.text-indigo-600,.text-blue-600,.text-indigo-700,.text-blue-700,.text-indigo-500,.text-blue-500,.selector-tab-active{color:var(--green2)!important}
+.bg-indigo-50,.bg-blue-50{background-color:var(--leaf)!important}
+.focus\:ring-indigo-500:focus,.focus\:ring-blue-500:focus{--tw-ring-color:var(--green2)!important}
+input[type=range]{accent-color:var(--green2)}
+.tab-btn.active{color:var(--green)!important;border-color:var(--green)!important}
+/* slim bar when the page is opened on its own */
+#red-bar{display:flex;align-items:center;gap:12px;background:var(--green);color:#fff;padding:9px 18px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;position:sticky;top:0;z-index:2000}
+#red-bar a{color:#fff;text-decoration:none;opacity:.9}#red-bar a:hover{opacity:1;text-decoration:underline}#red-bar .t{opacity:.75;font-weight:500}
+/* inside the portal: the portal shows the title, so drop the page's own big header */
+html.red-embed #red-bar{display:none}
+html.red-embed body>.container{padding-top:14px!important}
+html.red-embed .p-red-title,html.red-embed #wind-turbine,html.red-embed #dark-mode-toggle{display:none!important}
+html.red-embed header.text-center{text-align:left!important;margin-bottom:14px!important}
+html.red-embed header h1{display:none!important}
+html.red-embed header>p{font-size:13px!important;margin-top:0!important}
+html.red-embed body>header{background:transparent!important;border:0!important;padding:10px 0 0!important;margin-bottom:12px!important}
+html.red-embed .brand-block{display:none!important}
+html.red-embed .header-container{justify-content:flex-start!important}
+.p-credit{font-size:12px!important;color:var(--muted)!important}
+@media print{#red-bar{display:none}}
