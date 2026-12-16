@@ -404,7 +404,7 @@ async function boot(){
   sub("rules","rules");sub("consultations","cons");sub("ratecases","rcs");sub("reports","reports");sub("submissions","subs");sub("dashboards","dash");sub("correspondence","corr");
   db.doc("config/dus").onSnapshot(d=>{S.dus=(d.exists&&d.data().list)||[];renderAll()},e=>console.error(e));
   db.collection("fund").onSnapshot(sn=>{FUNDSNAP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geasnap").onSnapshot(sn=>{GEAUP=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.collection("geafund").onSnapshot(sn=>{GEAF=sn.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.error(e));db.doc("config/lwap").onSnapshot(d=>{LWAP=d.exists?d.data():null;renderAll()},e=>console.error(e));db.doc("config/rem").onSnapshot(d=>{REMX=d.exists?d.data():null;renderAll()},e=>console.error(e));
-  db.doc("config/od-index").onSnapshot(d=>{ODX=d.exists?d.data():null;odxBuild();if(curView==="rr"||location.hash.startsWith("#rr"))try{renderReports()}catch(e){}},e=>console.error(e));db.doc("config/capacity").onSnapshot(d=>{CAPX=d.exists?d.data():null;renderCap()},e=>console.error(e));db.doc("config/transco-files").onSnapshot(d=>{TCF=d.exists?d.data():null;tcfRender()},e=>console.error(e));db.doc("config/rpsbook").onSnapshot(d=>{RBX=(d.exists&&d.data().cells)||{};if(RB){applyRBX();renderRB()}},e=>console.error(e));db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
+  db.doc("config/od-index").onSnapshot(d=>{ODX=d.exists?d.data():null;odxBuild();if(/^#(rr|nm\/filings|nm\/der|fit\/filings|gea\/filings|rps\/filings)/.test(location.hash))try{renderReports()}catch(e){}},e=>console.error(e));db.doc("config/capacity").onSnapshot(d=>{CAPX=d.exists?d.data():null;renderCap()},e=>console.error(e));db.doc("config/transco-files").onSnapshot(d=>{TCF=d.exists?d.data():null;tcfRender()},e=>console.error(e));db.doc("config/rpsbook").onSnapshot(d=>{RBX=(d.exists&&d.data().cells)||{};if(RB){applyRBX();renderRB()}},e=>console.error(e));db.doc("config/gear").onSnapshot(d=>{S.gear=d.exists?d.data():null;renderAll()},e=>console.error(e));
 }
 function applyWrite(){$$(".w").forEach(e=>e.hidden=!canWrite)}
 async function resolveNames(){
@@ -1467,5 +1467,6 @@ renderAll();authReady.then(()=>{if(window.redIsAdmin)$$(".adm").forEach(a=>a.hid
 <script src="coc.js?v=2"></script>
 <script src="upload.js?v=1"></script>
 <script src="org.js?v=1"></script>
+<script src="enh.js?v=1"></script>
 </body>
 </html>
