@@ -50,9 +50,10 @@ function geaStrip(){const el=document.getElementById("viz-gea-strip");if(!el||ty
  el.innerHTML=`<div class="ch"><h4>Awarded capacity by round: ${f(T)} MW</h4><a class="small" href="#gea/fund">Edit on GEA-All →</a></div><div class="small muted">As of ${esc(d.asof||"")} · ${esc(d.src||"")}</div>
  <div class="viz-rounds">${d.rows.map(r=>`<div><b>${esc(r.name)}</b><span>${+r.mw?f(r.mw)+" MW":"—"}</span><i>${esc(r.note||"")}</i></div>`).join("")}</div>`}
 /* load a frame the first time its view opens */
+if(typeof renderCap==="function"){const _rc=renderCap;renderCap=function(){const r=_rc.apply(this,arguments);try{geaStrip()}catch(e){}return r}}
 const _show=show;show=function(v){const f=document.querySelector("#v-"+v+" iframe.viz-frame");
  if(f&&!f.src){if(v==="viz-nm"){const loc=localAgg();if(newer(loc,window.__redNmAgg))window.__redNmAgg=loc;window.__redNmAggP.finally(()=>{const l2=localAgg();if(newer(l2,window.__redNmAgg))window.__redNmAgg=l2;f.src=f.dataset.src})}else f.src=f.dataset.src}
- if(v==="viz-gea")setTimeout(geaStrip,0);return _show.apply(this,arguments)};
+ if(v==="viz-gea"){setTimeout(geaStrip,0);setTimeout(geaStrip,1500);setTimeout(geaStrip,5000)}return _show.apply(this,arguments)};
 if(typeof renderHubHeader==="function"&&curHub)renderHubHeader();
 if(/^#(maps|nm\/map|gear\/winners)$/.test(location.hash))route();
 })();
