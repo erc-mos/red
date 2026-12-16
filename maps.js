@@ -26,7 +26,7 @@ const foot=document.querySelector("main footer.pg");
 const add=s=>{foot?foot.parentNode.insertBefore(s,foot):document.querySelector("main").appendChild(s)};
 T.forEach(t=>{const s=document.createElement("section");s.className="view";s.id="v-"+t.id;
  s.innerHTML=`<div class="vh" style="margin-top:4px"><div><p class="lede" style="max-width:900px">${t.lede}</p></div></div>
- ${t.id==="viz-gea"?`<div class="card" id="viz-gea-strip" style="margin-bottom:10px"></div>`:""}<iframe class="viz-frame" data-src="${t.file}?v=5" title="${t.title}" loading="lazy"></iframe><p class="viz-note">${t.note}</p>`;
+ ${t.id==="viz-gea"?`<div class="card" id="viz-gea-strip" style="margin-bottom:10px"></div>`:""}<iframe class="viz-frame" data-src="${t.file}?v=6" title="${t.title}" loading="lazy"></iframe><p class="viz-note">${t.note}</p>`;
  add(s);VIEWS.push(t.id);
  const H=HUBS[t.hub];if(H&&!H.tabs.some(x=>x[0]===t.tab)){const i=H.tabs.findIndex(x=>x[0]==="rules");H.tabs.splice(i<0?H.tabs.length:i,0,[t.tab,t.label,t.id])}});
 /* landing page with the three tools */
