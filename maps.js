@@ -39,9 +39,9 @@ const nav=document.querySelector('#nav a[data-v="hub-rr"]');if(nav)nav.insertAdj
 /* NM map data: the latest GSMD list aggregate, shared through config/nmagg so every teammate's map matches the Installations dashboard */
 const localAgg=()=>{try{return JSON.parse(localStorage.getItem("nmder.v1.agg")||"null")}catch(e){return null}};
 const newer=(a,b)=>a&&a.nm&&(!b||!b.nm||String(a.asOf||"")>String(b.asOf||"")||(String(a.asOf||"")===String(b.asOf||"")&&String(a.loadedAt||"")>String(b.loadedAt||"")));
-window.__redNmAggP=(async()=>{let shared=null;try{const d=await db.doc("config/nmagg").get();shared=d&&d.exists?d.data():null;shared=shared&&shared.agg?JSON.parse(shared.agg):null}catch(e){}
+window.__redNmAggP=(async()=>{let shared=null;for(let i=0;i<8&&!shared;i++){try{const d=await db.doc("config/nmagg").get();shared=d&&d.exists?d.data():null;shared=shared&&shared.agg?JSON.parse(shared.agg):null}catch(e){}if(!shared)await new Promise(r=>setTimeout(r,1500))}
  const loc=localAgg();let best=newer(loc,shared)?loc:shared||loc;window.__redNmAgg=best||null;
- if(newer(loc,shared)&&typeof canWrite==="function"&&canWrite()){try{await db.doc("config/nmagg").set({agg:JSON.stringify(loc),asOf:loc.asOf||"",updatedAt:new Date().toISOString()})}catch(e){}}
+ if(newer(loc,shared)&&(typeof canWrite==="function"?canWrite():canWrite)){try{await db.doc("config/nmagg").set({agg:JSON.stringify(loc),asOf:loc.asOf||"",updatedAt:new Date().toISOString()})}catch(e){}}
  return best})();
 
 /* GEA: the portal's awarded-capacity figures (GEA-All > Fund update) shown above the project map */

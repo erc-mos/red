@@ -33,7 +33,7 @@ async function parse(file){await loadScript(LIB.xlsx);const wb=XLSX.read(await f
   if(geaN){const rows=XLSX.utils.sheet_to_json(wb.Sheets[geaN],{header:1,raw:true,defval:null});out.asOf=out.asOf||asOfOf(rows);const hi=findHeader(rows,["grid","technology","gea"]);
     if(hi>=0){const H=rows[hi];const c={grid:col(H,"grid"),tech:col(H,"technology"),gea:col(H,"gea"),dev:col(H,"re developer"),name:col(H,"project name"),addr:col(H,"address"),prov:col(H,"location"),mw:col(H,"capacity \n(mw)","capacity (mw)","capacity"),gear:col(H,"gear price"),bid:col(H,"bid price"),ecod:col(H,"expected cod"),dcd:col(H,"delivery commencement"),coa:col(H,"certificate of award"),cod:col(H,"actual cod"),rem:col(H,"remarks"),coc:col(H,"status"),cocno:col(H,"coc no"),repa:col(H,"repa-geap status")};
       rows.slice(hi+1).forEach(r=>{if(!r)return;const g=txt(r[c.gea]).match(/GEA\s*-?\s*(\d)/i);if(!g||!txt(r[c.name]))return;
-        out.gea.push({gea:+g[1],grid:txt(r[c.grid]),tech:txt(r[c.tech]),dev:txt(r[c.dev]),name:txt(r[c.name]),prov:txt(r[c.prov]).replace(/ /g," ").trim(),addr:txt(r[c.addr]).slice(0,160),mw:num(r[c.mw]),gear:num(r[c.gear]),bid:num(r[c.bid]),ecod:dstr(r[c.ecod]),dcd:dstr(r[c.dcd]),cod:dstr(r[c.cod]),rem:txt(r[c.rem]).slice(0,400),coc:txt(r[c.coc]),repa:txt(r[c.repa])})})}}
+        out.gea.push({gea:+g[1],grid:txt(r[c.grid]),tech:txt(r[c.tech]),dev:txt(r[c.dev]),name:txt(r[c.name]),prov:txt(r[c.prov]).replace(/\u00a0/g," ").trim(),addr:txt(r[c.addr]).slice(0,160),mw:num(r[c.mw]),gear:num(r[c.gear]),bid:num(r[c.bid]),ecod:dstr(r[c.ecod]),dcd:dstr(r[c.dcd]),cod:dstr(r[c.cod]),rem:txt(r[c.rem]).slice(0,400),coc:txt(r[c.coc]),repa:txt(r[c.repa])})})}}
   if(!out.fit.length&&!out.gea.length)throw new Error("No plant rows found in the FIT Plants or GEA Plants sheet.");
   return out}
 
@@ -103,7 +103,7 @@ const tab=(hub,key,label,view,before)=>{const H=HUBS[hub];if(!H||H.tabs.some(x=>
 tab("fit","plants","FIT plants (COC)","fitcoc","rates");tab("gea","plants","GEA plants (COC)","geacoc","rates");
 
 /* shared data */
-window.__redCocP=(async()=>{try{const d=await db.doc("config/coc").get();if(d.exists)setData(d.data());else{renderFit();renderGea()}}catch(e){renderFit();renderGea()}
+window.__redCocP=(async()=>{let ok=false;for(let i=0;i<20&&!ok;i++){try{const d=await db.doc("config/coc").get();if(d.exists){setData(d.data());ok=true}}catch(e){}if(!ok)await new Promise(r=>setTimeout(r,1500))}if(!ok){renderFit();renderGea()}
   try{db.doc("config/coc").onSnapshot(s=>{if(s.exists){const v=s.data();if(!COC||v.updatedAt!==COC.updatedAt)setData(v)}},()=>{})}catch(e){}return COC})();
 if(/^#(fit|gea)\/plants$/.test(location.hash))route();
 })();
