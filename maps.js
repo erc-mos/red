@@ -26,7 +26,7 @@ const foot=document.querySelector("main footer.pg");
 const add=s=>{foot?foot.parentNode.insertBefore(s,foot):document.querySelector("main").appendChild(s)};
 T.forEach(t=>{const s=document.createElement("section");s.className="view";s.id="v-"+t.id;
  s.innerHTML=`<div class="vh" style="margin-top:4px"><div><p class="lede" style="max-width:900px">${t.lede}</p></div></div>
- ${t.id==="viz-gea"?`<div class="card" id="viz-gea-strip" style="margin-bottom:10px"></div>`:""}<iframe class="viz-frame" data-src="${t.file}?v=9" title="${t.title}" loading="lazy"></iframe><p class="viz-note">${t.note}</p>`;
+ ${t.id==="viz-gea"?`<div class="card" id="viz-gea-strip" style="margin-bottom:10px"></div>`:""}<iframe class="viz-frame" data-src="${t.file}?v=10" title="${t.title}" loading="lazy"></iframe><p class="viz-note">${t.note}</p>`;
  add(s);VIEWS.push(t.id);
  const H=HUBS[t.hub];if(H&&!H.tabs.some(x=>x[0]===t.tab)){const i=H.tabs.findIndex(x=>x[0]==="rules");H.tabs.splice(i<0?H.tabs.length:i,0,[t.tab,t.label,t.id])}});
 /* landing page with the three tools */
@@ -52,7 +52,7 @@ function geaStrip(){const el=document.getElementById("viz-gea-strip");if(!el||ty
 /* load a frame the first time its view opens */
 if(typeof renderCap==="function"){const _rc=renderCap;renderCap=function(){const r=_rc.apply(this,arguments);try{geaStrip()}catch(e){}return r}}
 const _show=show;show=function(v){const f=document.querySelector("#v-"+v+" iframe.viz-frame");
- if(f&&!f.src){if(v==="viz-nm"){const loc=localAgg();if(newer(loc,window.__redNmAgg))window.__redNmAgg=loc;window.__redNmAggP.finally(()=>{const l2=localAgg();if(newer(l2,window.__redNmAgg))window.__redNmAgg=l2;f.src=f.dataset.src})}else f.src=f.dataset.src}
+ if(f&&!f.src){if(v==="viz-nm"){const loc=localAgg();if(newer(loc,window.__redNmAgg))window.__redNmAgg=loc;window.__redNmAggP.finally(()=>{const l2=localAgg();if(newer(l2,window.__redNmAgg))window.__redNmAgg=l2;f.src=f.dataset.src})}else if(v==="viz-gea"&&window.__redCocP){window.__redCocP.finally(()=>{f.src=f.dataset.src})}else f.src=f.dataset.src}
  if(v==="viz-gea"){setTimeout(geaStrip,0);setTimeout(geaStrip,1500);setTimeout(geaStrip,5000)}return _show.apply(this,arguments)};
 if(typeof renderHubHeader==="function"&&curHub)renderHubHeader();
 if(/^#(maps|nm\/map|gear\/winners)$/.test(location.hash))route();
