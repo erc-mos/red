@@ -1104,7 +1104,7 @@ function barsSVG(months,stacks,{w=640,h=200}={}){const tot=months.map((m,i)=>sta
   const leg=stacks.map(s=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:12px"><i style="width:10px;height:10px;background:${s.color};display:inline-block;border-radius:2px"></i>${esc(s.name)}</span>`).join("");
   return`<div class="small" style="margin:4px 0">${leg} · GWh billed per month</div><svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">${grid}${bars}${xl}</svg>`}
 const ymLabel=ym=>{const[y,m]=ym.split("-");return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m-1]+" "+y.slice(2)};
-let fundSel="",plantQ="";
+let fundSel="",plantQ="",fundPicked=false;
 
 /* ---------- FIT subscribed capacity and GEA awarded capacity (config/capacity; defaults from DOE) ---------- */
 let CAPX=null;
@@ -1135,10 +1135,10 @@ function capEdit(k){const d=JSON.parse(JSON.stringify(capData(k)));const row=(r,
    try{await save("config","capacity",all);toast("Saved");close()}catch(e){toast(e.message||String(e))}}}})}
 function renderFund(){
   if(!$("#fund-kpi"))return;const snaps=fundSnaps();if(!snaps.length){$("#fund-kpi").innerHTML=`<div class="card small">Loading fund data…</div>`;return}
-  if(!snaps.find(s=>s.date===fundSel))fundSel=snaps[snaps.length-1].date;
+  if(!fundPicked||!snaps.find(s=>s.date===fundSel))fundSel=snaps[snaps.length-1].date;
   const i=snaps.findIndex(s=>s.date===fundSel),s=snaps[i],prev=snaps[i-1];
   const C=sumK(s.payables,"claim"),P=sumK(s.payables,"paid"),B=sumK(s.payables,"balance");const pB=prev?sumK(prev.payables,"balance"):null;
-  $("#fund-sel").innerHTML=snaps.map(x=>`<option value="${x.date}" ${x.date===fundSel?"selected":""}>${fmtDate(x.date)}${x.src==="upload"?" (uploaded)":""}</option>`).join("");$("#fund-sel").onchange=e=>{fundSel=e.target.value;renderFund()};
+  $("#fund-sel").innerHTML=snaps.map(x=>`<option value="${x.date}" ${x.date===fundSel?"selected":""}>${fmtDate(x.date)}${x.src==="upload"?" (uploaded)":""}</option>`).join("");$("#fund-sel").onchange=e=>{fundSel=e.target.value;fundPicked=true;renderFund()};
   const cash=renderCash(fundSel);const fbal=cash?(cash.lines["FIT-All Fund Balance"]||{}).ytd:null;
   const kp=(n,l,sub)=>`<div class="card"><div class="stat"><div class="n" style="font-size:24px">${n}</div><div class="l">${l}</div></div>${sub?`<div class="small" style="margin-top:4px">${sub}</div>`:""}</div>`;
   $("#fund-kpi").innerHTML=kp(peso(fbal),"FIT-All fund balance",cash?"as of "+fmtDate(cash.asof||cash.date):"")+kp(pesoB(C),"total FIT claims to date")+kp(pesoB(P),"paid to RE developers",`${(P/C*100).toFixed(2)}% of claims`)+kp(peso(B),"outstanding payable",pB!=null?`${B>=pB?"▲":"▼"} ${peso(Math.abs(B-pB))} vs ${fmtDate(prev.date)}`:"")+kp(String((s.acrr||[]).length?((sumK(s.acrr,"acrr")/sumK(s.acrr,"kwh")).toFixed(4)):"—"),"effective ACRR to date, ₱/kWh");$("#fund-kpi").style.gridTemplateColumns="repeat(auto-fit,minmax(180px,1fr))";
@@ -1209,7 +1209,7 @@ async function uploadSL(){const f=await pickFile(".xlsx,.xlsm");if(!f)return;toa
       fields:[{key:"date",label:"Report date (TransCo payment date)",type:"date",req:true}],submitLabel:"Save update",
       onSubmit:async v=>{const id=v.date;const ex=FUNDSNAP.find(x=>x.date===id);const data={date:id,file:f.name,payables:pay,acrr,files:(ex&&ex.files)||[],...(ex&&ex.cash?{cash:ex.cash}:{})};
         try{await save("fund",id,{...data,plants})}catch(e){await save("fund",id,data);toast("Saved (generation table too large to store; using the last stored one)")}
-        fundSel=id;toast("Fund update saved")}})
+        fundSel=id;fundPicked=false;toast("Fund update saved")}})
   }catch(e){toast(e.message||String(e))}}
 async function attachFundReport(){const f=await pickFile(".pdf,.xlsx");if(!f)return;const snaps=fundSnaps();
   openForm({title:"Attach TransCo report",intro:`<p class="small">${esc(f.name)}. PowerPoint files: save as PDF first.</p>`,values:{date:fundSel||(snaps.at(-1)||{}).date},fields:[{key:"date",label:"Fund update date",type:"date",req:true}],submitLabel:"Attach",
@@ -1467,6 +1467,6 @@ renderAll();authReady.then(()=>{if(window.redIsAdmin)$$(".adm").forEach(a=>a.hid
 <script src="coc.js?v=2"></script>
 <script src="upload.js?v=1"></script>
 <script src="org.js?v=1"></script>
-<script src="enh.js?v=6"></script>
+<script src="enh.js?v=7"></script>
 </body>
 </html>
