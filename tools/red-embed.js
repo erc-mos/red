@@ -17,9 +17,11 @@ if(embed){var fe=window.frameElement,P=window.parent;
  document.addEventListener("DOMContentLoaded",function(){vp();fit();try{new ResizeObserver(fit).observe(document.body)}catch(e){setInterval(fit,1000)}});
  window.addEventListener("load",function(){vp();fit();setTimeout(fit,800)})}
 /* Leaflet: re-fit maps once the layout settles (the frame and Tailwind resize the map box after it is created) */
-if(window.L&&L.map&&!L.__red){L.__red=1;var _m=L.map;L.map=function(){var m=_m.apply(this,arguments);(window.__redMaps=window.__redMaps||[]).push(m);
- try{new ResizeObserver(function(){m.invalidateSize()}).observe(m.getContainer())}catch(e){}return m};
- window.addEventListener("load",function(){setTimeout(function(){(window.__redMaps||[]).forEach(function(m){m.invalidateSize();m.setView([12.3,122.2],m.getContainer().clientWidth<520?5:6)})},400)})}
+if(window.L&&L.map&&!L.__red){L.__red=1;var _m=L.map,PH=[[4.6,116.9],[21.1,126.9]];L.map=function(){var m=_m.apply(this,arguments);(window.__redMaps=window.__redMaps||[]).push(m);
+ var t=null,user=false;m.on("zoomstart movestart",function(e){if(m.__fitting)return;if(e&&e.originalEvent)user=true});m.getContainer().addEventListener("pointerdown",function(){user=true});
+ var fit=function(){m.invalidateSize();if(user)return;m.__fitting=true;m.fitBounds(PH,{padding:[10,10]});setTimeout(function(){m.__fitting=false},300)};
+ try{new ResizeObserver(function(){clearTimeout(t);t=setTimeout(fit,150)}).observe(m.getContainer())}catch(e){}return m};
+ window.addEventListener("load",function(){setTimeout(function(){(window.__redMaps||[]).forEach(function(m){m.invalidateSize();m.fitBounds(PH,{padding:[10,10]})})},400)})}
 sync();if(embed){try{new MutationObserver(sync).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["style","data-dark"]})}catch(e){}}
 document.addEventListener("DOMContentLoaded",function(){
  if(!embed){var b=document.createElement("div");b.id="red-bar";b.innerHTML='<a href="../#'+(document.body.getAttribute("data-red-back")||"overview")+'">&larr; RED portal</a><span class="t">'+document.title+'</span>';document.body.insertBefore(b,document.body.firstChild)}
