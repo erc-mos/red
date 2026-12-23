@@ -132,7 +132,10 @@
   const listeners={};let channel=null;
   async function fetchColl(coll){const out=[];let from=0;for(;;){const {data,error}=await sb.from("docs").select("id,data").eq("coll",coll).range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break;from+=1000}return out}
   function snap(rows){return{docs:rows.map(r=>({id:r.id,exists:true,data:()=>r.data})),metadata:{fromCache:false}}}
-  async function refresh(coll){const ls=listeners[coll];if(!ls||!ls.size)return;try{const rows=await fetchColl(coll);ls.forEach(l=>l(rows))}catch(e){ls.forEach(l=>l.err&&l.err(e))}}
+  /* one reload at a time per collection: saves that arrive meanwhile share the next reload */
+  const busy={};
+  async function refresh(coll){const ls=listeners[coll];if(!ls||!ls.size)return;if(busy[coll]){busy[coll]=2;return}
+    do{busy[coll]=1;try{const rows=await fetchColl(coll);ls.forEach(l=>l(rows))}catch(e){ls.forEach(l=>l.err&&l.err(e))}}while(busy[coll]===2);busy[coll]=0}
   function ensureChannel(){if(channel)return;channel=sb.channel("docs-changes").on("postgres_changes",{event:"*",schema:"public",table:"docs"},p=>{const c=(p.new&&p.new.coll)||(p.old&&p.old.coll);if(c)refresh(c);else Object.keys(listeners).forEach(refresh)}).subscribe()}
   function listen(coll,fn,err){ensureChannel();(listeners[coll]=listeners[coll]||new Set());const l=rows=>fn(rows);l.err=err;listeners[coll].add(l);fetchColl(coll).then(l).catch(e=>err&&err(e));return()=>listeners[coll].delete(l)}
   async function put(coll,id,data){const {error}=await sb.from("docs").upsert({coll,id,data,updated_at:new Date().toISOString(),updated_by:session.user.id});if(error)throw error;refresh(coll)}

@@ -68,8 +68,10 @@ function sources(){const L=[];
 function fresh(){const ov=$("#ov-hubs");if(!ov)return;let box=$("#ov-fresh");if(!box){ov.insertAdjacentHTML("afterend",`<div class="card" id="ov-fresh"></div>`);box=$("#ov-fresh")}
   const L=sources();const lvl=s=>{const a=s.d?daysAgo(s.d):null;return a==null?"na":a>s.red?"red":a>s.amb?"amb":"ok"};
   const late=L.filter(s=>["amb","red"].includes(lvl(s))).length;
-  box.innerHTML=`<div class="ch"><h4>Data freshness</h4><a class="small" href="#uploads">Upload files →</a></div><div class="small muted">${late?`${late} source${late>1?"s are":" is"} due for an update.`:"Everything is up to date."} Amber: due; red: overdue.</div>
-  <div class="fr">${L.map(s=>{const a=s.d?daysAgo(s.d):null;const lv=lvl(s);return`<a href="${s.go}"><b><span class="fr-dot fr-${lv}"></span>${esc(s.k)}</b><span>${s.d?`As of ${fmtDate(s.d.toISOString().slice(0,10))} · ${a} days old`:"Not loaded yet"} · ${esc(s.note)}</span></a>`}).join("")}</div>`}
+  box.innerHTML=`<div class="ch"><h4>Data freshness</h4><a class="small" href="#uploads">Upload files →</a></div><div class="small muted">${late?`${late} source${late>1?"s are":" is"} due for an update.`:L.some(s=>!s.d)?(performance.now()<30000?"Checking the sources…":"Some sources have no data yet."):"Everything is up to date."} Amber: due; red: overdue.</div>
+  <div class="fr">${L.map(s=>{const a=s.d?daysAgo(s.d):null;const lv=lvl(s);return`<a href="${s.go}"><b><span class="fr-dot fr-${lv}"></span>${esc(s.k)}</b><span>${s.d?`As of ${fmtDate(s.d.toISOString().slice(0,10))} · ${a} days old`:(performance.now()<30000?"Loading…":"Not loaded yet")} · ${esc(s.note)}</span></a>`}).join("")}</div>`}
+
+setTimeout(()=>{try{fresh()}catch(e){}},30500);
 
 /* ===================== 3. COC watch list ===================== */
 const todayD=()=>new Date(today());
