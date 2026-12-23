@@ -633,7 +633,7 @@ function odInfo(r,code,period){if(!r||!["nm","der","rps"].includes(r.id))return 
   const path=OD_ROOT+"/"+du+"/"+folder;return{url:OD_BASE+encodeURIComponent(path),path,label:folder.split("/")[0],name:du.replace(/_/g,"-")+"_"+typ+"_"+tag}}
 
 /* ---------- weekly OneDrive sync helpers (used by the scheduled task) ---------- */
-window.redOdPending=function(){const out=[];S.subs.forEach(sb=>{const r=S.reports.find(x=>x.id===sb.report);(sb.files||[]).forEach((f,i)=>{if(f.od)return;if(f.kind==="sheet"&&!f.rawId)return;const o=odInfo(r,sb.entity,sb.period);if(!o)return;const ext=(String(f.name).match(/\.[^.]+$/)||[""])[0].toLowerCase();out.push({subId:sb.id,i,fileId:f.rawId||f.fileId,orig:f.name,folder:o.path,name:o.name+((sb.files||[]).length>1?"_"+(i+1):"")+ext})})});return out};
+window.redOdPending=function(){const out=[];S.subs.forEach(sb=>{const r=S.reports.find(x=>x.id===sb.report);(sb.files||[]).forEach((f,i)=>{if(f.od)return;if(!f.rawId&&!f.fileId)return;if(f.kind==="sheet"&&!f.rawId)return;const o=odInfo(r,sb.entity,sb.period);if(!o)return;const ext=(String(f.name).match(/\.[^.]+$/)||[""])[0].toLowerCase();out.push({subId:sb.id,i,fileId:f.rawId||f.fileId,orig:f.name,folder:o.path,name:o.name+((sb.files||[]).length>1?"_"+(i+1):"")+ext})})});return out};
 window.redOdSync=async function(win,origin){origin=origin||"https://energyregcomm-my.sharepoint.com";const items=window.redOdPending();const res={ok:0,fail:[],total:items.length};
   for(const it of items){try{const resp=await dataFetch("/_blob/"+it.fileId);if(!resp.ok)throw new Error("download "+resp.status);const blob=await resp.blob();
     const reply=await new Promise((ok,bad)=>{const t=setTimeout(()=>bad(new Error("no reply")),60000);const h=e=>{if(e.origin!==origin||!e.data||e.data.k!=="redod-done"||e.data.fileId!==it.fileId)return;clearTimeout(t);removeEventListener("message",h);ok(e.data)};addEventListener("message",h);win.postMessage({k:"redod",fileId:it.fileId,folder:it.folder,name:it.name,blob},origin)});
@@ -1464,9 +1464,10 @@ renderAll();authReady.then(()=>{if(window.redIsAdmin)$$(".adm").forEach(a=>a.hid
 <script src="ops2.js?v=1"></script>
 <script src="intake.js?v=1"></script>
 <script src="maps.js?v=13"></script>
-<script src="coc.js?v=2"></script>
+<script src="coc.js?v=3"></script>
 <script src="upload.js?v=1"></script>
 <script src="org.js?v=1"></script>
-<script src="enh.js?v=7"></script>
+<script src="enh.js?v=8"></script>
+<script src="ux.js?v=1"></script>
 </body>
 </html>
