@@ -2,7 +2,7 @@
 <title>PubCon Desk · RED</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=12"></script>
-<script src="supa.js?v=14"></script>
+<script src="supa.js?v=16"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -1206,7 +1206,7 @@ function renderRail(){
   for(const p of [...list,...arch]){
     if(p===arch[0])h+=`<div class="label">Archived · ${arch.length}</div>`;
     const pr=progress(p),A=anchors(p);const nx=A.first?daysFrom(A.first):null;
-    h+=`<button class="case" type="button" data-id="${p.id}" aria-current="${p.id===sel}">
+    h+=`<button class="case" type="button" data-id="${esc(p.id)}" aria-current="${p.id===sel}">
       <div class="short">${esc(p.short||"Untitled")}</div><div class="t">${esc(p.title)}</div>
       <div class="meta"><span class="mono">${A.first?shortD(A.first)+" · "+(nx>=0?relText(nx):"held"):"date not set"}</span>
       ${pr.late?`<span class="pill p-late">${pr.late} overdue</span>`:`<span class="pill ${pr.done===pr.total?"p-done":"p-todo"}">${pr.done}/${pr.total}</span>`}</div></button>`}
@@ -1258,10 +1258,10 @@ function paneTasks(p,el,A){
       const st=(p.tasks||{})[t.id]||{};const s=st.status||"todo";const due=taskDue(t,p,A);const state=taskState(t,p,A);
       const n=due?daysFrom(due):null;
       h+=`<div class="task" data-t="${t.id}">
-        <select class="s-${s}" aria-label="Status" ${ro}>${STATUS.map(([v,l])=>`<option value="${v}" ${v===s?"selected":""}>${l}</option>`).join("")}</select>
+        <select class="s-${esc(s)}" aria-label="Status" ${ro}>${STATUS.map(([v,l])=>`<option value="${v}" ${v===s?"selected":""}>${l}</option>`).join("")}</select>
         <div class="what"><div class="n">${esc(t.n)}${t.claude?`<span class="claude" title="Claude can produce this from your files">Claude</span>`:""}</div>
           <input type="text" aria-label="Note" placeholder="Add a note" value="${esc(st.note||"")}" ${ro}></div>
-        <div class="due"><input type="date" aria-label="Target date" value="${due}" ${ro}>
+        <div class="due"><input type="date" aria-label="Target date" value="${esc(due)}" ${ro}>
           <span class="rel ${state==="late"?"late":""}">${due?(st.due?"set by hand · ":"auto · ")+(s==="done"||s==="na"?"":relText(n)):"needs key dates"}</span></div>
         <div class="own"><input type="text" aria-label="Owner initials" placeholder="Owner" maxlength="6" value="${esc(st.owner||"")}" ${ro}></div></div>`}
     h+=`</section>`}
@@ -1318,9 +1318,9 @@ function paneLinks(p,el){
   let h=`<div class="links">`;
   for(const [k,l] of LINKS){const v=(p.links||{})[k]||"";
     h+=`<div class="link" data-k="${k}"><div class="lab">${l}</div><input type="url" value="${esc(v)}" placeholder="Paste link" aria-label="${l}" ${ro}>
-      <div class="acts">${v?`<a href="${esc(v)}" target="_blank" rel="noopener">Open</a><button class="btn small" type="button" data-copy>Copy</button>`:""}</div></div>`}
+      <div class="acts">${v?`${/^https?:\/\//i.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">Open</a>`:""}<button class="btn small" type="button" data-copy>Copy</button>`:""}</div></div>`}
   (p.sessions||[]).forEach(s=>{if(s.meetingLink)h+=`<div class="link"><div class="lab">Meeting · ${esc(shortD(s.date))} ${esc(s.mode)}</div><input value="${esc(s.meetingLink)}" readonly aria-label="Meeting link">
-      <div class="acts"><a href="${esc(s.meetingLink)}" target="_blank" rel="noopener">Open</a><button class="btn small" type="button" data-copy>Copy</button></div></div>`});
+      <div class="acts">${/^https?:\/\//i.test(s.meetingLink)?`<a href="${esc(s.meetingLink)}" target="_blank" rel="noopener">Open</a>`:""}<button class="btn small" type="button" data-copy>Copy</button></div></div>`});
   h+=`</div><p style="font-size:12px;color:var(--muted)">Meeting links, IDs and passcodes are edited per session under Details.</p>`;
   el.innerHTML=h;
   el.querySelectorAll(".link[data-k] input").forEach(i=>i.onchange=e=>{save(p.id,{links:{[e.target.closest(".link").dataset.k]:e.target.value.trim()}});paneLinks(p,el)});

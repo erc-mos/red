@@ -626,7 +626,7 @@
             /* RED portal: use the latest GSMD list shared on the portal (same figures as the Installations dashboard) */
             const __A = (() => { try { const p = window.top !== window && window.parent.__redNmAgg; return p || JSON.parse(localStorage.getItem("nmder.v1.agg") || "null"); } catch (e) { return null; } })();
             if (__A && __A.nm && __A.nm.du) {
-                const m = {}; Object.values(__A.nm.du).forEach(list => list.forEach(([d, n, k]) => { m[d] = [n, k]; }));
+                const m = {}; Object.values(__A.nm.du).forEach(list => list.forEach(([d, n, k]) => { m[d] = [+n || 0, +k || 0]; }));
                 ['luzon', 'visayas', 'mindanao'].forEach(g => duDataSource[g].forEach(x => { const v = m[x.du]; x.users = v ? v[0] : 0; x.capacity = v ? Math.round(v[1] * 100) / 100 : 0; }));
                 if (__A.nm.year) { annualData.length = 0; __A.nm.year.forEach(([y, n, k]) => annualData.push({ year: y, users: n, capacity: Math.round(k * 100) / 100 })); }
                 const G = __A.nm.grid || {}; [['luzon', 'Luzon'], ['visayas', 'Visayas'], ['mindanao', 'Mindanao']].forEach(([a, b]) => { if (G[b]) gridData[a] = { users: G[b].n, capacity: Math.round(G[b].k * 100) / 100 }; });

@@ -51,7 +51,7 @@
       else if(stage==="link"){({error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}}));if(!error){btn.disabled=false;set("code");m.textContent="Email sent to "+email+". It may take a minute; check spam too.";return}}
       else ({error}=await sb.auth.verifyOtp({email,token:cd.value.replace(/\s/g,""),type:"email"}));
       btn.disabled=false;
-      if(error){m.innerHTML=`<span class="err">${errText(error)}</span>`;return}
+      if(error){m.innerHTML=`<span class="err">${esc(errText(error))}</span>`;return}
       try{localStorage.setItem("red_signed_in_at",String(Date.now()))}catch{}
     };
   }
@@ -69,7 +69,7 @@
     f.querySelector(".later").onclick=()=>{d.remove();try{if(first)sessionStorage.setItem("red_pw_later","1")}catch{}};
     f.onsubmit=async e=>{e.preventDefault();if(f.a.value!==f.b.value){m.innerHTML='<span class="err">The two passwords don\'t match.</span>';return}
       m.textContent="Saving…";const {error}=await sb.auth.updateUser({password:f.a.value,data:{has_password:true}});
-      if(error){m.innerHTML=`<span class="err">${/should be different/i.test(error.message)?"That's your current password. Choose a new one.":error.message}</span>`;return}
+      if(error){m.innerHTML=`<span class="err">${/should be different/i.test(error.message)?"That's your current password. Choose a new one.":esc(error.message)}</span>`;return}
       d.innerHTML='<div class="box"><h1>Password saved</h1><p>Next time, sign in with your email and this password.</p></div>';setTimeout(()=>d.remove(),1800)};
   };
   /* invitation link: ?invite=<token>&e=<email> -> set a password and create the account */
@@ -87,7 +87,7 @@
       btn.disabled=true;m.textContent="Creating your account…";
       const {data,error}=await sb.auth.signUp({email,password:f.a.value,options:{data:{invite:token,has_password:true}}});
       btn.disabled=false;
-      if(error){const t=error.message||"";m.innerHTML=`<span class="err">${/already|registered|exists/i.test(t)?"This email already has an account. Use the normal sign-in page.":/invitation|database error/i.test(t)?"This invitation link is not valid or was already used. Ask the site admin for a new one.":t}</span>`;return}
+      if(error){const t=error.message||"";m.innerHTML=`<span class="err">${/already|registered|exists/i.test(t)?"This email already has an account. Use the normal sign-in page.":/invitation|database error/i.test(t)?"This invitation link is not valid or was already used. Ask the site admin for a new one.":esc(t)}</span>`;return}
       try{localStorage.setItem("red_last_email",email);localStorage.setItem("red_signed_in_at",String(Date.now()))}catch{}
       history.replaceState(null,"",location.pathname+location.hash);
       if(!data.session){const r=await sb.auth.signInWithPassword({email,password:f.a.value});if(r.error){m.innerHTML=`<span class="err">Account created. Please sign in with your email and new password.</span>`;setTimeout(()=>location.reload(),2500)}}

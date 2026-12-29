@@ -99,8 +99,8 @@ function briefing(code){const d=(S.dus||[]).find(x=>normCode(x.code)===normCode(
   const nts=(S.notices||[]).filter(n=>normCode(n.entity)===normCode(code));
   const html=`<h3>${esc(code)} — ${esc(nm)}</h3><p class="small">${esc([d.region||c.region,d.grid||c.area,d.status?"Net-metering: "+d.status:""].filter(Boolean).join(" · "))} · as of ${esc(fmtDate(today()))}</p>
    ${prog.map(x=>`<h4>${esc(x.r.name)}</h4><p>${esc(x.txt)}</p>${x.gaps.length?`<ul>${x.gaps.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}`).join("")}
-   <h4>Correspondence</h4><p>${open.length?`${open.length} open (${open.map(x=>`No. ${x.no}, ${corrAging(x)} days`).join("; ")}).`:"None open."} ${corr.length-open.length} completed on record.</p>${open.length?`<ul>${open.slice(0,5).map(x=>`<li>No. ${esc(x.no??"")} (${esc(fmtDate(x.date))}): ${esc(String(x.details||"").slice(0,160))}</li>`).join("")}</ul>`:""}
-   <h4>Notices</h4><p>${nts.length?nts.map(n=>`${n.kind} for ${n.reportName} ${n.period} sent ${fmtDate(n.sentOn)}`).join("; ")+".":"None recorded."}</p>
+   <h4>Correspondence</h4><p>${open.length?`${open.length} open (${open.map(x=>`No. ${esc(x.no)}, ${corrAging(x)} days`).join("; ")}).`:"None open."} ${corr.length-open.length} completed on record.</p>${open.length?`<ul>${open.slice(0,5).map(x=>`<li>No. ${esc(x.no??"")} (${esc(fmtDate(x.date))}): ${esc(String(x.details||"").slice(0,160))}</li>`).join("")}</ul>`:""}
+   <h4>Notices</h4><p>${nts.length?nts.map(n=>esc(`${n.kind} for ${n.reportName} ${n.period} sent ${fmtDate(n.sentOn)}`)).join("; ")+".":"None recorded."}</p>
    <h4>Contacts</h4><p>${esc((c.emails||[]).join(", ")||"No email on file")}${(c.phones||[]).length?" · "+esc(c.phones.join(", ")):""}</p>`;
   return{html,title:`Briefing: ${code} (${nm})`}}
 function myDraft(q){const u=typeof redUser==="function"?redUser():null;const em=String(u&&u.email||"").toLowerCase();const [a,b,lab]=rangeOf(q);
