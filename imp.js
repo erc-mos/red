@@ -38,8 +38,12 @@ function matchDU(v,ix,ents){v=String(v||"").trim();if(!v)return null;const tryK=
   return null}
 /* ---------- value normalisers ---------- */
 function normStatus(v){const t=String(v||"").trim().toLowerCase();if(!t)return null;
-  if(/^(n\/?a|exempt|not applicable)/.test(t))return"Exempt";if(/defici|incomplete|lacking|insufficient/.test(t))return"Deficient";if(/non.?compli|no submission|not submitted|did not submit|^none$|missing/.test(t))return"Noncompliant";
-  if(/late/.test(t))return"Late";if(/under review|for review|evaluat/.test(t))return"Under review";
+  if(/^(n\/?a|exempt|not applicable)/.test(t))return"Exempt";if(/defici|incomplete|lacking|insufficient|partial|not (yet )?(fully|complete\b)|wrong (template|format|period)/.test(t))return"Deficient";
+  /* "not complied", "not yet submitted", "hasn't filed", "yet to comply", "no report filed": check before the words complied / submitted / filed */
+  const neg=/non.?compli|no submission|^no$|^none$|missing|\b(not|never|(has|have|had|did|does)n['’]?t|yet to)\s+((yet|been|be|to)\s+)*(compl|submi|receiv|fil(e|ed|ing)\b)|\bno (report|filing|record)s?( yet)?( (was|were|has been|have been))?( (filed|submitted|received)|$)/.test(t);
+  /* mixed wording such as "Complied, hard copy not yet received" is left for a person to decide */
+  if(neg)return/^(compli|complete|submitted|received|filed)/.test(t)?null:"Noncompliant";
+  if(/\blate(ly)?\b|\bbelated/.test(t))return"Late";if(/under review|for review|evaluat/.test(t))return"Under review";
   if(/^compli|complied|^complete|^ok$|^yes$|✓|✔/.test(t))return"Compliant";if(/received|submitted|filed/.test(t))return"Received";
   const ex=STATUSES.find(s=>s.toLowerCase()===t);return ex||null}
 const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];

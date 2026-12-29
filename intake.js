@@ -16,7 +16,7 @@ const REQ={
 const PROG=[["rps",/\brps\b|renewable portfolio|\brecs?\b|appendix\s*a|portfolio standard/gi],["nm",/net.?meter|\bnmir?\b|qualified end.?user/gi],["der",/\bder\b|distributed energy|hosting capacity/gi],["fitall",/fit.?all|feed.?in tariff allowance/gi],["geaall",/gea.?all|green energy auction allowance/gi]];
 const one=s=>s.replace(/\s+/g," ");
 /* ---------- text extraction ---------- */
-async function pdfText(file,prog){await loadScript(LIB.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfWorker;const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+async function pdfText(file,prog){await loadScript(LIB.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=LIB.pdfWorker;const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
   let t="";const n=Math.min(doc.numPages,8);for(let i=1;i<=n;i++){const pg=await doc.getPage(i);const c=await pg.getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n"}
   let ocr=false;if(t.replace(/\s/g,"").length<80){ocr=true;prog&&prog("Scanned PDF: reading the first pages with OCR (about 10 seconds a page)…");await loadScript(TESS);const w=await Tesseract.createWorker("eng");
     for(let i=1;i<=Math.min(doc.numPages,3);i++){const pg=await doc.getPage(i);const vp=pg.getViewport({scale:2});const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;const r=await w.recognize(cv);t+=r.data.text+"\n";prog&&prog(`OCR: page ${i} of ${Math.min(doc.numPages,3)} read`)}
@@ -48,7 +48,7 @@ function detectPeriod(text,r){const t=one(text).toLowerCase();const P=(r&&r.peri
   for(const m of t.matchAll(/(annual|as of december 31,?\s*|for the year\s*|cy\s*)(20\d\d)/g))cands.push(m[2]+" Annual");
   const hit=cands.find(c=>P.includes(c));if(hit)return hit;if(r&&r.id==="rps")return cands.find(c=>/^[A-Z][a-z]{2} \d{4}$/.test(c))||"";return cands[0]||""}
 function detectRef(text){const t=one(text);const m=t.match(/ERC Case No\.?\s*([0-9]{4}-[0-9]{2,4}\s*[A-Z]{2,3})/i)||t.match(/\b(?:Ref(?:erence)?|Control|Tracking|Doc(?:ument)?)\.?\s*No\.?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/.]{3,30})/i);return m?m[1].trim():""}
-function detectDate(text,ex){if(ex&&ex.date){const d=new Date(ex.date);if(!isNaN(d))return d.toISOString().slice(0,10)}
+function detectDate(text,ex){if(ex&&ex.date){const d=new Date(ex.date);if(!isNaN(d))return ymdLocal(d)}
   const t=one(text);const m=t.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(20\d\d)\b/i);
   if(m){const d=new Date(`${m[1]} ${m[2]}, ${m[3]}`);if(!isNaN(d))return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
   const n=t.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/);if(n)return`${n[3]}-${n[1].padStart(2,"0")}-${n[2].padStart(2,"0")}`;return""}

@@ -15,7 +15,7 @@ document.head.appendChild(st);
 
 let COC=null;
 const num=v=>{const n=typeof v==="number"?v:parseFloat(String(v||"").replace(/,/g,""));return isFinite(n)?n:null};
-const dstr=v=>{if(!v)return"";if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);const s=String(v).trim();return /^-+$/.test(s)?"":s};
+const dstr=v=>{if(!v)return"";if(v instanceof Date&&!isNaN(v))return ymdLocal(v);const s=String(v).trim();return /^-+$/.test(s)?"":s};
 const txt=v=>v==null?"":String(v).replace(/\s+/g," ").trim();
 const mw=v=>(+v||0).toLocaleString(undefined,{maximumFractionDigits:2});
 

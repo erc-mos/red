@@ -9,7 +9,10 @@ const sum=a=>(a||[]).reduce((s,x)=>s+(+x.v||0),0);
 const sel={fit:"",gea:""};
 const HOST={fit:"#fit-cap",gea:"#gea-cap"},NAME={fit:"FIT-All",gea:"GEA-All"};
 ["fit","gea"].forEach(k=>{const h=$(HOST[k]);if(h)h.insertAdjacentHTML("afterend",`<div class="card" style="margin-top:14px" id="cnd-${k}"></div>`)});
-const parse=t=>String(t||"").split("\n").map(l=>{const m=l.match(/^(.*?)[=:|\t]\s*\(?\s*(-?[\d,]*\.?\d+)\s*(\))?\s*$/);if(!m)return null;let v=+m[2].replace(/,/g,"");if(/\(\s*-?[\d,.]+\s*\)\s*$/.test(l))v=-Math.abs(v);return{k:m[1].trim(),v}}).filter(x=>x&&x.k);
+/* accepts 1,000.00 · ₱1,000.00 · PHP 1,000 · -500 · - 500 · (500.00). A line with numbers that can't be read stops the save, so totals are never silently short. */
+const AMT=/^(.*?)[=:|\t]\s*(?:₱|php\b)?\s*(\()?\s*([-–−])?\s*(?:₱|php\b)?\s*([-–−])?\s*([\d,]*\.?\d+)\s*(\))?\s*$/i;
+const parse=t=>String(t||"").split("\n").map(l=>{const m=l.match(AMT);if(!m||!m[1].trim()||!!m[2]!==!!m[6]){if(/\d/.test(l))throw new Error(`Can't read this line: "${l.trim().slice(0,80)}". Write it as Label = 1,000.00, or remove it.`);return null}
+  const v=+m[5].replace(/,/g,"");return{k:m[1].trim(),v:m[2]||m[3]||m[4]?-v:v}}).filter(Boolean);
 const unparse=a=>(a||[]).map(x=>`${x.k} = ${x.v<0?"("+Math.abs(x.v).toLocaleString(undefined,{minimumFractionDigits:2})+")":x.v.toLocaleString(undefined,{minimumFractionDigits:2})}`).join("\n");
 function form(k,d){openForm({title:(d?"Edit ":"Add ")+NAME[k]+" collection and disbursement",wide:true,values:d?{...d,coll:unparse(d.coll),disb:unparse(d.disb)}:{month:today().slice(0,7)},
   intro:`<div class="callout">Copy the two summary tables from TransCo's monthly statement. One line each, as <b>Label = amount</b>. Put negative amounts in brackets, e.g. RTGS CRR = (2,700.00).</div>`,

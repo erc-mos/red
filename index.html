@@ -370,7 +370,9 @@ const prog=(n,cur,edit,id)=>`<div class="prog${edit?" edit":""}" ${id?`data-prog
 const safeUrl=u=>/^https:\/\//i.test(String(u||""))?u:"";
 const ercLink=r=>safeUrl(r.link)||(/^\d+$/.test(String(r.ercId||""))?"https://www.erc.gov.ph/Files/Render/issuance/"+r.ercId:"");
 const slug=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]+/g,"-").replace(/^[.]+|[.]+$/g,"").slice(0,180)||"x";
-const today=()=>new Date().toISOString().slice(0,10);
+/* calendar date (YYYY-MM-DD) in the user's own time zone; toISOString() gives the UTC date, a day early in Manila */
+const ymdLocal=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>ymdLocal(new Date());
 const fmtDate=d=>{if(!d)return"";const x=new Date(d+(String(d).length===10?"T00:00:00":""));return isNaN(x)?String(d):x.toLocaleDateString("en-PH",{day:"numeric",month:"short",year:"numeric"})};
 const ago=t=>{if(!t)return"";const s=(Date.now()-new Date(t))/1000;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";return fmtDate(String(t).slice(0,10))};
 const normCode=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -451,7 +453,7 @@ function autoSummary(sheets){
 async function fileText(f,max=60000){
   if(f.kind==="pdf"){await loadScript(LIB.pdf);await loadScript(LIB.pdfWorker);
     const data=f.blob?new Uint8Array(await f.blob.arrayBuffer()):new Uint8Array(await (await dataFetch("/_blob/"+f.fileId)).arrayBuffer());
-    const doc=await pdfjsLib.getDocument({data}).promise;let out="";for(let p=1;p<=Math.min(doc.numPages,f.pages||12);p++){const tc=await(await doc.getPage(p)).getTextContent();out+=tc.items.map(i=>i.str).join(" ")+"\n\n";if(out.length>max)break}return out.slice(0,max)}
+    const doc=await pdfjsLib.getDocument({data,isEvalSupported:false}).promise;let out="";for(let p=1;p<=Math.min(doc.numPages,f.pages||12);p++){const tc=await(await doc.getPage(p)).getTextContent();out+=tc.items.map(i=>i.str).join(" ")+"\n\n";if(out.length>max)break}return out.slice(0,max)}
   if(f.kind==="sheet"){const j=await (await dataFetch("/_blob/"+f.fileId)).json();return j.sheets.map(s=>"## Sheet: "+s.name+"\n"+s.rows.map(r=>r.join(" | ")).join("\n")).join("\n\n").slice(0,max)}
   return ""
 }
@@ -549,7 +551,7 @@ function renderReports(){
   const q=rrFilter.q.toLowerCase();
   let list=ents.filter(e=>!q||(e.code+" "+(e.name||"")).toLowerCase().includes(q)).filter(e=>!rrFilter.grid||e.grid===rrFilter.grid);
   if(rrFilter.st){list=list.filter(e=>{const x=per&&subFor(r,e.code,per);return rrFilter.st==="Missing"?!x:x&&x.status===rrFilter.st})}
-  const rbInfo=(code,p)=>{if(r.id!=="rps"||!RB)return"";const mc=rbMonthCol(p);if(mc<0||rbRowOf(code)<0)return"";const ap=rbGet(code,mc),md=rbGet(code,mc+1),dt=rbGet(code,mc+2),rc=rbGet(code,57+(mc-10)/3);const d=dt instanceof Date?dt.toISOString().slice(0,10):dt||"";const parts=[];if(ap===true)parts.push("App. A ✓");else if(ap===false)parts.push("App. A ✗");if(md)parts.push(String(md).trim());if(rc!=null&&rc!=="")parts.push("₱"+Number(rc).toLocaleString(undefined,{maximumFractionDigits:0}));return parts.length?`<div class="small muted" style="white-space:nowrap;font-size:10.5px" title="Workbook: Appendix A ${ap===true?"submitted":"not ticked"}${md?" · mode "+esc(String(md).trim()):""}${d?" · submitted "+esc(d):""}${rc!=null&&rc!==""?" · recovery collected ₱"+Number(rc).toLocaleString():""}">${esc(parts.join(" · "))}</div>`:""};
+  const rbInfo=(code,p)=>{if(r.id!=="rps"||!RB)return"";const mc=rbMonthCol(p);if(mc<0||rbRowOf(code)<0)return"";const ap=rbGet(code,mc),md=rbGet(code,mc+1),dt=rbGet(code,mc+2),rc=rbGet(code,57+(mc-10)/3);const d=dt instanceof Date?ymdLocal(dt):dt||"";const parts=[];if(ap===true)parts.push("App. A ✓");else if(ap===false)parts.push("App. A ✗");if(md)parts.push(String(md).trim());if(rc!=null&&rc!=="")parts.push("₱"+Number(rc).toLocaleString(undefined,{maximumFractionDigits:0}));return parts.length?`<div class="small muted" style="white-space:nowrap;font-size:10.5px" title="Workbook: Appendix A ${ap===true?"submitted":"not ticked"}${md?" · mode "+esc(String(md).trim()):""}${d?" · submitted "+esc(d):""}${rc!=null&&rc!==""?" · recovery collected ₱"+Number(rc).toLocaleString():""}">${esc(parts.join(" · "))}</div>`:""};
   const cell=(e,p)=>{const x=subFor(r,e.code,p);return`<td class="cell" data-e="${esc(e.code)}" data-p="${esc(p)}">${(()=>{const xf=(x&&x.files)||[];const nf=xf.length+odxFor(r,e.code,p).filter(f=>!xf.some(g=>g.od&&String(g.od).endsWith("/"+f.p))).length;return (x?chip(x.status,ST_CLASS[x.status]||"grey"):chip("—","none"))+(nf?` <span class="small" title="${nf} file(s) — click to preview or download">📎${nf>1?nf:""}</span>`:"")})()}${rbInfo(e.code,p)}</td>`};
   $("#rr-body").innerHTML=`
   <div class="grid g2"><div class="card"><div class="ch"><h4>${esc(r.name)}</h4><button class="btn sm w" id="rr-edit">Edit</button></div>
@@ -647,7 +649,7 @@ const RB_DOCS=[[5,"DU REC Transfer Reports"],[6,"Consumer bills"],[7,"REC rate /
 async function rbFields(ov,code,period,ex,ro){await loadRB();applyRBX();const box=ov.querySelector("#sb-rb");if(!box)return null;
   const row=rbRowOf(code);if(row<0){box.innerHTML=`<label>RPS compliance workbook</label><div class="small">${esc(code)} isn’t in the 2026 collection sheet, so there’s nothing to update there.</div>`;return null}
   const R2=XLSX.utils.sheet_to_json(RB.Sheets["2026 collection"],{header:1,raw:true,defval:null})[2]||[];const mc=rbMonthCol(period);const g=c=>rbGet(code,c);
-  const dv=v=>v instanceof Date?v.toISOString().slice(0,10):v==null?"":String(v);const dis=ro?"disabled":"";
+  const dv=v=>v instanceof Date?ymdLocal(v):v==null?"":String(v);const dis=ro?"disabled":"";
   const chk=(id,lab,v)=>`<label class="small" style="display:inline-flex;gap:6px;align-items:center;margin:2px 14px 2px 0"><input type="checkbox" id="${id}" ${v?"checked":""} ${dis}> ${esc(lab)}</label>`;
   const num=(id,lab,v)=>`<div class="f" style="margin:0"><label for="${id}" class="small">${esc(lab)}</label><input id="${id}" type="number" step="any" value="${v==null?"":esc(v)}" ${dis}></div>`;
   const rec=[];for(let c=46;c<=55;c++)rec.push(num("rb_c"+c,String(R2[c]||"Col "+c).replace(/\s+/g," ").slice(0,60),g(c)));
@@ -674,7 +676,7 @@ async function rbFields(ov,code,period,ex,ro){await loadRB();applyRBX();const bo
     if(mc>=0){cells[k(mc)]=q("rb_appa").checked;const md=q("rb_mode").value.trim();cells[k(mc+1)]=md||null;if(received)cells[k(mc+2)]=received}
     cells[k(2)]=q("rb_st").checked;const docs={};RB_DOCS.forEach(([c,l])=>{cells[k(c)]=q("rb_c"+c).checked;docs[l]=q("rb_c"+c).checked});
     const sf=q("rb_c4").value;cells[k(4)]=sf===""?null:+sf;for(let c=46;c<=55;c++){const v=q("rb_c"+c).value;cells[k(c)]=v===""?null:+v}cells[k(56)]=q("rb_c56").value.trim()||null;for(let i=0;i<12;i++){const v=q("rb_r"+i).value;cells[k(57+i)]=v===""?null:+v}const tot=recSync();cells[k(69)]=tot;const rev=q("rb_c53").value;if(rev!=="")cells[k(70)]=+rev-tot;const ks=q("rb_c54").value;if(rev!==""&&ks!==""&&+ks)cells[k(55)]=+rev/+ks;
-    /* only store cells that changed */const ch={};for(const [kk,v] of Object.entries(cells)){const col=+kk.split("|").pop();const curV=g(col);const norm=x=>x instanceof Date?x.toISOString().slice(0,10):x==null||x===""?null:x;if(norm(curV)!==norm(v))ch[kk]=v}
+    /* only store cells that changed */const ch={};for(const [kk,v] of Object.entries(cells)){const col=+kk.split("|").pop();const curV=g(col);const norm=x=>x instanceof Date?ymdLocal(x):x==null||x===""?null:x;if(norm(curV)!==norm(v))ch[kk]=v}
     if(Object.keys(ch).length)await rbSave(ch);return{docs,shortfall:sf===""?null:+sf}}}
 function openSubmission(r,code,period){
   const ex=subFor(r,code,period);
@@ -719,7 +721,9 @@ function openSubmission(r,code,period){
           const m=out.text.match(/Suggested status:\s*(Compliant|Deficient|Under review)/i);if(m&&!ro){ov.querySelector("#f_status").value=STATUSES.find(s=>s.toLowerCase()===m[1].toLowerCase())}
         }catch(e){box.innerHTML=`<div class="err">Couldn't read it: ${esc(e.message||e.code||e)}</div>`}aiB.disabled=false;aiB.textContent="Read with Claude"};
       const ok=ov.querySelector("[data-ok]");if(ok)ok.onclick=async()=>{ok.disabled=true;
-        try{await save("submissions",ex?ex.id:slug(`${r.id}__${ent.code}__${period}`),{report:r.id,reportName:r.short||r.name,entity:ent.code,period,status:ov.querySelector("#f_status").value,received:ov.querySelector("#f_received").value,remarks:ov.querySelector("#f_remarks").value.trim(),files:cur,auto:auto||null,review:review||null,localFiles:(ex&&ex.localFiles)||[],...(rbCollect?await rbCollect(ov.querySelector("#f_received").value):{docs:(ex&&ex.docs)||null,shortfall:(ex&&ex.shortfall!=null)?ex.shortfall:null})});toast("Saved");close()}
+        /* keep fields this form doesn't show (owner, suggestion, reviewed date…) */
+        try{const{id:_i,updatedAt:_u,updatedBy:_b,...keep}=(ex&&S.subs.find(x=>x.id===ex.id))||ex||{};
+          await save("submissions",ex?ex.id:slug(`${r.id}__${ent.code}__${period}`),{...keep,report:r.id,reportName:r.short||r.name,entity:ent.code,period,status:ov.querySelector("#f_status").value,received:ov.querySelector("#f_received").value,remarks:ov.querySelector("#f_remarks").value.trim(),files:cur,auto:auto||null,review:review||null,localFiles:(ex&&ex.localFiles)||[],...(rbCollect?await rbCollect(ov.querySelector("#f_received").value):{docs:(ex&&ex.docs)||null,shortfall:(ex&&ex.shortfall!=null)?ex.shortfall:null})});toast("Saved");close()}
         catch(e){ov.querySelector("#f_err").textContent=e.message;ok.disabled=false}};
       const d=ov.querySelector("[data-del]");if(d)d.onclick=async()=>{if(d.dataset.c!=="1"){d.dataset.c="1";d.textContent="Click again to delete";return}await del("submissions",ex.id);toast("Deleted");close()};
     }})
@@ -1200,7 +1204,7 @@ async function uploadSL(){const f=await pickFile(".xlsx,.xlsm");if(!f)return;toa
       if(typeof a==="number"&&tech&&mode==="pay"&&v.length>=3&&v.slice(0,3).every(x=>typeof x==="number")){const have=new Set(pay.filter(x=>x.tech===tech).map(x=>x.grid));const g=["Luzon","Visayas","Mindanao"].find(x=>!have.has(x));if(g)pay.push({tech,grid:g,claim:v[0],paid:v[1],balance:v[2]});continue}
       if(typeof a==="string"){const t=a.trim(),tl=t.toLowerCase().split("-")[0];if(["wind","solar","biomass","hydro"].includes(tl)){tech=tl[0].toUpperCase()+tl.slice(1);continue}
         if(["Luzon","Visayas","Mindanao"].includes(t)&&tech){const n=v.slice(1).filter(x=>typeof x==="number");if(mode==="pay"&&n.length>=3)pay.push({tech,grid:t,claim:n[0],paid:n[1],balance:n[2]});if(mode==="gen"&&n.length>=2)acrr.push({tech,grid:t,kwh:n[0],acrr:n[1],applied:n[3]??null})}}}
-    const BG=rows("Billed Generation");const dates={};(BG[4]||[]).forEach((c,j)=>{if(c instanceof Date)dates[j]=c.toISOString().slice(0,7)});
+    const BG=rows("Billed Generation");const dates={};(BG[4]||[]).forEach((c,j)=>{if(c instanceof Date)dates[j]=ymdLocal(c).slice(0,7)});
     const plants=[];let t2=null,g2=null;for(const r of BG.slice(5)){const lab=r[2];if(typeof lab==="string"&&/^(WIND|SOLAR|BIOMASS|HYDRO)$/i.test(lab.trim())){t2=lab.trim()[0]+lab.trim().slice(1).toLowerCase();g2=null;continue}if(typeof lab==="string"&&/^(Luzon|Visayas|Mindanao)$/.test(lab.trim())){g2=lab.trim();continue}
       if(typeof r[1]==="number"&&typeof lab==="string"&&t2){const k={};for(const j in dates){const x=r[j];if(typeof x==="number"&&x)k[dates[j]]=Math.round(x)}plants.push({code:r[1],short:lab.trim(),tech:t2,grid:g2,kwh:k})}}
     if(!pay.length)throw new Error("Couldn't find the 'Effective ACRR Rate' payables table in this file.");
@@ -1213,7 +1217,7 @@ async function uploadSL(){const f=await pickFile(".xlsx,.xlsm");if(!f)return;toa
   }catch(e){toast(e.message||String(e))}}
 async function attachFundReport(){const f=await pickFile(".pdf,.xlsx");if(!f)return;const snaps=fundSnaps();
   openForm({title:"Attach TransCo report",intro:`<p class="small">${esc(f.name)}. PowerPoint files: save as PDF first.</p>`,values:{date:fundSel||(snaps.at(-1)||{}).date},fields:[{key:"date",label:"Fund update date",type:"date",req:true}],submitLabel:"Attach",
-    onSubmit:async v=>{const st=await storeFile(f);const ex=FUNDSNAP.find(x=>x.date===v.date)||FUND&&FUND.hist.find(x=>x.date===v.date)||{date:v.date,payables:[],acrr:[]};await save("fund",v.date,{date:v.date,payables:ex.payables||[],acrr:ex.acrr||[],file:ex.file||"",...(ex.plants?{plants:ex.plants}:{}),files:[...(ex.files||[]),st]});toast("Attached")}})}
+    onSubmit:async v=>{const st=await storeFile(f);const ex=FUNDSNAP.find(x=>x.date===v.date)||FUND&&FUND.hist.find(x=>x.date===v.date)||{date:v.date,payables:[],acrr:[]};await save("fund",v.date,{date:v.date,payables:ex.payables||[],acrr:ex.acrr||[],file:ex.file||"",...(ex.plants?{plants:ex.plants}:{}),...(ex.cash?{cash:ex.cash}:{}),files:[...(ex.files||[]),st]});toast("Attached")}})}
 function geaData(){const d=GEAD?JSON.parse(JSON.stringify(GEAD)):{hist:[],latest:null,flows:[]};
   for(const u of [...GEAUP].sort((a,b)=>a.date.localeCompare(b.date))){if(u.flows&&u.flows.length){const m=new Map(d.flows.map(f=>[f.date,f]));u.flows.forEach(f=>m.set(f.date,f));d.flows=[...m.values()].sort((a,b)=>a.date.localeCompare(b.date))}
     if(u.summary){d.hist=d.hist.filter(h=>h.date!==u.date).concat([{date:u.date,asof:u.summary.asof,total:u.summary.total}]).sort((a,b)=>a.date.localeCompare(b.date));if(!d.latest||u.date>=d.latest.date)d.latest={date:u.date,asof:u.summary.asof,total:u.summary.total,plants:u.summary.plants,monthly:(d.latest&&d.latest.monthly)||{}}}}
@@ -1245,7 +1249,7 @@ async function uploadGEA(){const f=await pickFile(".xlsx,.xlsm");if(!f)return;tr
   if(wb.SheetNames.includes("Summary")){const R=XLSX.utils.sheet_to_json(wb.Sheets.Summary,{header:1,raw:true,defval:null});const n=x=>typeof x==="number"?x:null;let tech=null,grid=null,tot=null;const plants=[];
     for(const r0 of R.slice(4)){const r=r0.concat(Array(30).fill(null));const a=typeof r[0]==="string"?r[0].trim():"";if(!a)continue;const rec={mw:n(r[3]),kwh:n(r[4]),acrr:n(r[5]),getd:n(r[6]),effacrr:n(r[7]),getrev:n(r[9]),deduct:n(r[15]),netdue:n(r[16]),paidCRR:n(r[18]),paidGD:n(r[19]),paid:n(r[20]),outstanding:n(r[22]),interest:n(r[24])??n(r[26])};
       if(a==="PHILIPPINES"){tot=rec;continue}if(/^(SOLAR|WIND|HYDRO|BIOMASS|GEOTHERMAL)$/i.test(a)){tech=a[0]+a.slice(1).toLowerCase();continue}if(/^(Luzon|Visayas|Mindanao)$/.test(a)){grid=a;continue}if(typeof r[1]==="number"&&rec.mw)plants.push({name:a,repa:r[1],tech,grid,...rec})}
-    const asof=(R[1]||[])[1] instanceof Date?R[1][1].toISOString().slice(0,10):null;if(tot)summary={asof,total:tot,plants}}
+    const asof=(R[1]||[])[1] instanceof Date?ymdLocal(R[1][1]):null;if(tot)summary={asof,total:tot,plants}}
   else{const R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:null});const hi=R.findIndex(r=>(r||[]).filter(c=>typeof c==="string"&&/^As of/i.test(c.trim())).length>=2);if(hi>=0){const h=R[hi];const cols=[];for(let j=1;j<h.length;j++){if(typeof h[j]==="string"&&h[j].trim()){const d=lab2d(h[j]);if(d&&!cols.some(c=>c.date===d))cols.push({j,period:h[j].trim(),date:d});else if(d)break}}
     flows=cols.map(c=>({period:c.period,date:c.date,lines:Object.fromEntries(R.slice(hi+1,hi+20).filter(r=>r&&typeof r[0]==="string"&&r[0].trim()&&typeof r[c.j]==="number").map(r=>[r[0].trim(),r[c.j]]))}))}}
   if(!flows&&!summary)throw new Error("This doesn't look like a GEA-All fund workbook or a GEA RE plants subsidiary ledger.");
@@ -1456,18 +1460,18 @@ renderAll();authReady.then(()=>{if(window.redIsAdmin)$$(".adm").forEach(a=>a.hid
 <script src="pubcon.js?v=5"></script>
 <script src="extras.js?v=3"></script>
 <script src="more.js?v=6"></script>
-<script src="accomp.js?v=3"></script>
+<script src="accomp.js?v=4"></script>
 <script src="team.js?v=2"></script>
-<script src="cnd.js?v=2"></script>
-<script src="ops.js?v=5"></script>
-<script src="imp.js?v=2"></script>
+<script src="cnd.js?v=3"></script>
+<script src="ops.js?v=6"></script>
+<script src="imp.js?v=3"></script>
 <script src="ops2.js?v=1"></script>
-<script src="intake.js?v=1"></script>
+<script src="intake.js?v=2"></script>
 <script src="maps.js?v=13"></script>
-<script src="coc.js?v=3"></script>
+<script src="coc.js?v=4"></script>
 <script src="upload.js?v=1"></script>
 <script src="org.js?v=1"></script>
-<script src="enh.js?v=9"></script>
+<script src="enh.js?v=10"></script>
 <script src="ux.js?v=1"></script>
 <script src="triage.js?v=1"></script>
 </body>

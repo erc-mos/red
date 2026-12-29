@@ -65,7 +65,7 @@ window.redDUContacts=duContacts;
 const KIND={auto:"Match the status",rem:"Reminder",def:"Notice of deficiency",nc:"Notice of non-compliance"};
 const autoKind=st=>st==="Deficient"?"def":st==="Noncompliant"?"nc":"rem";
 const longDate=d=>new Date((d||today())+"T00:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
-function letter(r,per,row,kind,set){const k=kind==="auto"?autoKind(row.st):kind;const due=set.days?longDate(new Date(todayD().getTime()+set.days*DAY).toISOString().slice(0,10)):"";
+function letter(r,per,row,kind,set){const k=kind==="auto"?autoKind(row.st):kind;const due=set.days?longDate(ymdLocal(new Date(todayD().getTime()+set.days*DAY))):"";
   const sub=row.sub,rec=sub&&sub.received?longDate(sub.received):"";
   const subj=(k==="def"?"Notice of Deficiency":k==="nc"?"Notice of Non-Compliance":"Reminder")+` - ${r.name}, ${per} (${row.code})`;
   const basis=set.cite?` under ${set.cite}${r.basis&&!r.basis.includes(set.cite)?` and ${r.basis}`:""}`:r.basis?` under ${r.basis}`:"";const how=`through the ERC Online Uniform Reportorial Requirements System (OURRS) or by email to records@erc.ph and docket@erc.ph, copy furnished mos.red@erc.ph`;
@@ -226,7 +226,7 @@ $("#rq-dl").onclick=async()=>{await loadScript(LIB.xlsx);const reps=sortedReport
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Review queue");download(`RED review queue ${today()}.xlsx`,new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}))};
 
 /* ======================= 2c. My queue on Overview ======================= */
-function upcomingAll(days){const end=new Date(todayD().getTime()+days*DAY).toISOString().slice(0,10),t=today();const it=[];const add=(d,txt,h)=>{d=String(d||"").slice(0,10);if(d>=t&&d<=end)it.push([d,txt,h])};
+function upcomingAll(days){const end=ymdLocal(new Date(todayD().getTime()+days*DAY)),t=today();const it=[];const add=(d,txt,h)=>{d=String(d||"").slice(0,10);if(d>=t&&d<=end)it.push([d,txt,h])};
   S.cons.forEach(c=>{add(c.deadline,"Comments due: "+c.title,"#consultations");add(c.sessionDate,"Consultation: "+c.title,"#consultations");((c.kit&&c.kit.sessions)||[]).forEach(x=>add(x.date,"Consultation session: "+c.title,"#pubcon"))});
   S.rules.filter(r=>r.kind==="pending").forEach(r=>add(r.target,"Target: "+r.title,"#pending"));S.rcs.forEach(r=>add(r.nextDate,"Rate case "+(r.case||"")+": "+(r.nextEvent||"next event"),"#cases"));
   (S.events||[]).forEach(e=>add(e.date,e.title||"Event","#calendar"));sortedReports().forEach(r=>add(r.nextDue,(r.short||r.name)+" due","#rr/"+r.id));

@@ -9,7 +9,7 @@ s.innerHTML=`<div class="vh"><div><h2>Accomplishment summary</h2><p class="lede"
  <div class="grid g4" id="ac-kpi"></div><div id="ac-body"></div>`;
 const foot=document.querySelector("main footer.pg");foot?foot.parentNode.insertBefore(s,foot):document.querySelector("main").appendChild(s);VIEWS.push("accomp");
 let Y=String(new Date().getFullYear()),P="",CF="",CT="";
-const addDay=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+1);return x.toISOString().slice(0,10)};
+const addDay=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+1);return ymdLocal(x)};
 const ldate=d=>new Date(d+"T00:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
 const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const range=(y,p)=>{if(!p)return null;if(p==="C"){if(!CF)CF=today().slice(0,8)+"01";if(!CT)CT=today();return[CF<=CT?CF:CT,addDay(CF<=CT?CT:CF)]}const pd=n=>String(n).padStart(2,"0");let a,b;if(p[0]==="Q"){a=(+p[1]-1)*3+1;b=a+3}else{a=+p;b=a+1}return[`${y}-${pd(a)}-01`,b>12?`${+y+1}-01-01`:`${y}-${pd(b)}-01`]};
