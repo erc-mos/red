@@ -137,12 +137,17 @@
   async function refresh(coll){const ls=listeners[coll];if(!ls||!ls.size)return;if(busy[coll]){busy[coll]=2;return}
     do{busy[coll]=1;try{const rows=await fetchColl(coll);ls.forEach(l=>l(rows))}catch(e){ls.forEach(l=>l.err&&l.err(e))}}while(busy[coll]===2);busy[coll]=0}
   function ensureChannel(){if(channel)return;channel=sb.channel("docs-changes").on("postgres_changes",{event:"*",schema:"public",table:"docs"},p=>{const c=(p.new&&p.new.coll)||(p.old&&p.old.coll);if(c)refresh(c);else Object.keys(listeners).forEach(refresh)}).subscribe()}
-  function listen(coll,fn,err){ensureChannel();(listeners[coll]=listeners[coll]||new Set());const l=rows=>fn(rows);l.err=err;listeners[coll].add(l);fetchColl(coll).then(l).catch(e=>err&&err(e));return()=>listeners[coll].delete(l)}
+  function listen(coll,fn,err){ensureChannel();(listeners[coll]=listeners[coll]||new Set());const l=rows=>{l.ok=true;fn(rows)};l.err=err;listeners[coll].add(l);fetchColl(coll).then(l).catch(e=>err&&err(e));return()=>listeners[coll].delete(l)}
+  /* a list that never loaded makes existing records look new, so nothing is saved over them until it has */
+  function checkLoaded(coll){const ls=listeners[coll];if(!ls||[...ls].every(l=>l.ok))return;refresh(coll);throw new Error("Not saved: the existing records haven't loaded yet, and saving now could overwrite them. Wait a few seconds, or reload the page, then open the record again.")}
   async function put(coll,id,data){const {error}=await sb.from("docs").upsert({coll,id,data,updated_at:new Date().toISOString(),updated_by:session.user.id});if(error)throw error;refresh(coll)}
-  async function remove(coll,id){const {error}=await sb.from("docs").delete().eq("coll",coll).eq("id",id);if(error)throw error;refresh(coll)}
+  async function readDoc(coll,id){const {data,error}=await sb.from("docs").select("data").eq("coll",coll).eq("id",id).maybeSingle();if(error)throw new Error("Couldn't read the saved record. Check your connection and try again. ("+(error.message||error)+")");return data}
+  /* the database skips deletes it doesn't allow without an error, so check what was really removed */
+  async function remove(coll,id){const {data,error}=await sb.from("docs").delete().eq("coll",coll).eq("id",id).select("id");if(error)throw error;if(data&&data.length){refresh(coll);return}
+    const still=await readDoc(coll,id);if(!still)refresh(coll);const e=new Error(still?"Nothing was deleted. Only an admin can delete records.":"Nothing was deleted: this record isn't in the shared database. It may already be deleted, or be part of the site's built-in list.");e.code=still?"not_allowed":"already_gone";throw e}
   function docRef(coll,id){return{id,
-    set:d=>put(coll,id,d),delete:()=>remove(coll,id),
-    get:async()=>{const {data}=await sb.from("docs").select("data").eq("coll",coll).eq("id",id).maybeSingle();return{id,exists:!!data,data:()=>data&&data.data}},
+    set:async d=>{checkLoaded(coll);return put(coll,id,d)},delete:()=>remove(coll,id),
+    get:async()=>{const data=await readDoc(coll,id);return{id,exists:!!data,data:()=>data&&data.data}},
     onSnapshot:(fn,err)=>listen(coll,rows=>{const r=rows.find(x=>x.id===id);fn({id,exists:!!r,data:()=>r&&r.data})},err)}}
   const db={
     collection:coll=>({doc:id=>docRef(coll,id),

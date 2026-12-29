@@ -2,7 +2,7 @@
 <title>PubCon Desk · RED</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=12"></script>
-<script src="supa.js?v=16"></script>
+<script src="supa.js?v=17"></script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -1310,7 +1310,7 @@ function paneDetails(p,el){
   el.querySelector("#arch").onclick=()=>{save(p.id,{archived:!p.archived});render()};
   el.querySelector("#del").onclick=()=>{el.querySelector("#delbox").innerHTML=`<div class="confirm">Delete ${esc(p.short)} for everyone? This cannot be undone. <button class="btn small danger" type="button" id="delYes">Delete</button><button class="btn small" type="button" id="delNo">Keep it</button></div>`;
     el.querySelector("#delNo").onclick=()=>el.querySelector("#delbox").innerHTML="";
-    el.querySelector("#delYes").onclick=async()=>{items=items.filter(x=>x.id!==p.id);if(mode==="db"){try{await col.doc(p.id).delete()}catch(e){toast("Could not delete")}}else localSave();sel=sorted()[0]?.id||null;render()}};
+    el.querySelector("#delYes").onclick=async()=>{if(mode==="db"){try{await col.doc(p.id).delete()}catch(e){el.querySelector("#delbox").innerHTML=`<div class="confirm">${esc(e.message||"Could not delete")}</div>`;return}}items=items.filter(x=>x.id!==p.id);if(mode!=="db")localSave();sel=sorted()[0]?.id||null;render()}};
 }
 function renderHeadOnly(){const keep=tab;renderMain();tab=keep}
 function paneLinks(p,el){

@@ -112,7 +112,7 @@ footer.pg{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px sol
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=12"></script>
-<script src="supa.js?v=16"></script>
+<script src="supa.js?v=17"></script>
 <link rel="stylesheet" href="mobile.css?v=2">
 </head>
 <body>
@@ -722,10 +722,11 @@ function openSubmission(r,code,period){
         }catch(e){box.innerHTML=`<div class="err">Couldn't read it: ${esc(e.message||e.code||e)}</div>`}aiB.disabled=false;aiB.textContent="Read with Claude"};
       const ok=ov.querySelector("[data-ok]");if(ok)ok.onclick=async()=>{ok.disabled=true;
         /* keep fields this form doesn't show (owner, suggestion, reviewed date…) */
-        try{const{id:_i,updatedAt:_u,updatedBy:_b,...keep}=(ex&&S.subs.find(x=>x.id===ex.id))||ex||{};
+        try{if(!ex&&S.subs.some(x=>x.id===slug(`${r.id}__${ent.code}__${period}`)))throw new Error("Not saved: this filing already has a record that wasn't loaded when you opened this form. Close it and open the filing again.");
+          const{id:_i,updatedAt:_u,updatedBy:_b,...keep}=(ex&&S.subs.find(x=>x.id===ex.id))||ex||{};
           await save("submissions",ex?ex.id:slug(`${r.id}__${ent.code}__${period}`),{...keep,report:r.id,reportName:r.short||r.name,entity:ent.code,period,status:ov.querySelector("#f_status").value,received:ov.querySelector("#f_received").value,remarks:ov.querySelector("#f_remarks").value.trim(),files:cur,auto:auto||null,review:review||null,localFiles:(ex&&ex.localFiles)||[],...(rbCollect?await rbCollect(ov.querySelector("#f_received").value):{docs:(ex&&ex.docs)||null,shortfall:(ex&&ex.shortfall!=null)?ex.shortfall:null})});toast("Saved");close()}
         catch(e){ov.querySelector("#f_err").textContent=e.message;ok.disabled=false}};
-      const d=ov.querySelector("[data-del]");if(d)d.onclick=async()=>{if(d.dataset.c!=="1"){d.dataset.c="1";d.textContent="Click again to delete";return}await del("submissions",ex.id);toast("Deleted");close()};
+      const d=ov.querySelector("[data-del]");if(d)d.onclick=async()=>{if(d.dataset.c!=="1"){d.dataset.c="1";d.textContent="Click again to delete";return}try{await del("submissions",ex.id);toast("Deleted");close()}catch(e){ov.querySelector("#f_err").textContent=e.message||String(e)}};
     }})
 }
 
@@ -1457,21 +1458,21 @@ route();
 renderAll();authReady.then(()=>{if(window.redIsAdmin)$$(".adm").forEach(a=>a.hidden=false);if(location.hash==="#team")renderTeam();boot();const u=redUser();$("#me").textContent=u?u.email:""});
 </script>
 <script src="plus.js?v=8"></script>
-<script src="pubcon.js?v=6"></script>
+<script src="pubcon.js?v=7"></script>
 <script src="extras.js?v=4"></script>
 <script src="more.js?v=6"></script>
 <script src="accomp.js?v=4"></script>
-<script src="team.js?v=2"></script>
+<script src="team.js?v=3"></script>
 <script src="cnd.js?v=4"></script>
 <script src="ops.js?v=7"></script>
-<script src="imp.js?v=4"></script>
+<script src="imp.js?v=5"></script>
 <script src="ops2.js?v=2"></script>
 <script src="intake.js?v=2"></script>
-<script src="maps.js?v=14"></script>
+<script src="maps.js?v=15"></script>
 <script src="coc.js?v=5"></script>
 <script src="upload.js?v=1"></script>
 <script src="org.js?v=1"></script>
-<script src="enh.js?v=11"></script>
+<script src="enh.js?v=12"></script>
 <script src="ux.js?v=1"></script>
 <script src="triage.js?v=1"></script>
 </body>
