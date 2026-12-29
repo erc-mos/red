@@ -130,7 +130,8 @@
 
   /* ---------- db: collections of JSON docs in table public.docs ---------- */
   const listeners={};let channel=null;
-  async function fetchColl(coll){const out=[];let from=0;for(;;){const {data,error}=await sb.from("docs").select("id,data").eq("coll",coll).range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break;from+=1000}return out}
+  /* long lists load 1,000 at a time in id order, each batch starting after the last id received, so none is skipped or repeated */
+  async function fetchColl(coll){const out=[];for(;;){let q=sb.from("docs").select("id,data").eq("coll",coll);if(out.length)q=q.gt("id",out[out.length-1].id);const {data,error}=await q.order("id").limit(1000);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
   function snap(rows){return{docs:rows.map(r=>({id:r.id,exists:true,data:()=>r.data})),metadata:{fromCache:false}}}
   /* one reload at a time per collection: saves that arrive meanwhile share the next reload */
   const busy={};
